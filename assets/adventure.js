@@ -39,6 +39,11 @@ function beginPlacement(){if(M.ensure(api.getState()).boat.x!==null)return;close
 function findBoat(){const b=M.ensure(api.getState()).boat;if(b.x===null)return;closeRooms();root.RevierExpedition?.close();api.focus(b.x,b.z);api.notify('Hier liegt dein Boot. Gehe in der Jagdansicht vom Ufer zum Boot.');}
 function placeAt(x,z){const r=transaction(s=>M.placeBoat(s,x,z));if(r?.ok){cancelPlacement();api.render();api.notify('Boot am Ufer eingesetzt. In der Jagdansicht kannst du einsteigen.');}else api.notify(r?.reason);return !!r?.ok;}
 function init(options){
+ const trainerFrame=$('cabin-learning-frame'),trainerDialog=$('cabin-learning'),trusted=caller=>caller===trainerFrame.contentWindow&&trainerDialog.open;
+ root.RevierTrainerRewards={
+  prepare(caller,card){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};return transaction(s=>M.trainerQuestion(s,card));},
+  answer(caller,token,id,choice){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};const r=transaction(s=>M.trainerAnswer(s,token,id,choice));return {...r,balance:M.ensure(api.getState()).wallet.balance};}
+ };
  api=options;$('cabin-tracks').textContent='Spurensuche · '+D.tracks.length+' Tierarten';$('cabin-eggs').textContent='Nester & Eier · '+D.birds.length+' Vogelarten';const quiz=document.createElement('dialog');quiz.id='adventure-quiz';quiz.setAttribute('aria-labelledby','adventure-quiz-title');quiz.innerHTML='<div class="adventure-head"><h2 id="adventure-quiz-title">Lernspiel</h2><span data-wallet></span><button id="adventure-quiz-close" type="button">Schließen ×</button></div><p id="adventure-status" role="status"></p><div id="adventure-quiz-body"></div>';document.body.append(quiz);
  const shop=document.createElement('dialog');shop.id='adventure-shop';shop.setAttribute('aria-labelledby','adventure-shop-title');shop.innerHTML='<div class="adventure-head"><h2 id="adventure-shop-title">Reviershop</h2><span data-wallet></span><button id="adventure-shop-close" type="button">Schließen ×</button></div><p id="adventure-shop-status" role="status"></p><div id="adventure-shop-body"></div>';document.body.append(shop);
  $('adventure-quiz-close').onclick=()=>quiz.close();$('adventure-shop-close').onclick=()=>shop.close();

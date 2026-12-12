@@ -1,6 +1,7 @@
-const VERSION='0.44';
+const VERSION='0.45';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "jagdschein/revier-rewards.js",
  "assets/adventure-data.js",
  "assets/adventure-model.js",
  "assets/adventure-art.js",

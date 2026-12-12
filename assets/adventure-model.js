@@ -2,12 +2,18 @@
 (root=>{'use strict';
 const D=root.RevierAdventureData,N=212,LIMIT=1000000000,cache=new WeakMap();
 const fungi=Object.fromEntries(D.mushrooms.map(x=>[x.id,x])),tracks=Object.fromEntries(D.tracks.map(x=>[x.id,x])),birds=Object.fromEntries(D.birds.map(x=>[x.id,x]));
+const trainerAnimals=new Set(D.trainerAnimals||[]),requestId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(id);
 const integer=n=>Number.isSafeInteger(n)&&n>=0&&n<=LIMIT,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
-function empty(){return {version:1,wallet:{balance:0,earned:0,spent:0},stats:{tracks:{answered:0,correct:0},eggs:{answered:0,correct:0},mushroom:{answered:0,correct:0}},nextQuestion:1,question:null,collected:[],finds:{},boat:{owned:false,x:null,z:null,yaw:0,aboard:false}};}
-function ensure(s){if(s.adventure===undefined)s.adventure=empty();return s.adventure;}
+function empty(){return {version:1,wallet:{balance:0,earned:0,spent:0},stats:{tracks:{answered:0,correct:0},eggs:{answered:0,correct:0},mushroom:{answered:0,correct:0},trainer:{answered:0,correct:0}},trainer:{nextQuestion:1,question:null},nextQuestion:1,question:null,collected:[],finds:{},boat:{owned:false,x:null,z:null,yaw:0,aboard:false}};}
+function ensure(s){if(s.adventure===undefined)s.adventure=empty();const a=s.adventure;if(a.stats.trainer===undefined)a.stats.trainer={answered:0,correct:0};if(a.trainer===undefined)a.trainer={nextQuestion:1,question:null};return a;}
+function validTrainer(a){
+ const t=a.trainer,r=a.stats?.trainer;if(t===undefined&&r===undefined)return true;
+ if(!t||!r||!integer(r.answered)||!integer(r.correct)||r.correct>r.answered||!Number.isSafeInteger(t.nextQuestion)||t.nextQuestion<1||t.nextQuestion>LIMIT)return false;
+ const q=t.question;return q===null||!!(q&&requestId(q.requestId)&&Number.isSafeInteger(q.token)&&q.token>0&&q.token<t.nextQuestion&&trainerAnimals.has(q.id)&&Array.isArray(q.options)&&q.options.length===4&&new Set(q.options).size===4&&q.options.includes(q.id)&&q.options.every(id=>trainerAnimals.has(id))&&typeof q.answered==='boolean'&&(!q.answered||q.choice==='unknown'||q.options.includes(q.choice)));
+}
 function valid(s){
  const a=s.adventure;if(a===undefined)return true;if(!a||a.version!==1||!a.wallet||!['balance','earned','spent'].every(k=>integer(a.wallet[k]))||a.wallet.balance+a.wallet.spent!==a.wallet.earned)return false;
- if(!a.stats||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)!==a.wallet.earned)return false;
+ if(!a.stats||!validTrainer(a)||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)+(a.stats.trainer?.correct||0)!==a.wallet.earned)return false;
  if(!Number.isSafeInteger(a.nextQuestion)||a.nextQuestion<1||a.nextQuestion>LIMIT||!Array.isArray(a.collected)||a.collected.length>8192||new Set(a.collected).size!==a.collected.length||!a.collected.every(k=>typeof k==='string'&&/^\d+:\d+$/.test(k)&&+k.split(':')[0]<=s.month&&+k.split(':')[1]<N*N))return false;
  if(!a.finds||typeof a.finds!=='object'||Array.isArray(a.finds)||!Object.entries(a.finds).every(([k,v])=>fungi[k]&&integer(v)))return false;
  const b=a.boat;if(!b||typeof b.owned!=='boolean'||typeof b.aboard!=='boolean'||!Number.isFinite(b.yaw)||Math.abs(b.yaw)>LIMIT||a.wallet.spent!==(b.owned?50:0))return false;
@@ -55,6 +61,20 @@ function answer(s,token,choice){
  if(correct){a.stats[q.kind].correct++;a.wallet.balance++;a.wallet.earned++;}
  return {ok:true,correct,reward:correct?1:0};
 }
+function trainerQuestion(s,card){
+ if(!card||card.kind!=='animals'||!requestId(card.requestId)||!trainerAnimals.has(card.id)||!Array.isArray(card.options)||card.options.length!==4||new Set(card.options).size!==4||!card.options.includes(card.id)||!card.options.every(id=>trainerAnimals.has(id)))return {ok:false,reason:'Keine gültige Tier-Bildaufgabe.'};
+ const t=ensure(s).trainer,q=t.question;
+ if(q?.requestId===card.requestId){if(q.id!==card.id||q.options.join('|')!==card.options.join('|'))return {ok:false,reason:'Diese Aufgabe wurde verändert.'};return {ok:true,token:q.token,answered:q.answered};}
+ if(t.nextQuestion>=LIMIT)return {ok:false,reason:'Der Lernzähler ist voll.'};
+ t.question={token:t.nextQuestion++,requestId:card.requestId,id:card.id,options:card.options.slice(),answered:false};return {ok:true,token:t.question.token,answered:false};
+}
+function trainerAnswer(s,token,id,choice){
+ const a=ensure(s),q=a.trainer.question;if(!q||q.token!==token||q.requestId!==id)return {ok:false,reason:'Diese Aufgabe gehört nicht mehr zur aktuellen Lernrunde. Starte eine neue Frage.'};
+ if(q.answered)return q.choice===choice?{ok:true,correct:q.choice===q.id,reward:0,duplicate:true}:{ok:false,reason:'Diese Aufgabe wurde bereits beantwortet.'};
+ if(choice!=='unknown'&&!q.options.includes(choice))return {ok:false,reason:'Ungültige Tierantwort.'};
+ const r=a.stats.trainer,correct=choice===q.id;if(r.answered>=LIMIT||correct&&a.wallet.earned>=LIMIT)return {ok:false,reason:'Der Lernzähler ist voll.'};
+ q.choice=choice;q.answered=true;r.answered++;if(correct){r.correct++;a.wallet.balance++;a.wallet.earned++;}return {ok:true,correct,reward:correct?1:0};
+}
 function land(s,x,z){
  if(!Array.isArray(s.tiles)||!Number.isFinite(x)||!Number.isFinite(z)||x<.2||z<.2||x>=N-.2||z>=N-.2||root.RevierCabin?.blocks(s,x,z))return false;
  const t=s.tiles[Math.floor(z)*N+Math.floor(x)];if(!t||t==='water'||t==='mountain')return false;
@@ -85,5 +105,5 @@ function moveBoat(s,p,dx,dz,yaw){
  const b=ensure(s).boat;b.x=x;b.z=z;b.yaw=yaw;return {x,z};
 }
 function protectsTile(s,index,type){const b=ensure(s).boat;return type!=='water'&&b.x!==null&&[-.18,.18].some(dx=>[-.18,.18].some(dz=>Math.floor(b.z+dz)*N+Math.floor(b.x+dx)===index));}
-root.RevierAdventure={empty,ensure,valid,hash,invalidate,mushrooms,nearestMushroom,question,answer,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
+root.RevierAdventure={empty,ensure,valid,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
 })(typeof window==='undefined'?globalThis:window);

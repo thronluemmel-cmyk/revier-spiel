@@ -24,3 +24,5 @@
 @media(max-width:760px){.inventory-coverage th,.inventory-coverage td{padding:12px 8px;font-size:.875rem}.inventory-coverage th{line-height:1.7}.inventory-coverage p{font-size:.875rem}.plant-coverage{margin-top:25px}}
 /* Keep the original navigation reachable inside the game's shorter study frame. */
 .sidebar{overflow-y:auto}
+
+.revier-reward-rule{font-size:.82rem;color:#406847;margin:12px 0}.revier-reward{padding:10px 12px;border-radius:8px;background:#e7efd7;color:#244c31;font-weight:650;font-size:.88rem}.revier-reward.pending{background:#fbecd1;color:#755124}.revier-reward.pending p{margin:0 0 8px}

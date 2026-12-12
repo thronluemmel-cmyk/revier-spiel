@@ -1,4 +1,16 @@
-# REVIER – Deine Wildnis · Version 0.44
+# REVIER – Deine Wildnis · Version 0.45
+
+Auch im integrierten **Jagdscheintrainer** zahlen richtig angeklickte Tier-Bildantworten
+jetzt jeweils **einen Reviertaler** in dieselbe Geldbörse ein. Das gilt auch für Tierfragen
+in gemischten Runden, Merkliste und Fehlertraining. Ein richtig gewähltes Tier mit
+Merkmal-Tipp bleibt eine richtige Tierantwort; die Lernstufe wird weiterhin getrennt bewertet.
+Der Talerstand steht im Kopf des Lernfensters, die Gutschrift bei der Lösung.
+Mehrfaches Tippen, Vergleichen oder Wiederöffnen derselben beantworteten Frage
+zahlt keinen zweiten Taler. Neue Aufgaben können wieder einen Taler geben.
+Bei einem Speicherfehler wird die Gutschrift zurückgenommen und kann bei derselben
+Lösung mit **Gutschrift erneut versuchen** wiederholt werden. Importierte alte Lernstatistiken
+werden nicht nachträglich in Taler umgerechnet. Die separat geöffnete Lern-App bleibt eigenständig.
+Die neuen Lern-Taler und ihre Vergabesperre gehören zum normalen Revier-Spielstand.
 
 In der **Jagdhütte** findest du jetzt neben dem vollständigen Jagdscheintrainer:
 
@@ -242,6 +254,7 @@ npm run test:perspective
 npm run test:map
 npm run test:adventure
 npm run test:expansion
+npm run test:trainer-rewards
 ```
 
 Die Lernprüfung kontrolliert beide Touch-Steuerungen einschließlich gespeicherter Auswahl und Wechsel,
