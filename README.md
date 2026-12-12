@@ -1,4 +1,16 @@
-# REVIER – Deine Wildnis · Version 0.49
+# REVIER – Deine Wildnis · Version 0.50
+
+Neu in 0.50: Rehwild, Feldhase und Stockente haben 20 % niedrigere Zielbestände
+und Zuwanderungsraten. Beim Übernehmen eines alten Spielstands werden ihre
+vorhandenen Bestände einmalig um rund 20 % reduziert (auf ganze Tiere gerundet).
+Wildschwein, Rotfuchs und Fischotter erhalten 50 % höhere Ziele und Zuwanderungsraten.
+Ein Rundungsproblem bei kleinen positiven Zielen ist für diese drei Arten behoben:
+bei geeignetem Lebensraum ist mindestens ein Ansiedlungsplatz verfügbar.
+Wildschwein braucht dafür mindestens 1 ha zusammenhängenden Wald, der Fuchs
+1 ha geeignete Nahrungsfläche; beim Fischotter bleiben mindestens 5 ha
+zusammenhängendes Gewässer/Feuchtgebiet und bepflanzte Ufer erforderlich.
+Die Änderung erzeugt keine Abschüsse und verändert weder Taler noch Medaillen.
+Bestehende seltene Tiere bleiben erhalten; ihre Bestände wachsen über Spielmonate.
 
 Neu in 0.49: Ein besetztes Quad hat einen Schreckradius von 100 Spielmetern
 (zu Fuß 50 m, beim Rennen 80 m, beim Schleichen 20 m). Schleichen oder Zoomen

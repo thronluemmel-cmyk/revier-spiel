@@ -9,6 +9,9 @@ const empty=()=>Object.fromEntries(species.map(s=>[s.kind,0]));
 // Every numeric density/rate below is a conservative GAME parameter, not a
 // census, biological constant, hunting recommendation or regional target.
 const TILE_HA=.01, caches=new WeakMap();
+const balanceVersion=1,balanceFactors={deer:.8,hare:.8,stockente:.8,boar:1.5,fox:1.5,fischotter:1.5};
+const balanceFactor=kind=>balanceFactors[kind]||1;
+const balancedCount=(kind,count)=>Math.round(count*balanceFactor(kind));
 const profiles={
  deer:{birth:[4,5],recruit:.4,loss:.12,arrival:.17},hare:{birth:[2,3,4,5,6,7],recruit:.8,loss:.25,arrival:.22},
  fox:{birth:[2,3],recruit:.35,loss:.2,arrival:.09},boar:{birth:[2,3,4],recruit:.65,loss:.2,arrival:.14},
@@ -19,6 +22,7 @@ const profiles={
  stockente:{birth:[3,4,5],recruit:.7,loss:.25,arrival:.21},fasan:{birth:[4,5,6],recruit:.6,loss:.25,arrival:.13},
  graureiher:{birth:[2,3,4],recruit:.2,loss:.15,arrival:.05}
 };
+for(const [kind,factor]of Object.entries(balanceFactors))profiles[kind].arrival*=factor;
 const isForest=t=>t==='deciduous'||t==='conifer';
 const isWater=t=>t==='water'||t==='wetland';
 const soft=new Set(['weide','salweide','espe']),mast=new Set(['eiche','traubeneiche','buche']),seeds=new Set(['eiche','traubeneiche','buche','hainbuche','fichte','tanne','kiefer','lärche','douglasie']);
@@ -59,28 +63,36 @@ function capacities(s){
  let ageQuality=1;if(window.RevierWorld){window.RevierWorld.ensure(s);let sum=0,count=0;for(let i=0;i<s.trees.length;i++)if(s.trees[i]){sum+=.35+.65*window.RevierWorld.maturity(s,i);count++;}if(count)ageQuality=sum/count;}
  const quality=(.55+.25*diversity+.2*Math.min(1,(h.flowersHa+c+h.edgeHa*.1)/Math.max(1,f*.1)))*connected*ageQuality;
  const cap=(n,max=60)=>Math.floor(Math.max(0,Math.min(max,Math.floor(n+1e-8)))*populationFactor(s));
+ const adjusted=(kind,n,max,ready=true)=>{if(!ready)return 0;const base=cap(n,max);return base>0?balancedCount(kind,base):balanceFactor(kind)>1&&n>0?1:0;};
  const deerFood=f*quality+o*.65+c*2;
  const pasture=Math.min(o,f*2+c*20+h.fieldHa*2);
  const prey=o*.6+f*.3+c*4;
  return {
- deer:cap(deerFood*.08*foodSeason,36),
- hare:cap(pasture*.19*(.5+.5*Math.min(1,(c+h.flowersHa)/Math.max(1,o*.06)))*foodSeason,60),
- fox:cap(prey*.008,6),
- boar:cap(f*ageQuality*(.012+.028*Math.min(1,(h.mastHa+h.fieldHa*.4)/Math.max(1,f)))*connected*foodSeason,18),
+ deer:adjusted('deer',deerFood*.08*foodSeason,36),
+ hare:adjusted('hare',pasture*.19*(.5+.5*Math.min(1,(c+h.flowersHa)/Math.max(1,o*.06)))*foodSeason,60),
+ fox:adjusted('fox',prey*.008,6,f+o+c>=1),
+ boar:adjusted('boar',f*ageQuality*(.012+.028*Math.min(1,(h.mastHa+h.fieldHa*.4)/Math.max(1,f)))*connected*foodSeason,18,h.largestForest>=1),
  rotwild:h.largestForest>=20&&o>=5?cap(Math.min(f+o,o*12)*.015*foodSeason,8):0,
  damwild:h.largestForest>=10&&o>=3?cap(Math.min(h.deciduousHa+o,o*10)*.02*foodSeason,10):0,
  dachs:cap((h.deciduousHa+c)*.012*Math.min(1,(o+h.deadwoodHa*5+f*.2)/10),6),
  waschbaer:cap(Math.min(h.deciduousHa*.03,w*.15,h.woodBankKm*3),8),
  eichhornchen:cap(f*ageQuality*(.035+.065*Math.min(1,h.seedHa/Math.max(1,f)))*connected,45),
  biber:h.largestWater>=.3?cap(Math.min(h.softBankKm*4,w*.6),6):0,
- fischotter:h.largestWater>=5?cap(Math.min(w*.04,h.woodBankKm*2),2):0,
- stockente:h.largestWater>=.1?cap(w*.18*(.6+.4*Math.min(1,(h.wetlandHa+h.woodBankKm)/Math.max(1,w*.1)))*(winter?.65:1),24):0,
+ fischotter:adjusted('fischotter',Math.min(w*.04,h.woodBankKm*2),2,h.largestWater>=5&&h.woodBankKm>0),
+ stockente:h.largestWater>=.1?adjusted('stockente',w*.18*(.6+.4*Math.min(1,(h.wetlandHa+h.woodBankKm)/Math.max(1,w*.1)))*(winter?.65:1),24):0,
  fasan:cap(Math.min(o*.07,(c+h.flowersHa)*1.4)*foodSeason,18),
  graureiher:h.largestWater>=1?cap(w*.035,3):0
  };
 }
 function repairEvent(s,caps){if(!s.event)return;const k=s.event.kind;const remaining=Math.min(s.event.remaining,Math.max(0,s.populations[k]-caps[k]));s.event=remaining?{kind:k,remaining}:null;}
 function reconcile(s){const caps=capacities(s);for(const a of species){if(s.populations[a.kind]&&!locations(s,a.kind).length)s.populations[a.kind]=0;}repairEvent(s,caps);return caps;}
+function rebalance(s){
+ if(s.populationBalance===balanceVersion)return {removed:0,byKind:{}};
+ const byKind={},remaining={};let removed=0;
+ for(const kind of ['deer','hare','stockente']){const before=s.populations[kind],after=balancedCount(kind,before);s.populations[kind]=after;byKind[kind]=before-after;remaining[kind]=after;removed+=before-after;}
+ if(Array.isArray(s.animals))s.animals=s.animals.filter(a=>!(a.kind in remaining)||remaining[a.kind]-->0);
+ s.populationBalance=balanceVersion;repairEvent(s,capacities(s));return {removed,byKind};
+}
 function normalizeLegacy(s){const caps=capacities(s);let removed=0;for(const a of species){const k=a.kind,newCount=Math.min(s.populations[k],caps[k]);removed+=s.populations[k]-newCount;s.populations[k]=newCount;}s.event=null;s.nextEventMonth=s.month+3;return removed;}
 function advance(s){
  s.month++;const caps=capacities(s),report={births:0,arrivals:0,departures:0,birthsByKind:empty()};const factor=populationFactor(s);let arrivalBudget=Math.ceil(factor);
@@ -105,6 +117,6 @@ function advance(s){
  return report;
 }
 function take(s,kind){if(!byKind[kind]||s.populations[kind]<=0)return false;s.populations[kind]--;if(s.event?.kind===kind){s.event.remaining--;if(!s.event.remaining)s.event=null;}return true;}
-function valid(s){return s&&[2,3,4,5].includes(s.version)&&s.populations&&species.every(a=>Number.isInteger(s.populations[a.kind])&&s.populations[a.kind]>=0&&s.populations[a.kind]<=2000)&&Number.isInteger(s.nextEventMonth)&&s.nextEventMonth>=0&&s.nextEventMonth<=100010&&(s.event===null||(s.event&&byKind[s.event.kind]?.hunt&&Number.isInteger(s.event.remaining)&&s.event.remaining>0&&s.event.remaining<=s.populations[s.event.kind]));}
-window.RevierEcology={species,byKind,empty,capacities,reconcile,advance,take,valid,habitat,locations,invalidate,normalizeLegacy,TILE_HA,profiles,populationFactor};
+function valid(s){return s&&[2,3,4,5].includes(s.version)&&(s.populationBalance===undefined||s.populationBalance===balanceVersion)&&s.populations&&species.every(a=>Number.isInteger(s.populations[a.kind])&&s.populations[a.kind]>=0&&s.populations[a.kind]<=2000)&&Number.isInteger(s.nextEventMonth)&&s.nextEventMonth>=0&&s.nextEventMonth<=100010&&(s.event===null||(s.event&&byKind[s.event.kind]?.hunt&&Number.isInteger(s.event.remaining)&&s.event.remaining>0&&s.event.remaining<=s.populations[s.event.kind]));}
+window.RevierEcology={species,byKind,empty,balanceVersion,balanceFactors,balanceFactor,balancedCount,rebalance,capacities,reconcile,advance,take,valid,habitat,locations,invalidate,normalizeLegacy,TILE_HA,profiles,populationFactor};
 })();
