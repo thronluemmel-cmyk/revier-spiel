@@ -3,7 +3,8 @@ import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, cameraRi
 
 import {rockFormation,bankDetails} from './water-rocks.mjs';
 import {groundDetails} from './ground-details.mjs';
-import {treeForm} from './tree-forms.mjs';
+import {treeForm,TREE_PROFILES} from './tree-forms.mjs';
+import {treeShapes,treeMaterial} from './tree-surfaces.mjs';
 import {hedgeForm,pheasantForm} from './shrub-pheasant.mjs';
 import {startleWildlife,movementSpeed,detectionRadius} from './wildlife-awareness.mjs';
 
@@ -40,7 +41,7 @@ const navigationBase=document.createElement('canvas');navigationBase.width=navig
 const navigationContext=navigationBase.getContext('2d');
 const palette = {meadow:0x8eaa64,deciduous:0x617445,conifer:0x50684a,water:0x4a98b0,field:0xc2aa63,mountain:0x8c9289,hedge:0x6d8b50,wetland:0x7d8960,path:0xbfa77d,deadwood:0x7c825b,flowers:0x9caf69};
 const boxGeometry = new THREE.BoxGeometry(1,1,1);
-const shapes={box:boxGeometry,cover:boxGeometry,trunk:new THREE.CylinderGeometry(.5,.6,1,7),branch:new THREE.CylinderGeometry(.4,.5,1,6),cone:new THREE.ConeGeometry(.5,1,9),round:new THREE.SphereGeometry(.5,9,7),rock:new THREE.IcosahedronGeometry(.5,1),water:new THREE.PlaneGeometry(1,1,6,6).rotateX(-Math.PI/2)};
+const shapes={...treeShapes(),box:boxGeometry,cover:boxGeometry,trunk:new THREE.CylinderGeometry(.5,.6,1,7),branch:new THREE.CylinderGeometry(.4,.5,1,6),cone:new THREE.ConeGeometry(.5,1,9),round:new THREE.SphereGeometry(.5,9,7),rock:new THREE.IcosahedronGeometry(.5,1),water:new THREE.PlaneGeometry(1,1,6,6).rotateX(-Math.PI/2)};
 const rockVertices=shapes.rock.getAttribute('position'),rockColors=[];
 for(let i=0;i<rockVertices.count;i++){const x=rockVertices.getX(i),y=rockVertices.getY(i),z=rockVertices.getZ(i),n=Math.sin(x*47+y*73+z*31)*.07;rockVertices.setXYZ(i,x*(1+n),y*(1+n),z*(1+n));const shade=.84+Math.sin(x*29+y*17+z*43)*.09;rockColors.push(shade,shade,shade*.97);}
 shapes.rock.setAttribute('color',new THREE.Float32BufferAttribute(rockColors,3));shapes.rock.computeVertexNormals();
@@ -251,7 +252,7 @@ function rebuild() {
  for(const child of [...terrain.children]){child.dispose();terrain.remove(child);}
  staticHits=[];collisionCells=new Map();
  const groups=new Map();
- const add=(color,x,y,z,w,h,d,solid=true,shape='box',rz=0,treeIndex=null,ry=0,label='')=>{const key=[color,solid,shape,label].join(':');if(!groups.has(key))groups.set(key,{color,solid,shape,label,items:[]});groups.get(key).items.push([x,y,z,w,h,d,rz,treeIndex,ry]);};
+ const add=(color,x,y,z,w,h,d,solid=true,shape='box',rz=0,treeIndex=null,ry=0,label='',rx=0,surface='')=>{const key=[color,solid,shape,label,surface].join(':');if(!groups.has(key))groups.set(key,{color,solid,shape,label,surface,items:[]});groups.get(key).items.push([x,y,z,w,h,d,rz,treeIndex,ry,rx]);};
  const season=[3,3,0,0,0,1,1,1,2,2,2,3][s.month%12];
  for(let z=Math.max(0,Math.floor(position.z)-23);z<Math.min(SIZE,Math.floor(position.z)+24);z++)for(let x=Math.max(0,Math.floor(position.x)-23);x<Math.min(SIZE,Math.floor(position.x)+24);x++) {
   const i=z*SIZE+x,type=s.tiles[i],r=rand(i),px=x+.5,pz=z+.5;
@@ -268,7 +269,7 @@ function rebuild() {
   }
   if(type==='deciduous'||type==='conifer') {
    const h=(type==='conifer'?2.4:2.1)*(.9+r*.3)*window.RevierWorld.scale(s,i);
-   for(const part of treeForm(s.trees[i],type,h,season,r))add(part.color,px+part.x,part.y,pz+part.z,part.w,part.h,part.d,true,part.shape,part.rz,i);
+   for(const part of treeForm(s.trees[i],type,h,season,r,Math.hypot(px-position.x,pz-position.z)<10))add(part.color,px+part.x,part.y,pz+part.z,part.w,part.h,part.d,true,part.shape,part.rz,i,part.ry,'',part.rx,part.surface);
   } else if(type==='mountain') {for(const p of rockFormation(r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,true,'rock',0,null,p.ry);add(0x6c8051,px-.2,.69,pz+.31,.28,.045,.18,false,'round');}
   else if(type==='hedge'){
    for(const p of hedgeForm(season,r,Math.hypot(px-position.x,pz-position.z)<11,{left:x>0&&s.tiles[i-1]==='hedge',right:x<SIZE-1&&s.tiles[i+1]==='hedge',front:z>0&&s.tiles[i-SIZE]==='hedge',back:z<SIZE-1&&s.tiles[i+SIZE]==='hedge'}))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,false,p.shape,p.rz);
@@ -279,11 +280,11 @@ function rebuild() {
   if(['deadwood','flowers','wetland','field'].includes(type)||(['meadow','deciduous','conifer'].includes(type)&&r>.7))for(const p of groundDetails(type,season,r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz);
  }
  if(s.cabin)for(const p of window.RevierCabin.parts())add(p.color,s.cabin.x+.5+p.x,p.y,s.cabin.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,'Jagdhütte');
- for(const {color,solid,shape,label,items} of groups.values()) {
-  const mesh=new THREE.InstancedMesh(shapes[shape],shape==='water'?waterMaterial(color):shape==='rock'?stoneMaterial(color):mat(color),items.length);
+ for(const {color,solid,shape,label,surface,items} of groups.values()) {
+  const mesh=new THREE.InstancedMesh(shapes[shape],surface?treeMaterial(color,surface,shape):shape==='water'?waterMaterial(color):shape==='rock'?stoneMaterial(color):mat(color),items.length);
   if(shape==='cover')mesh.visible=false;
   mesh.userData.treeIndices=items.map(item=>item[7]);mesh.userData.surfaceLabel=label|| (shape==='water'?'Gewässer':shape==='rock'&&solid?'Felsen':'');
-  items.forEach(([x,y,z,w,h,d,rz,treeIndex,ry],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,ry,rz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
+  items.forEach(([x,y,z,w,h,d,rz,treeIndex,ry,rx],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
   mesh.computeBoundingSphere();terrain.add(mesh);if(solid){
    staticHits.push(mesh);
    items.forEach(([x,y,z,w,h,d,rz],index)=>{
@@ -346,7 +347,7 @@ function pick() {
   let g=hit?.object;while(g&&!g.userData.id&&!g.userData.person&&g.parent!==scene)g=g.parent;
   const treeIndex=hit?.object.userData.treeIndices?.[hit.instanceId];
   const tree=treeIndex!=null?window.RevierTrees.byId[api.getState().trees[treeIndex]]:null;
-  return {treeName:tree?(tree.type==='conifer'?'Nadelbaum · ':'Laubbaum · ')+tree.name:hit?.object.userData.surfaceLabel||'',id:g?.userData.id??null,person:!!g?.userData.person,blocked:!!hit&&staticHits.includes(hit.object),point:hit?.point||ray.ray.at(24,new THREE.Vector3())};
+  return {treeName:tree?(tree.type==='conifer'?'Nadelbaum · ':'Laubbaum · ')+tree.name+(camera.position.distanceTo(hit.point)<8?' · '+TREE_PROFILES[tree.id].hint:''):hit?.object.userData.surfaceLabel||'',id:g?.userData.id??null,person:!!g?.userData.person,blocked:!!hit&&staticHits.includes(hit.object),point:hit?.point||ray.ray.at(24,new THREE.Vector3())};
  }
  const direct=visibleHit(center.x,center.y);
  if(direct.id||direct.person)return direct;
@@ -474,7 +475,7 @@ function animate(time) {
  let z=drive.forward+(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
  const norm=Math.max(1,Math.hypot(x,z));x/=norm;z/=norm;
  const hunter={...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),zoomed:aiming};
- const aboard=adventure.ensure(s).boat.aboard,speed=riding?2.1:aboard?.9:movementSpeed(hunter);
+ const aboard=adventure.ensure(s).boat.aboard,speed=aboard?.9:movementSpeed({...hunter,vehicle:riding?'quad':null});
  const previous=position;
  const dx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*dt*speed,dz=(Math.sin(yaw)*x-Math.cos(yaw)*z)*dt*speed;
  position=riding?adventure.moveQuad(s,position,dx,dz,yaw):aboard?adventure.moveBoat(s,position,dx,dz,yaw):move(s,position,dx,dz);if(riding)yaw=adventure.ensure(s).quad.yaw;
@@ -586,6 +587,6 @@ stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)re
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
 document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='KeyC'&&!e.repeat){e.preventDefault();setSneaking(!sneaking);}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button'))shoot();}});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(active){save();api.persist();}}});
-window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,hunter:{x:position.x,y:EYE_HEIGHT+(adventure.ensure(api.getState()).boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z)),z:position.z,yaw,pitch},speed:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft')})};}};
+window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,hunter:{x:position.x,y:EYE_HEIGHT+(adventure.ensure(api.getState()).boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z)),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
 
 window.RevierWildlifeAwareness={startleWildlife,detectionRadius};

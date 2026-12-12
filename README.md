@@ -1,4 +1,15 @@
-# REVIER – Deine Wildnis · Version 0.52
+# REVIER – Deine Wildnis · Version 0.53
+
+Neu in 0.53: Das Quad fährt mit 4 Feldern/s, gegenüber 1,8 Feldern/s beim
+Rennen zu Fuß (gut 2,2-fach). Zoom und Schleichen drosseln den Motor nicht.
+Alle 23 Baumarten besitzen eigene Kronenprofile, strukturierte Rinde und aus
+der Nähe einzelne Blatt- oder Nadelformen. Anvisieren zeigt Art und Merkmale.
+Winterlaubfall und die kahle Winterlärche bleiben erhalten.
+Die zusätzliche Detailstufe wird auf nahe Bäume begrenzt.
+
+Grundlagen der Baummerkmale: [Universität Göttingen](https://www.uni-goettingen.de/de/23630.html),
+[Nationalpark Bayerischer Wald](https://www.nationalpark-bayerischer-wald.bayern.de/service/downloads/doc/broschuere/walddynamik_unterrichtsmaterialien.pdf),
+[amtliche Bestimmungshilfe](https://www.lwg.bayern.de/mam/cms04/biodiversitaet/dateien/ia_inkl_anlagen_12-2019.pdf).
 
 Neu in 0.52: Waldwege mit Wasser auf zwei gegenüberliegenden Seiten werden
 automatisch zu Holzbrücken. Zu Fuß, mit dem Quad und für Spaziergänger liegt
