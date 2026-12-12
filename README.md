@@ -1,4 +1,4 @@
-# REVIER – Deine Wildnis · Version 0.32
+# REVIER – Deine Wildnis · Version 0.33
 
 **Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
 Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
@@ -14,11 +14,14 @@ Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die
   Links wischen dreht nach links, rechts wischen nach rechts. Beide Finger können gleichzeitig arbeiten.
 - **Zoom 1× / 2× / 4×** schaltet die Vergrößerung durch. Beim Zoomen bewegt sich der Blick feiner.
   Der Zoom vergrößert um dasselbe Fadenkreuz und versetzt die Kamera nicht.
-- **Zielen** schaltet direkt auf 2× bzw. zurück auf 1×. Am Computer ändert auch das Mausrad den Zoom.
+- Der separate **Zielen**-Button entfällt. Am Computer ändert auch das Mausrad den Zoom.
 - Computer: WASD/Pfeiltasten laufen, Ziehen dreht den Blick, Umschalt läuft schneller.
 - **Ansprechen** zeigt Art und Lernhinweis. **Spielschuss** oder Leertaste nutzt die bisherige Jagdauswertung.
   **Ausrüstung** öffnet die Waffen-/Munitionsauswahl. **Zurück zur Karte** oder Escape beendet den Jagdmodus.
 - Wasser, Berge und Baumstämme begrenzen das Laufen. Bäume und Hügel verdecken Tiere.
+- Sichtbare Teile eines Tieres lassen sich über niedrige Büsche und neben Hindernissen treffen.
+  Die Trefferprüfung berücksichtigt den kleinen Bereich innerhalb des Fadenkreuzes. Jede Sichtlinie
+  endet am ersten sichtbaren Hindernis; vollständig verdeckte Tiere werden nicht getroffen.
 - Spaziergänger an der Figur, am Ziel und entlang der Schusslinie blockieren den Spielschuss.
 
 Das ist eine stilisierte Spielansicht: Größen, Laufgeschwindigkeit und sichtbare Entfernungen sind vereinfacht.
@@ -63,7 +66,7 @@ npm run test:browser
 Die Browserprüfungen decken den GitHub-Pages-Unterpfad, einen 3D-Treffer mit Speicherung,
 Spaziergängerschutz, First-Person-Augenposition, 1×/2×/4×-Zoom, Wischrichtung,
 gleichzeitiges Touch-Laufen und Drehen, Einstieg nach Verschieben der echten Karte,
-Update 0.32 → 0.33 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
+Update 0.33 → 0.34 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
 und Offline-Start ab. Touch wird in Chromium emuliert; ein echter iPad-/Safari-Test steht aus.
 
 Für ein Release müssen die Versionsnummern in `sw.js`, `assets/app-update.js`, `index.html`

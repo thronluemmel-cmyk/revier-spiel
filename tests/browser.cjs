@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..');let release='0.32',broken=false;
+const ROOT=path.resolve(__dirname,'..');let release='0.33',broken=false;
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(!pathname.startsWith('/revier-spiel/')){res.statusCode=404;res.end();return;}
@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
  if(broken&&relative==='assets/expedition-model.mjs'){res.statusCode=503;res.end();return;}
  try {
   let content=fs.readFileSync(file);const ext=path.extname(file);
-  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.32',release));
+  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.33',release));
   const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
   res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(content);
  } catch {res.statusCode=404;res.end();}
@@ -28,6 +28,7 @@ function fixture(){
  for(let z=110;z<119;z++)for(let x=110;x<121;x++){const i=z*212+x;s.tiles[i]='water';s.trees[i]=null;}
  window.RevierEcology.invalidate(s);window.RevierWorld.invalidate();window.RevierVisitors.invalidate(s);
  s.populations.deer=4;s.populations.boar=2;s.populations.fox=2;s.populations.hare=4;s.populations.stockente=3;
+ s.tiles[105*212+106]='hedge';s.trees[105*212+106]=null;
  s.expeditionPosition={x:40.3,z:40.3,yaw:1};api.focus(106.3,106.3);
  const prepare=api.prepare;api.prepare=()=>{prepare();const deer=s.animals.find(a=>a.kind==='deer');deer.x=106.3;deer.y=102.3;};
  // Freeze ecology so raycast checks have a repeatable, stationary target.
@@ -45,6 +46,7 @@ function fixture(){
   await page.goto(URL);await page.waitForFunction(()=>window.RevierExpedition);await page.evaluate(fixture);
   await page.locator('#expedition-open').click();await page.waitForFunction(()=>window.RevierExpedition.active);
   await page.waitForFunction(()=>document.querySelector('#expedition-target').textContent.includes('Reh'));
+  assert.equal(await page.locator('#expedition-aim').count(),0,'The redundant aim button must be absent');
   const initialView=await page.evaluate(()=>window.RevierExpedition.view);
   assert.equal(initialView.x,106.3);assert.equal(initialView.z,106.3);assert.equal(initialView.y,.75);
   // Zoom changes only the lens: the same animal remains centered at the same eye position.
@@ -63,7 +65,34 @@ function fixture(){
   assert.equal(await page.evaluate(()=>window.RevierGame.getState().harvest.deer),count+1);
   await page.locator('#hunt-result-close').click();await page.locator('#expedition-exit').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).harvest.deer),count+1);
-  console.log('PASS 3D target, observation, shared hunting result and harvest persistence');
+  console.log('PASS shot above a foreground bush, zoom, observation and shared harvest persistence');
+  await page.evaluate(()=>{
+   const api=window.RevierGame,s=api.getState();s.tiles[105*212+106]='meadow';
+   s.tiles[103*212+106]='hedge';s.trees[103*212+106]=null;
+   window.RevierEcology.invalidate(s);api.focus(106.3,106.3);
+  });
+  await page.locator('#expedition-open').click();
+  const bodyCount=await page.evaluate(()=>window.RevierGame.getState().harvest.deer);
+  await page.locator('#expedition-shoot').click();
+  assert.equal(await page.evaluate(()=>window.RevierGame.getState().harvest.deer),bodyCount,'A bush covering the reticle must still block');
+  assert.match(await page.locator('#expedition-toast').textContent(),/Hindernis/);
+  const scene=await page.locator('.expedition-scene').boundingBox();
+  await page.mouse.move(scene.width/2,scene.height/2);await page.mouse.down();
+  await page.mouse.move(scene.width/2,scene.height/2-16,{steps:4});await page.mouse.up();
+  await page.waitForFunction(()=>document.querySelector('#expedition-target').textContent.includes('Reh'));
+  await page.locator('#expedition-shoot').click();await page.waitForFunction(()=>document.querySelector('#hunt-result').open);
+  assert.equal(await page.evaluate(()=>window.RevierGame.getState().harvest.deer),bodyCount+1,'The visible neck above cover must be hittable');
+  await page.locator('#hunt-result-close').click();await page.locator('#expedition-exit').click();
+  // Fully opaque rock hides the same target, including the edges of the reticle.
+  await page.evaluate(()=>{const api=window.RevierGame,s=api.getState();s.tiles[103*212+106]='mountain';window.RevierEcology.invalidate(s);api.focus(106.3,106.3);});
+  await page.locator('#expedition-open').click();
+  const rockCount=await page.evaluate(()=>window.RevierGame.getState().harvest.deer);
+  await page.locator('#expedition-shoot').click();
+  assert.equal(await page.evaluate(()=>window.RevierGame.getState().harvest.deer),rockCount);
+  assert.match(await page.locator('#expedition-toast').textContent(),/Hindernis/);
+  await page.locator('#expedition-exit').click();
+  await page.evaluate(()=>{const api=window.RevierGame,s=api.getState();s.tiles[103*212+106]='meadow';window.RevierEcology.invalidate(s);api.render();});
+  console.log('PASS visible neck above cover can be hit, bushes and rocks in the sight line still block');
   // Move the real 2D map, then ignore a stale saved expedition position on entry.
   await page.locator('#pan').click();
   await page.locator('#map').scrollIntoViewIfNeeded();
@@ -119,21 +148,21 @@ function fixture(){
   await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierGame.persist();});
   await app.evaluate(()=>navigator.serviceWorker.ready);await app.waitForFunction(()=>!!navigator.serviceWorker.controller);
   assert.equal(await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new URL(r.scope).pathname;}),'/revier-spiel/');
-  release='0.33';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+  release='0.34';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.32/);
+  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.33/);
   await app.evaluate(()=>{window.savedUpdate=window.RevierBeforeUpdate;window.RevierBeforeUpdate=()=>false;});
   await app.locator('#update-install').click();assert.match(await app.locator('#update-message').textContent(),/konnte nicht gespeichert/);
-  assert.match(await app.locator('header .edition').textContent(),/0\.32/);
+  assert.match(await app.locator('header .edition').textContent(),/0\.33/);
   await app.evaluate(()=>{window.RevierBeforeUpdate=window.savedUpdate;});
   await Promise.all([app.waitForEvent('load'),app.locator('#update-install').click()]);
-  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.33'));
+  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.34'));
   assert.equal(await app.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition.yaw),.4);
   console.log('PASS GitHub subpath, waiting update, blocked save, explicit activation and preserved save');
-  release='0.34';broken=true;
+  release='0.35';broken=true;
   await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting;});
-  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.33/);broken=false;
+  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.34/);broken=false;
   console.log('PASS incomplete release keeps the previous offline shell');
   await pwa.setOffline(true);await app.reload();await app.waitForFunction(()=>window.RevierExpedition);
   await app.locator('#expedition-open').click();await app.waitForFunction(()=>window.RevierExpedition.active);

@@ -9,7 +9,7 @@ dialog.setAttribute('aria-label', 'Jagen gehen – dein Revier in 3D');
 dialog.innerHTML = `
  <canvas class="expedition-scene" tabindex="0" aria-label="First-Person-Revieransicht. WASD oder Pfeiltasten zum Laufen, Ziehen zum Umsehen."></canvas>
  <div class="expedition-top"><div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch · Ego</strong><div id="expedition-position"></div></div>
- <div class="expedition-top-actions"><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-aim" type="button" aria-pressed="false">Zielen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zur Karte</button></div></div>
+ <div class="expedition-top-actions"><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zur Karte</button></div></div>
  <canvas id="expedition-mini" width="212" height="212" aria-label="Dein Standort im Revier"></canvas>
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
  <div id="expedition-toast" role="status" aria-live="polite"></div>
@@ -158,10 +158,35 @@ function syncActors() {
  for(const p of people){let g=personGroups.get(p.id);if(!g){g=human();personGroups.set(p.id,g);scene.add(g);g.userData.person=true;}const dx=p.x-g.position.x,dz=p.y-g.position.z;if(Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);g.position.set(p.x,0,p.y);g.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.phase*8)*(i?-.3:.3));}
 }
 function pick() {
- scene.updateMatrixWorld(true);ray.setFromCamera(center,camera);
- const hits=ray.intersectObjects([...staticHits,...animalGroups.values(),...personGroups.values()],true);
- const hit=hits[0];let g=hit?.object;while(g&&!g.userData.id&&!g.userData.person&&g.parent!==scene)g=g.parent;
- return {id:g?.userData.id??null,person:!!g?.userData.person,point:hit?.point||ray.ray.at(24,new THREE.Vector3())};
+ scene.updateMatrixWorld(true);
+ const objects=[...staticHits,...animalGroups.values(),...personGroups.values()];
+ function visibleHit(x,y) {
+  ray.setFromCamera(new THREE.Vector2(x,y),camera);
+  const hit=ray.intersectObjects(objects,true)[0];
+  let g=hit?.object;while(g&&!g.userData.id&&!g.userData.person&&g.parent!==scene)g=g.parent;
+  return {id:g?.userData.id??null,person:!!g?.userData.person,blocked:!!hit&&staticHits.includes(hit.object),point:hit?.point||ray.ray.at(24,new THREE.Vector3())};
+ }
+ const direct=visibleHit(center.x,center.y);
+ if(direct.id||direct.person)return direct;
+ // Check the visible fragments inside the small reticle, rather than a 2D
+ // obstacle radius or a ray towards the animal's feet/center behind a bush.
+ // Each candidate ray still stops at the first rendered obstacle or person.
+ const width=canvas.clientWidth,height=canvas.clientHeight;
+ // Empty scenery needs just the center ray. Only sample a reticle that could
+ // overlap a nearby animal, so touch rendering stays responsive.
+ const nearReticle=[...animalGroups.values()].some(g=>{
+  const p=new THREE.Vector3(g.position.x,.45*g.scale.x,g.position.z).project(camera);
+  if(p.z < -1 || p.z > 1)return false;
+  const screenRadius=1.1*g.scale.x*height/(2*Math.tan(camera.fov*Math.PI/360)*Math.max(.1,camera.position.distanceTo(g.position)));
+  return Math.hypot(p.x*width/2,p.y*height/2)<=screenRadius+6;
+ });
+ if(!nearReticle)return direct;
+ if(width&&height)for(const radius of [3,6])for(let n=0;n<8;n++) {
+  const angle=n*Math.PI/4;
+  const candidate=visibleHit(Math.cos(angle)*radius*2/width,Math.sin(angle)*radius*2/height);
+  if(candidate.id)return candidate;
+ }
+ return direct;
 }
 function updateCamera() {
  const direction=lookDirection(yaw,pitch);
@@ -177,7 +202,6 @@ function setZoom(level) {
  $('expedition-zoom').textContent='Zoom '+zoom+'×';
  $('expedition-zoom').setAttribute('aria-pressed',String(aiming));
  $('expedition-zoom').setAttribute('aria-label','Zoom '+zoom+'-fach. Vergrößerung wechseln');
- $('expedition-aim').setAttribute('aria-pressed',String(aiming));
  if(camera&&position)updateCamera();
 }
 function toast(text,ms=5500) {$('expedition-toast').textContent=text;toastUntil=performance.now()+ms;}
@@ -245,11 +269,10 @@ function shoot() {
  let fled=0;
  const flee=()=>{for(const animal of s.animals){if(animal.flee||Math.hypot(animal.x-point.x,animal.y-point.z)>8)continue;let dx=animal.x-position.x,dy=animal.y-position.z;const len=Math.hypot(dx,dy)||1;animal.flee={x:animal.x,y:animal.y,dx:dx/len,dy:dy/len,left:Math.max(0,position.x-18),top:Math.max(0,position.z-18),right:Math.min(SIZE,position.x+18),bottom:Math.min(SIZE,position.z+18)};fled++;}api.persist();return fled;};
  api.shoot(a?.id??null,point.x,point.z,flee);clearInput();
- toast(a?'Spielschuss ausgewertet.':fled?'Fehlschuss. Tiere in der Nähe flüchten.':'Kein Tier getroffen.');syncActors();
+ toast(a?'Spielschuss ausgewertet.':hit.blocked?'Hindernis in der Schusslinie. Ziele auf einen sichtbaren Teil des Tieres.':fled?'Fehlschuss. Tiere in der Nähe flüchten.':'Kein Tier getroffen.');syncActors();
 }
 $('expedition-open').onclick=open;
 $('expedition-exit').onclick=close;
-$('expedition-aim').onclick=()=>setZoom(aiming?0:1);
 $('expedition-zoom').onclick=()=>setZoom(zoomLevel+1);
 $('expedition-armory').onclick=()=>{clearInput();$('armory-open').click();};
 $('expedition-observe').onclick=()=>toast(target?.id?api.observe(target.id):'Richte das Fadenkreuz auf ein Tier. Bäume und Hügel verdecken die Sicht.',8500);
