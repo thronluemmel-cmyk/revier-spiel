@@ -1,8 +1,17 @@
-# REVIER – Deine Wildnis · Version 0.40
+# REVIER – Deine Wildnis · Version 0.41
 
-**Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
-Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
+**Jagen gehen** öffnet dein vorhandenes Revier. In der Jagdansicht kannst du jederzeit
+mit **Zu Third Person** und **Zu First Person** zwischen beiden Perspektiven wechseln.
+First Person zeigt die Sicht aus Augenhöhe, Third Person die eigene animierte Figur von hinten
+über die Schulter. Position, Blickrichtung, Zoom und Joystick-Auswahl bleiben beim Wechsel erhalten.
+Die gewählte Perspektive wird auf dem Gerät gespeichert, auch nach erneutem Öffnen und offline.
 Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
+
+Die Verfolgerkamera rückt vor Bäumen, Felsen und Hüttenwänden näher an die Figur heran;
+bei sehr wenig Platz wird die eigene Figur ausgeblendet. In Third Person wird die Schusslinie
+zusätzlich von der Figur zum anvisierten Punkt geprüft. Ein Blick der Kamera über ein Hindernis
+ermöglicht dadurch keinen Spielschuss durch die Deckung.
+Beide Joystick-Modi, 1×/2×/4×-Zoom und die Jagdhütte mit Lerntrainer funktionieren in beiden Ansichten.
 
 ## Einhändig steuern und Jagdschein lernen
 
@@ -185,6 +194,7 @@ npm test
 npx playwright install chromium
 npm run test:browser
 npm run test:learning
+npm run test:perspective
 ```
 
 Die Lernprüfung kontrolliert beide Touch-Steuerungen einschließlich gespeicherter Auswahl und Wechsel,

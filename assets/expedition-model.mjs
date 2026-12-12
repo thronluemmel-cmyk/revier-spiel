@@ -54,6 +54,15 @@ export function lookDirection(yaw, pitch) {
   const horizontal = Math.cos(pitch);
   return {x: Math.sin(yaw) * horizontal, y: Math.sin(pitch), z: -Math.cos(yaw) * horizontal};
 }
+export function cameraRig(position, yaw, pitch, perspective = 'first') {
+  const eye = {x: position.x, y: EYE_HEIGHT, z: position.z};
+  const direction = lookDirection(yaw, pitch), third = perspective === 'third';
+  // The shoulder view keeps the figure below/left of the reticle.
+  return {eye,
+    position: third ? {x: eye.x - direction.x * 2.2 + Math.cos(yaw) * .38,
+      y: eye.y - direction.y * 2.2 + .32, z: eye.z - direction.z * 2.2 + Math.sin(yaw) * .38} : {...eye},
+    target: {x: eye.x + direction.x * (third ? 6 : 1), y: eye.y + direction.y * (third ? 6 : 1), z: eye.z + direction.z * (third ? 6 : 1)}};
+}
 export function zoomFov(zoom, base = 62) {
   return 2 * Math.atan(Math.tan(base * Math.PI / 360) / zoom) * 180 / Math.PI;
 }

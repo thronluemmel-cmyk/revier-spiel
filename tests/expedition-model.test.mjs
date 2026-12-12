@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {walkable,move,spawn,personInLine,SIZE,changeLook,lookDirection,zoomFov,ZOOMS,joystickDrive} from '../assets/expedition-model.mjs';
+import {walkable,move,spawn,personInLine,SIZE,EYE_HEIGHT,changeLook,lookDirection,cameraRig,zoomFov,ZOOMS,joystickDrive} from '../assets/expedition-model.mjs';
 const world=()=>({tiles:Array(SIZE*SIZE).fill('meadow')});
 test('world edges, non-finite coordinates, water and rocks cannot be walked through',()=>{
  const s=world();s.tiles[10*SIZE+10]='water';s.tiles[10*SIZE+11]='mountain';
@@ -45,6 +45,18 @@ test('zoom magnifies around the same sight line by exactly two and four',()=>{
  for(const zoom of ZOOMS)assert(Math.abs(base/Math.tan(zoomFov(zoom)*Math.PI/360)-zoom)<1e-10);
  const d=lookDirection(.9,-.3);assert(Math.abs(Math.hypot(d.x,d.y,d.z)-1)<1e-10);
  assert(changeLook(0,0,0,-100000).pitch<Math.PI/2);
+});
+test('switching camera rigs keeps the figure and aim direction while moving behind the shoulder',()=>{
+ const position={x:106.3,z:106.3};
+ for(const yaw of [0,Math.PI/2,Math.PI,2*Math.PI])for(const pitch of [-1.25,-.08,1.25]){
+  const first=cameraRig(position,yaw,pitch),third=cameraRig(position,yaw,pitch,'third'),d=lookDirection(yaw,pitch);
+  assert.deepEqual(first.eye,third.eye);assert.deepEqual(first.position,{x:position.x,y:EYE_HEIGHT,z:position.z});
+  const offset={x:third.position.x-third.eye.x,y:third.position.y-third.eye.y-.32,z:third.position.z-third.eye.z};
+  assert(Math.abs(offset.x*d.x+offset.y*d.y+offset.z*d.z+2.2)<1e-10);
+  for(const key of ['x','y','z'])assert(Math.abs(third.target[key]-third.eye[key]-6*d[key])<1e-10);
+  assert.deepEqual(cameraRig(position,yaw,pitch),first);
+ }
+ assert.deepEqual(position,{x:106.3,z:106.3});
 });
 
 test('one-finger stick steering turns in place through a full circle without sidestepping',()=>{

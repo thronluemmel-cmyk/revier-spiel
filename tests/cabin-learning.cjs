@@ -41,7 +41,7 @@ const server=http.createServer((req,res)=>{
   await page.setViewportSize({width,height});
   const layout=await page.evaluate(()=>{
    const mini=document.querySelector('#expedition-mini').getBoundingClientRect();
-   return ['expedition-exit','expedition-steering'].map(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return {id,inside:r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,separate:r.right<=mini.x||r.x>=mini.right||r.bottom<=mini.y||r.y>=mini.bottom,reachable:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
+   return ['expedition-exit','expedition-steering','expedition-perspective'].map(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return {id,inside:r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,separate:r.right<=mini.x||r.x>=mini.right||r.bottom<=mini.y||r.y>=mini.bottom,reachable:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
   });
   for(const item of layout)assert(item.inside&&item.separate&&item.reachable,JSON.stringify({width,height,...item}));
  }

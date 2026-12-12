@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, lookDirection, zoomFov, joystickDrive} from './expedition-model.mjs';
+import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, cameraRig, zoomFov, joystickDrive} from './expedition-model.mjs';
 
 import {rockFormation,bankDetails} from './water-rocks.mjs';
 import {groundDetails} from './ground-details.mjs';
@@ -16,9 +16,9 @@ dialog.innerHTML = `
  <div class="expedition-top">
  <canvas id="expedition-mini" width="212" height="212" aria-label="Dein Standort im Revier"></canvas>
  <div class="expedition-status">
- <div class="expedition-top-actions"><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
+ <div class="expedition-top-actions"><button id="expedition-perspective" type="button">Zu Third Person</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
  <label class="expedition-steering" for="expedition-steering">Steuerknüppel<select id="expedition-steering"><option value="turn">Einhändig · drehen</option><option value="strafe">Klassisch · seitwärts</option></select></label>
- <div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch · Ego</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div></div>
+ <div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong id="expedition-view-title">Auf der Pirsch · First Person</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div></div>
  </div>
  <div id="expedition-toast" role="status" aria-live="polite"></div>
  </div>
@@ -62,9 +62,11 @@ function stoneMaterial(color){if(!stoneMaterials.has(color))stoneMaterials.set(c
 const material = new THREE.MeshLambertMaterial({vertexColors:true});
 const plainMaterials = new Map();
 const mat = color => {if(!plainMaterials.has(color)) plainMaterials.set(color,new THREE.MeshLambertMaterial({color}));return plainMaterials.get(color);};
-let renderer, scene, camera, terrain, sun, hemi, ray, miniature;
+let renderer, scene, camera, terrain, player, sun, hemi, ray, miniature;
 let cabinInside=false;
 let active = false, position, yaw = 0, pitch = -.08, zoomLevel = 0, aiming = false, sneaking = false;
+let perspective='first',walkPhase=0;
+try {if(localStorage.getItem('revier-perspective')==='third')perspective='third';}catch{}
 let frame = 0, lastTime = 0, tick = 0, chunkOrigin = null, target = null, miniTime = 0;
 let collisionCells=new Map();const collisionProbe=new THREE.Mesh(boxGeometry);
 let staticHits = [], animalGroups = new Map(), personGroups = new Map();
@@ -84,6 +86,8 @@ $('expedition-steering').addEventListener('change',()=>{
 });
 const matrix = new THREE.Matrix4(), dummy = new THREE.Object3D();
 const center = new THREE.Vector2();
+const rigEye=new THREE.Vector3(),boom=new THREE.Vector3(),boomRight=new THREE.Vector3(),boomUp=new THREE.Vector3(),probeOrigin=new THREE.Vector3();
+const cameraProbes=[[0,0],[.12,0],[-.12,0],[0,.12],[0,-.12]];
 const rand = n => {const a=Math.sin(n*94.12+5.1)*47453.5;return a-Math.floor(a);};
 
 // A model's stationary blocks are combined into one geometry to limit draw calls.
@@ -101,11 +105,12 @@ function merged(parts) {
 function block(parent,x,y,z,w,h,d,color) {
  const mesh=new THREE.Mesh(boxGeometry,mat(color));mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);return mesh;
 }
-function human() {
- const g=new THREE.Group(),coat=0xc59b64;
+function human(hunter=false) {
+ const g=new THREE.Group(),coat=hunter?0x54704a:0xc59b64;
  g.add(merged([[0,.5,0,.26,.28,.16,coat],[0,.74,0,.2,.2,.19,0xdbb58a],[0,.855,0,.24,.065,.24,0x394d33],[0,.83,-.13,.3,.025,.13,0x394d33],[0,.49,.11,.21,.23,.1,0x394a34]]));
  g.userData.legs=[block(g,-.075,.19,0,.095,.34,.11,0x384437),block(g,.075,.19,0,.095,.34,.11,0x384437)];
  block(g,-.2,.49,0,.09,.3,.1,coat);block(g,.2,.5,-.05,.09,.27,.1,coat);
+ if(hunter)block(g,.21,.42,-.22,.04,.05,.46,0x3c3930);
  return g;
 }
 const animalColors={deer:0xab8256,hare:0xa28b68,fox:0xc07b3e,boar:0x584e42,rotwild:0x92704b,damwild:0xb4976b,dachs:0x77786e,waschbaer:0x858375,eichhornchen:0xa86433,biber:0x73543b,fischotter:0x6e5c43,stockente:0x987651,fasan:0xac6d3e,graureiher:0x9aaca9};
@@ -151,7 +156,7 @@ function init() {
  scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9bf);scene.fog=new THREE.Fog(0xb6c9bf,15,32);
  camera=new THREE.PerspectiveCamera(zoomFov(1),1,.025,45);ray=new THREE.Raycaster();ray.far=30;
  hemi=new THREE.HemisphereLight(0xe4efda,0x4c5a36,2.1);scene.add(hemi);sun=new THREE.DirectionalLight(0xffedc9,2.4);sun.position.set(-7,16,-9);scene.add(sun);
- terrain=new THREE.Group();scene.add(terrain);
+ terrain=new THREE.Group();scene.add(terrain);player=human(true);scene.add(player);
  miniature=$('expedition-mini').getContext('2d');
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();close();api.notify('3D-Grafik wurde vom Gerät unterbrochen. Du kannst den Jagdmodus erneut öffnen.');});
  canvas.addEventListener('webglcontextrestored',()=>{chunkOrigin=null;});
@@ -280,12 +285,40 @@ function pick() {
  return direct;
 }
 function updateCamera() {
- const direction=lookDirection(yaw,pitch);
- camera.position.set(position.x,EYE_HEIGHT,position.z);
- camera.lookAt(position.x+direction.x,EYE_HEIGHT+direction.y,position.z+direction.z);
+ const rig=cameraRig(position,yaw,pitch,perspective);rigEye.set(rig.eye.x,rig.eye.y,rig.eye.z);
+ camera.position.set(rig.position.x,rig.position.y,rig.position.z);
+ if(perspective==='third'){
+  boom.subVectors(camera.position,rigEye);const length=boom.length();boom.normalize();
+  boomRight.set(boom.z,0,-boom.x).normalize();boomUp.crossVectors(boomRight,boom).normalize();
+  let distance=length;
+  // Probe the camera's width as well as its center, keeping the near plane
+  // in front of trees, rocks, the ground and cabin walls.
+  ray.far=length;
+  for(const [x,y] of cameraProbes){
+   probeOrigin.copy(rigEye).addScaledVector(boomRight,x).addScaledVector(boomUp,y);ray.set(probeOrigin,boom);
+   const hit=terrainHit();if(hit)distance=Math.min(distance,Math.max(0,hit.distance-.16));
+  }
+  camera.position.copy(rigEye).addScaledVector(boom,distance);
+ }
+ player.position.set(position.x,0,position.z);player.rotation.y=-yaw;
+ player.visible=perspective==='third'&&camera.position.distanceTo(rigEye)>.6;
+ camera.lookAt(rig.target.x,rig.target.y,rig.target.z);
  const fov=zoomFov(ZOOMS[zoomLevel]);
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
  camera.updateMatrixWorld();ray.far=30;
+}
+function syncPerspective(){
+ const current=perspective==='third'?'Third Person':'First Person',next=perspective==='third'?'First Person':'Third Person';
+ $('expedition-perspective').textContent='Zu '+next;
+ $('expedition-perspective').title=current+' aktiv. Zu '+next+' wechseln';
+ $('expedition-perspective').setAttribute('aria-label',current+' aktiv. Zu '+next+' wechseln');
+ $('expedition-view-title').textContent='Auf der Pirsch · '+current;
+ canvas.setAttribute('aria-label',current+'-Revieransicht. WASD oder Pfeiltasten zum Laufen, Ziehen zum Umsehen.');
+}
+function switchPerspective(){
+ perspective=perspective==='first'?'third':'first';syncPerspective();
+ try{localStorage.setItem('revier-perspective',perspective);}catch{}
+ if(camera&&position){updateCamera();target=pick();}
 }
 function setZoom(level) {
  zoomLevel=(level+ZOOMS.length)%ZOOMS.length;aiming=zoomLevel>0;
@@ -317,7 +350,10 @@ function animate(time) {
  const norm=Math.max(1,Math.hypot(x,z));x/=norm;z/=norm;
  const hunter={...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),zoomed:aiming};
  const speed=movementSpeed(hunter);
+ const previous=position;
  position=move(s,position,(Math.cos(yaw)*x+Math.sin(yaw)*z)*dt*speed,(Math.sin(yaw)*x-Math.cos(yaw)*z)*dt*speed);
+ const travelled=Math.hypot(position.x-previous.x,position.z-previous.z);walkPhase+=travelled*12;
+ player.userData.legs.forEach((leg,i)=>leg.rotation.x=travelled>.00001?Math.sin(walkPhase)*(i?-.35:.35):0);
  const inCabin=window.RevierCabin.inside(s,position);if(inCabin&&!cabinInside){cabinInside=true;updateCamera();clearInput();window.RevierCabin.open();return;}cabinInside=inCabin;
  if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
  tick+=dt;if(tick>=.06){const startled=api.tick(tick,{...position,sneaking,running:!sneaking&&keys.has('ShiftLeft')});if(startled>0)toast('Wild hat dich bemerkt und flüchtet. Mit Schleichen kommst du vorsichtiger näher.');syncActors();tick=0;}
@@ -347,7 +383,7 @@ function open() {
  try {init();}catch(error){api.notify('Die 3D-Ansicht benötigt WebGL 2. Die Revierkarte bleibt nutzbar.');console.error(error);return;}
  for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
  for(const g of personGroups.values())disposeModel(g);personGroups.clear();
- yaw=0;pitch=-.08;setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
+ yaw=0;pitch=-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
  oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;target=null;lastTime=0;tick=0;clearInput();
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
@@ -361,7 +397,12 @@ function shoot() {
  updateCamera();const hit=pick(),s=api.getState(),a=s.animals.find(a=>a.id===hit.id);
  const point={x:hit.point.x,z:hit.point.z};
  if(hit.person||personInLine(window.RevierVisitors.positions(s),position,point)){toast('Schuss gesperrt: Spaziergänger im Bereich der Schusslinie.');return;}
- // Picking and shooting share the same eye position and center ray, at every zoom.
+ // The shoulder camera can see over cover. The figure's sight line must be
+ // clear too; seeing an animal from the camera never permits shooting through cover.
+ if(perspective==='third'){
+  const origin=new THREE.Vector3(position.x,EYE_HEIGHT,position.z),direction=hit.point.clone().sub(origin),distance=direction.length();
+  if(distance>.025){ray.set(origin,direction.normalize());ray.far=distance-.025;const cover=terrainHit();ray.far=30;if(cover){toast('Hindernis vor deiner Figur. Suche eine freie Schusslinie.');return;}}
+ }
  let fled=0;
  const flee=()=>{for(const animal of s.animals){if(animal.flee||Math.hypot(animal.x-point.x,animal.y-point.z)>8)continue;let dx=animal.x-position.x,dy=animal.y-position.z;const len=Math.hypot(dx,dy)||1;animal.flee={x:animal.x,y:animal.y,dx:dx/len,dy:dy/len,left:Math.max(0,position.x-18),top:Math.max(0,position.z-18),right:Math.min(SIZE,position.x+18),bottom:Math.min(SIZE,position.z+18)};fled++;}api.persist();return fled;};
  api.shoot(a?.id??null,point.x,point.z,flee);if(paused())clearInput();
@@ -384,6 +425,8 @@ function bindPress(button,action) {
 }
 bindPress($('expedition-open'),open);
 bindPress($('expedition-exit'),close);
+bindPress($('expedition-perspective'),switchPerspective);
+syncPerspective();
 bindPress($('expedition-zoom'),()=>setZoom(zoomLevel+1));
 bindPress($('expedition-sneak'),()=>setSneaking(!sneaking));
 bindPress($('expedition-armory'),()=>{clearInput();$('armory-open').click();});
@@ -401,6 +444,6 @@ stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)re
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
 document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='KeyC'&&!e.repeat){e.preventDefault();setSneaking(!sneaking);}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button'))shoot();}});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(active){save();api.persist();}}});
-window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,speed:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft')})};}};
+window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,hunter:{x:position.x,y:EYE_HEIGHT,z:position.z,yaw,pitch},speed:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft')})};}};
 
 window.RevierWildlifeAwareness={startleWildlife,detectionRadius};
