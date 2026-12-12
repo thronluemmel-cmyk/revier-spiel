@@ -1,4 +1,4 @@
-const VERSION='0.50';
+const VERSION='0.51';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/learning-photos/bark-rotbuche.webp",

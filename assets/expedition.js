@@ -18,7 +18,7 @@ dialog.innerHTML = `
  <div class="expedition-top">
  <button id="expedition-map-open" type="button" title="Revierkarte vergrößern" aria-label="Revierkarte vergrößern" aria-haspopup="dialog" aria-controls="expedition-map-dialog"><canvas id="expedition-mini" width="212" height="212" aria-hidden="true"></canvas><span class="expedition-map-expand" aria-hidden="true">⛶</span></button>
  <div class="expedition-status">
- <div class="expedition-top-actions"><button id="expedition-perspective" type="button">Zu Third Person</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
+ <div class="expedition-top-actions"><button id="expedition-perspective" type="button">Zu Third Person</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
  <label class="expedition-steering" for="expedition-steering">Steuerknüppel<select id="expedition-steering"><option value="turn">Einhändig · drehen</option><option value="strafe">Klassisch · seitwärts</option></select></label>
  <div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong id="expedition-view-title">Auf der Pirsch · First Person</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div><div id="expedition-wallet" data-wallet>0 Reviertaler</div></div>
  </div>
@@ -27,7 +27,7 @@ dialog.innerHTML = `
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
  <p class="expedition-help"><span id="expedition-stick-help"></span> · rechts ziehen zum Zielen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
  <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Steuerknüppel: oben und unten laufen, links und rechts drehen"><span></span></div>
- <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-boat" type="button" hidden>Boot einsetzen</button><button id="expedition-quad" type="button" hidden>Quad abstellen</button></div></div>
+ <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-shoot" type="button">Spielschuss</button><button id="expedition-boat" type="button" hidden>Boot einsetzen</button><button id="expedition-quad" type="button" hidden>Quad abstellen</button></div></div>
  <dialog id="expedition-map-dialog" aria-labelledby="expedition-map-title">
   <div class="expedition-map-head"><h2 id="expedition-map-title">Deine Revierkarte</h2><span class="expedition-map-north" aria-label="Norden ist oben">N ↑</span><button id="expedition-map-close" type="button">Schließen ×</button></div>
   <div id="expedition-map-area"><canvas id="expedition-map" role="img" aria-label="Gesamtes Revier mit deinem Standort, Blickrichtung und Jagdhütte"></canvas></div>
@@ -236,7 +236,7 @@ function syncActions(){
  button.disabled=a.boat.aboard?!adventure.landing(s,a.boat):a.boat.x===null?!adventure.nearbyDock(s,position):false;
  button.title=a.boat.aboard?'Aussteigen nur direkt an begehbarem Land':a.boat.x===null?'Boot auf ein Wasserfeld direkt am Ufer setzen':'Vom Ufer in dein Boot steigen';
  const q=a.quad,qb=$('expedition-quad');qb.hidden=a.boat.aboard||!q.owned||(q.x!==null&&!q.aboard&&Math.hypot(q.x-position.x,q.z-position.z)>1.65);qb.textContent=q.aboard?'Vom Quad absteigen':q.x===null?'Quad abstellen':'Auf Quad steigen';qb.disabled=q.aboard?!adventure.quadExit(s,q):q.x===null?!adventure.nearbyQuadParking(s,position):false;qb.title=q.aboard?'Auf freies Land neben dem Quad absteigen':'Quad für Fahrten auf begehbarem Land';
- $('expedition').classList.toggle('vehicle-controls',!qb.hidden&&!button.hidden);syncSteering();
+ $('expedition').classList.toggle('vehicle-controls',!qb.hidden||!button.hidden);syncSteering();
 
 }
 function boatAction(){
@@ -519,7 +519,7 @@ function shoot() {
  if(!active||paused())return;
  updateCamera();const hit=pick(),s=api.getState(),a=s.animals.find(a=>a.id===hit.id);
  const point={x:hit.point.x,z:hit.point.z};
- if(hit.person||personInLine(window.RevierVisitors.positions(s),position,point)){toast('Schuss gesperrt: Spaziergänger im Bereich der Schusslinie.');return;}
+ if(hit.person||personInLine(window.RevierVisitors.positions(s),position,point,window.RevierVisitors.safetyRadius)){toast('Schuss gesperrt: Spaziergänger im Bereich der Schusslinie.');return;}
  // The shoulder camera can see over cover. The figure's sight line must be
  // clear too; seeing an animal from the camera never permits shooting through cover.
  if(perspective==='third'){

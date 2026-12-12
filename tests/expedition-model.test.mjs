@@ -24,11 +24,15 @@ test('spawn repairs invalid or flooded saved positions without changing the map'
 test('a trunk blocks its center but permits walking between trees',()=>{
  const s=world();s.tiles[10*SIZE+10]='deciduous';assert.equal(walkable(s,10.5,10.5),false);assert.equal(walkable(s,10.2,10.2),true);
 });
-test('people near the shooter, target or intervening line block the shot',()=>{
+test('the 50-metre safety corridor blocks its boundary at shooter, target and intervening line',()=>{
  const a={x:0,z:0},b={x:30,z:0};
- for(const p of [{x:0,y:8},{x:30,y:8},{x:15,y:9.99}])assert(personInLine([p],a,b));
- assert.equal(personInLine([{x:15,y:10.1}],a,b),false);
- assert(personInLine([{x:2,y:2}],a,a));
+ for(const x of [0,15,30]){
+  for(const y of [4.99,5])assert(personInLine([{x,y}],a,b,5));
+  for(const y of [5.01,8,10])assert.equal(personInLine([{x,y}],a,b,5),false);
+ }
+ assert(personInLine([{x:2,y:2}],a,a,5));
+ assert(personInLine([{x:-5,y:0}],a,b,5));
+ assert.equal(personInLine([{x:35.01,y:0}],a,b,5),false);
 });
 
 test('left and right swipes turn the eye in the same direction, at every zoom',()=>{

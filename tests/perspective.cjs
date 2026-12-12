@@ -34,11 +34,21 @@ function animalFixture(kind){
  await page.locator('#expedition-steering').selectOption('strafe');const beforeSide=(await view()).hunter;
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[right]});await page.waitForFunction(p=>{const h=window.RevierExpedition.view.hunter;return Math.hypot(h.x-p.x,h.z-p.z)>.1;},beforeSide);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});assert.equal((await view()).hunter.yaw,beforeSide.yaw);
  console.log('PASS third person supports one-finger turning and sidestepping; second finger switches view while moving');
+ const zoomButton=await page.locator('#expedition-zoom').boundingBox(),zoomFinger={x:zoomButton.x+zoomButton.width/2,y:zoomButton.y+zoomButton.height/2,id:2};
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[right]});
+ for(const expected of [2,4,1]){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[right,zoomFinger]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[zoomFinger]});await page.waitForFunction(expected=>RevierExpedition.view.zoom===expected,expected);}
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ console.log('PASS nearby zoom cycles 1/2/4/1 with a second finger while holding the joystick');
  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[768,1024],[1024,768]]){
   await page.setViewportSize({width,height});
   const layout=await page.evaluate(()=>{
-   const mini=document.querySelector('#expedition-mini').getBoundingClientRect();return ['expedition-perspective','expedition-exit','expedition-steering','expedition-shoot'].map(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return {id,inside:r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,separate:r.right<=mini.x||r.x>=mini.right||r.bottom<=mini.y||r.y>=mini.bottom,reachable:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
+   const mini=document.querySelector('#expedition-mini').getBoundingClientRect();return ['expedition-perspective','expedition-exit','expedition-steering','expedition-zoom','expedition-shoot'].map(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return {id,inside:r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,separate:r.right<=mini.x||r.x>=mini.right||r.bottom<=mini.y||r.y>=mini.bottom,reachable:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};});
   });for(const item of layout)assert(item.inside&&item.separate&&item.reachable,JSON.stringify({width,height,...item}));
+  for(const visible of [[],['boat'],['quad'],['boat','quad']]){
+   const placement=await page.evaluate(visible=>{for(const vehicle of ['boat','quad'])document.getElementById('expedition-'+vehicle).hidden=!visible.includes(vehicle);const zoom=document.getElementById('expedition-zoom').getBoundingClientRect(),shoot=document.getElementById('expedition-shoot').getBoundingClientRect();return {gap:shoot.top-zoom.bottom,aligned:Math.abs(zoom.x-shoot.x)<1,reachable:[zoom,shoot].every(r=>document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id=== (r===zoom?'expedition-zoom':'expedition-shoot'))};},visible);
+   assert(placement.aligned&&placement.gap>=0&&placement.gap<=8&&placement.reachable,JSON.stringify({width,height,visible,...placement}));
+  }
+  await page.evaluate(()=>{for(const vehicle of ['boat','quad'])document.getElementById('expedition-'+vehicle).hidden=true;});
  }
  await page.locator('#expedition-exit').tap();await page.reload();await page.waitForFunction(()=>window.RevierExpedition);await page.evaluate(()=>{window.RevierGame.tick=()=>{};window.RevierGame.focus(106.3,106.3);});await page.locator('#expedition-open').tap();assert.equal((await view()).perspective,'third');assert.equal(await page.locator('#expedition-steering').inputValue(),'strafe');
  console.log('PASS both preferences survive reload; perspective, steering, return and shot controls fit six layouts');
@@ -56,6 +66,15 @@ function animalFixture(kind){
  await page.locator('#expedition-shoot').tap();assert.equal(await page.evaluate(()=>window.coverShots||0),0);assert.match(await page.locator('#expedition-toast').textContent(),/Hindernis vor deiner Figur/);await page.locator('#expedition-exit').tap();
  await page.evaluate(()=>{const api=window.RevierGame,s=api.getState();s.tiles[104*212+106]='meadow';window.RevierEcology.invalidate(s);api.focus(106.3,106.3);});await page.locator('#expedition-open').tap();await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[look]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...look,y:look.y+3}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForFunction(()=>document.querySelector('#expedition-target').textContent.includes('Wildschwein'));await page.locator('#expedition-shoot').tap();assert.equal(await page.evaluate(()=>window.coverShots),1);await page.locator('#expedition-exit').tap();
  console.log('PASS a camera-visible animal behind physical cover cannot be shot; clearing the hedge permits the shot');
+ await page.locator('#expedition-open').tap();
+ await page.evaluate(()=>{window.originalVisitorPositions=RevierVisitors.positions;window.safetyCalls=0;RevierGame.shoot=()=>window.safetyCalls++;});
+ for(const [distance,allowed] of [[4.99,false],[5,false],[5.01,true],[8,true]]){
+  await page.evaluate(d=>{const h=RevierExpedition.view.hunter;RevierVisitors.positions=()=>[{id:1,x:h.x+d,y:h.z,phase:0}];},distance);
+  const before=await page.evaluate(()=>safetyCalls);await page.locator('#expedition-shoot').tap();assert.equal(await page.evaluate(()=>safetyCalls),before+Number(allowed),'3D safety at '+distance+' tiles');
+  if(!allowed)assert.match(await page.locator('#expedition-toast').textContent(),/Schuss gesperrt/);
+ }
+ await page.evaluate(()=>{RevierVisitors.positions=window.originalVisitorPositions;});await page.locator('#expedition-exit').tap();
+ console.log('PASS real 3D shot adapter is blocked at 49.9/50m and reached at 50.1/80m');
  await page.reload();await page.waitForFunction(()=>window.RevierExpedition);
  await page.evaluate(()=>{const api=window.RevierGame,s=api.getState();s.tiles.fill('meadow');s.trees.fill(null);for(const key of Object.keys(s.populations))s.populations[key]=0;s.cabin=null;window.RevierCabin.build(s,106,104);window.RevierEcology.invalidate(s);api.persist();api.tick=()=>{};api.focus(106.5,105.3);});
  await page.locator('#fullscreen-toggle').tap();await page.locator('#expedition-open').tap();await page.keyboard.down('w');await page.waitForFunction(()=>document.querySelector('#cabin-dialog').open,null,{timeout:45000});await page.keyboard.up('w');

@@ -20,11 +20,11 @@
 #expedition-wallet{font-size:11px;color:#edce82;margin-top:5px}
 #expedition .expedition-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:min(360px,calc(100vw - 176px));max-width:none}
 #expedition .expedition-bottom>#expedition-stick{flex-shrink:0}
-#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat,#expedition #expedition-quad{width:100%;min-width:0;min-height:46px;padding:8px 7px;font-size:12px;text-align:center;overflow-wrap:anywhere}
+#expedition #expedition-zoom,#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat,#expedition #expedition-quad{width:100%;min-width:0;min-height:46px;padding:8px 7px;font-size:12px;text-align:center;overflow-wrap:anywhere}
 #expedition #expedition-collect{background:#a7bb74;color:#193326}#expedition #expedition-boat,#expedition #expedition-quad{background:#a7d0cd;color:#173b39}#expedition button:disabled{opacity:.5;cursor:default}
 #expedition .expedition-help{bottom:155px;max-width:60%;width:max-content}
 @media(max-width:620px){.adventure-quiz-grid,.adventure-shop-boat{grid-template-columns:1fr;gap:15px}.adventure-scene>svg{max-height:260px}.adventure-head h2{font-size:19px}.adventure-answer img{height:105px}#adventure-quiz-body,#adventure-shop-body,#cabin-puzzles-body{padding:12px}.adventure-shop-boat svg{max-height:140px}.adventure-head{padding:9px 12px}}
-@media(max-width:360px){#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat,#expedition #expedition-quad{font-size:10px;padding:6px 4px}}
+@media(max-width:360px){#expedition #expedition-zoom,#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat,#expedition #expedition-quad{font-size:10px;padding:6px 4px}}
 @media(max-height:520px){.adventure-scene>svg{max-height:210px}.adventure-head{padding:6px 10px}.adventure-head h2{font-size:18px}#expedition .expedition-help{display:none}}
 
 #adventure-quiz #update-banner,#adventure-shop #update-banner,#cabin-puzzles #update-banner{position:static;transform:none;width:auto;margin:8px 12px;box-sizing:border-box}

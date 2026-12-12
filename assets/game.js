@@ -159,7 +159,7 @@ function draw(){
  drawnActors.sort((a,b)=>a.y-b.y);
  const people=visitors.positions(state),layers=sceneryBands.map(b=>{b.shear=life.sway(state,b.depth,animationTime);return{depth:b.depth,paint:()=>{ctx.save();ctx.transform(1,0,b.shear,1,-b.shear*b.depth,0);ctx.drawImage(b.image,0,b.top);ctx.restore();}};});
  // Safety circles lie on the ground; people themselves share the scene depth.
- if(hunting)for(const p of people){const x=(p.x-viewX)*size,y=(p.y-viewY)*size;ctx.save();ctx.strokeStyle='#bb593688';ctx.fillStyle='#eaa14c0b';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(x,y,size*10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+ if(hunting)for(const p of people){const x=(p.x-viewX)*size,y=(p.y-viewY)*size;ctx.save();ctx.strokeStyle='#bb593688';ctx.fillStyle='#eaa14c0b';ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(x,y,size*visitors.safetyRadius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
  for(const o of drawnActors){const extra=EXTRA_BY_ID[o.kind],c=extra?[extra[4],extra[5]]:{deer:[0,0],hare:[1,0],fox:[0,1],boar:[1,1]}[o.kind];const m=(['hare','eichhornchen','stockente'].includes(o.kind)?.8:1.1)*life.stage(o.actor,state).scale;o.w=size*m;o.h=size*m;
   layers.push({depth:o.y,paint:()=>{groundShadow(o.x,o.y,size*m*.38);if(!window.RevierAnimalMotion.draw(ctx,art[extra?'wildlife-more':'wildlife'],o.kind,...c,!!extra,o.x,o.y,o.w,o.h,o.flip,o.phase,o.moving,!!o.actor.flee,locomotion.get(o.actor.id)?.behavior||'roam',state.tiles[Math.floor(o.wy)*N+Math.floor(o.wx)]==='water',{graphic:life.graphic(o.actor,state),art,coat:life.coat(o.actor,state),onHitRegion:region=>{o.hitRegion=region;}}))animalSprite(o.x,o.y,size*.35,o.kind);if(hunting&&state.event?.kind===o.kind){ctx.strokeStyle='#f4d77d';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(o.x,o.y-size*.35,size*.55,size*.55,0,0,Math.PI*2);ctx.stroke();}}});
  }
@@ -292,7 +292,7 @@ function resolveShot(hit,shotX,shotY,onMiss=startFlight){
  $('reward-shot').hidden=true;
  $('ammo-result').hidden=true;
  // The safety check also applies to missed shots.
- if(visitors.near(state,shotX,shotY)){$('hunt-result-title').textContent='Alarm! Menschen im Gefahrenbereich';$('hunt-result-message').textContent='Schuss aus Sicherheitsgründen gesperrt: Ein Spaziergänger ist im 10-Felder-Umkreis. Kein Tier wurde getroffen oder aufgescheucht.';$('hunt-season-info').hidden=true;$('hunt-card').replaceChildren();$('hunt-result').classList.add('warning');$('hunt-result').showModal();return;}
+ if(visitors.near(state,shotX,shotY)){$('hunt-result-title').textContent='Alarm! Menschen im Gefahrenbereich';$('hunt-result-message').textContent='Schuss aus Sicherheitsgründen gesperrt: Ein Spaziergänger ist im 50-Spielmeter-Umkreis (5 Felder). Kein Tier wurde getroffen oder aufgescheucht.';$('hunt-season-info').hidden=true;$('hunt-card').replaceChildren();$('hunt-result').classList.add('warning');$('hunt-result').showModal();return;}
  if(!hit){const count=onMiss(shotX,shotY);notify(count?'Fehlschuss! '+count+' Tier(e) flüchten aus dem Kartenausschnitt.':'Kein Tier getroffen. Keine Tiere in unmittelbarer Nähe.');return;}
  const live=state.animals.find(a=>a.id===hit.actor.id&&a.kind===hit.kind);if(!live)return;hit={...hit,actor:live};
  const lesson=window.RevierHuntingClock.explain(hit.actor,state),name=eco.byKind[hit.kind].name,ammunition=armory.check(state,hit.kind);

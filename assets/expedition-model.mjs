@@ -40,8 +40,8 @@ export function distanceToSegment(p, a, b) {
   const t = length ? clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / length, 0, 1) : 0;
   return Math.hypot(p.x - a.x - t * dx, p.z - a.z - t * dz);
 }
-export function personInLine(people, origin, target) {
-  return people.some(p => distanceToSegment({x: p.x, z: p.y}, origin, target) <= 10);
+export function personInLine(people, origin, target, safetyRadius) {
+  return people.some(p => distanceToSegment({x: p.x, z: p.y}, origin, target) <= safetyRadius + 1e-9);
 }
 
 // Dragging follows the finger; zoom reduces angular motion for precise aiming.

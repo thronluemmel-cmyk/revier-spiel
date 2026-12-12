@@ -1,4 +1,9 @@
-# REVIER – Deine Wildnis · Version 0.50
+# REVIER – Deine Wildnis · Version 0.51
+
+Neu in 0.51: Der Zoom-Knopf sitzt rechts unten direkt über dem Spielschuss.
+Die Vergrößerung wechselt weiterhin zwischen 1×, 2× und 4×.
+Der Passanten-Sperrradius beträgt jetzt 50 statt 100 Spielmeter (5 statt 10 Felder).
+Kartenanzeige, Zielbereich und 3D-Schusslinie verwenden denselben Abstand.
 
 Neu in 0.50: Rehwild, Feldhase und Stockente haben 20 % niedrigere Zielbestände
 und Zuwanderungsraten. Beim Übernehmen eines alten Spielstands werden ihre
