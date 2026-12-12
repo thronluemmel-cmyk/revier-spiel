@@ -1,4 +1,13 @@
-# REVIER – Deine Wildnis · Version 0.48
+# REVIER – Deine Wildnis · Version 0.49
+
+Neu in 0.49: Ein besetztes Quad hat einen Schreckradius von 100 Spielmetern
+(zu Fuß 50 m, beim Rennen 80 m, beim Schleichen 20 m). Schleichen oder Zoomen
+verringert den Motorlärm nicht. Nach dem Absteigen gelten wieder die Fuß-Regeln.
+Jeder neu gewertete Abschuss mit **+1 Wertungspunkt** gibt gleichzeitig **5 Reviertaler**.
+Schonzeit, Nachtjagdverbot, geschützte Arten, Fehlschüsse und gesperrte Schüsse
+bringen keine Jagd-Taler. Die Vergabe folgt genau der bestehenden Punktewertung.
+Alte Abschüsse werden beim Update nicht nachträglich ausgezahlt. Jagd-Taler,
+Lern-Taler und Fahrzeugkäufe werden gemeinsam im Spielstand gespeichert.
 
 Neu in 0.48: Die Spurensuche und alle acht Detektivfälle verwenden echte,
 quellenzugeordnete Spurfotos. 14 fotografisch belegte Arten sind im Quiz aktiv;

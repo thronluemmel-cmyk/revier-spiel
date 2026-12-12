@@ -1,5 +1,5 @@
 // Deliberate game distances, in ten-metre map tiles; not field biology.
-export function detectionRadius({sneaking=false,running=false}={}) {return sneaking?2:running?8:5;}
+export function detectionRadius({sneaking=false,running=false,vehicle=null}={}) {return vehicle==='quad'?10:sneaking?2:running?8:5;}
 export function movementSpeed({sneaking=false,running=false,zoomed=false}={}) {return sneaking?.32:zoomed?.5:running?1.8:1.05;}
 export function startleWildlife(state,hunter) {
  if(!hunter||!Number.isFinite(hunter.x)||!Number.isFinite(hunter.z))return [];

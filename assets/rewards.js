@@ -17,9 +17,10 @@ function score(s,kind){const row=ensure(s).byKind[kind];return row.inSeason-row.
 function medal(points){return [...levels].reverse().find(level=>points>=level.at)||null;}
 function record(s,kind,inSeason){
  const r=ensure(s),row=r.byKind[kind];if(!row)throw Error('Unbekannte Wildart');
- const before=medal(score(s,kind));const key=inSeason?'inSeason':'outOfSeason';if(row[key]>=1e9)throw Error('Wertungsgrenze erreicht');row[key]++;
+ window.RevierAdventure?.ensure(s);const before=medal(score(s,kind));const key=inSeason?'inSeason':'outOfSeason';if(row[key]>=1e9)throw Error('Wertungsgrenze erreicht');row[key]++;
  const points=score(s,kind),after=medal(points);
- return {delta:inSeason?1:-1,points,medal:after,gained:after&&after.id!==before?.id&&inSeason,lost:before&&before.id!==after?.id&&!inSeason};
+ const taler=inSeason?(window.RevierAdventure?.claimHunt(s)||0):0;
+ return {delta:inSeason?1:-1,taler,points,medal:after,gained:after&&after.id!==before?.id&&inSeason,lost:before&&before.id!==after?.id&&!inSeason};
 }
 function totals(s){const rows=Object.values(ensure(s).byKind);return rows.reduce((a,r)=>({inSeason:a.inSeason+r.inSeason,outOfSeason:a.outOfSeason+r.outOfSeason,points:a.points+r.inSeason-r.outOfSeason}),{inSeason:0,outOfSeason:0,points:0});}
 function badge(level){

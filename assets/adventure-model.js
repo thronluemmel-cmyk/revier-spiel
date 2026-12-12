@@ -5,15 +5,18 @@ const fungi=Object.fromEntries(D.mushrooms.map(x=>[x.id,x])),tracks=Object.fromE
 const trainerAnimals=new Set(D.trainerAnimals||[]),requestId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(id);
 const integer=n=>Number.isSafeInteger(n)&&n>=0&&n<=LIMIT,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 function empty(){return {version:1,wallet:{balance:0,earned:0,spent:0},stats:{tracks:{answered:0,correct:0},eggs:{answered:0,correct:0},mushroom:{answered:0,correct:0},trainer:{answered:0,correct:0}},trainer:{nextQuestion:1,question:null},nextQuestion:1,question:null,collected:[],finds:{},boat:{owned:false,x:null,z:null,yaw:0,aboard:false}};}
-function ensure(s){if(s.adventure===undefined)s.adventure=empty();const a=s.adventure;if(a.stats.trainer===undefined)a.stats.trainer={answered:0,correct:0};if(a.trainer===undefined)a.trainer={nextQuestion:1,question:null};root.RevierCabinPuzzles?.defaults(a);return a;}
+function ensure(s){if(s.adventure===undefined)s.adventure=empty();const a=s.adventure;if(a.stats.trainer===undefined)a.stats.trainer={answered:0,correct:0};if(a.trainer===undefined)a.trainer={nextQuestion:1,question:null};root.RevierCabinPuzzles?.defaults(a);if(a.hunt===undefined)a.hunt={baseline:positiveHunts(s),credited:0};return a;}
 function validTrainer(a){
  const t=a.trainer,r=a.stats?.trainer;if(t===undefined&&r===undefined)return true;
  if(!t||!r||!integer(r.answered)||!integer(r.correct)||r.correct>r.answered||!Number.isSafeInteger(t.nextQuestion)||t.nextQuestion<1||t.nextQuestion>LIMIT)return false;
  const q=t.question;return q===null||!!(q&&requestId(q.requestId)&&Number.isSafeInteger(q.token)&&q.token>0&&q.token<t.nextQuestion&&trainerAnimals.has(q.id)&&Array.isArray(q.options)&&q.options.length===4&&new Set(q.options).size===4&&q.options.includes(q.id)&&q.options.every(id=>trainerAnimals.has(id))&&typeof q.answered==='boolean'&&(!q.answered||q.choice==='unknown'||q.options.includes(q.choice)));
 }
+function positiveHunts(s){return Object.values(s.rewards?.byKind||{}).reduce((n,r)=>n+(Number.isSafeInteger(r?.inSeason)?r.inSeason:0),0);}
+function validHunt(s,a){const h=a.hunt;return h===undefined||!!(h&&Number.isSafeInteger(h.baseline)&&h.baseline>=0&&h.baseline<=14*LIMIT&&integer(h.credited)&&h.baseline+h.credited<=positiveHunts(s));}
+function claimHunt(s){const a=ensure(s),h=a.hunt;if(positiveHunts(s)<=h.baseline+h.credited||a.wallet.earned>LIMIT-5)return 0;h.credited++;a.wallet.balance+=5;a.wallet.earned+=5;return 5;}
 function valid(s){
  const a=s.adventure;if(a===undefined)return true;if(!a||a.version!==1||!a.wallet||!['balance','earned','spent'].every(k=>integer(a.wallet[k]))||a.wallet.balance+a.wallet.spent!==a.wallet.earned)return false;
- if(!a.stats||!validTrainer(a)||root.RevierCabinPuzzles&&!root.RevierCabinPuzzles.valid(s)||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)+(a.stats.trainer?.correct||0)+3*(a.stats.detective?.correct||0)+(a.stats.memory?.correct||0)+3*(a.stats.memory?.bonuses||0)!==a.wallet.earned)return false;
+ if(!a.stats||!validTrainer(a)||!validHunt(s,a)||root.RevierCabinPuzzles&&!root.RevierCabinPuzzles.valid(s)||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)+(a.stats.trainer?.correct||0)+3*(a.stats.detective?.correct||0)+(a.stats.memory?.correct||0)+3*(a.stats.memory?.bonuses||0)+5*(a.hunt?.credited||0)!==a.wallet.earned)return false;
  if(!Number.isSafeInteger(a.nextQuestion)||a.nextQuestion<1||a.nextQuestion>LIMIT||!Array.isArray(a.collected)||a.collected.length>8192||new Set(a.collected).size!==a.collected.length||!a.collected.every(k=>typeof k==='string'&&/^\d+:\d+$/.test(k)&&+k.split(':')[0]<=s.month&&+k.split(':')[1]<N*N))return false;
  if(!a.finds||typeof a.finds!=='object'||Array.isArray(a.finds)||!Object.entries(a.finds).every(([k,v])=>fungi[k]&&integer(v)))return false;
  const b=a.boat;if(!b||typeof b.owned!=='boolean'||typeof b.aboard!=='boolean'||!Number.isFinite(b.yaw)||Math.abs(b.yaw)>LIMIT||a.wallet.spent!==(b.owned?50:0)+(a.quad?.owned?150:0))return false;
@@ -105,5 +108,5 @@ function moveBoat(s,p,dx,dz,yaw){
  const b=ensure(s).boat;b.x=x;b.z=z;b.yaw=yaw;return {x,z};
 }
 function protectsTile(s,index,type){if(root.RevierCabinPuzzles?.protectsTile(s,index,type))return true;const b=ensure(s).boat;return type!=='water'&&b.x!==null&&[-.18,.18].some(dx=>[-.18,.18].some(dz=>Math.floor(b.z+dz)*N+Math.floor(b.x+dx)===index));}
-root.RevierAdventure={empty,ensure,valid,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
+root.RevierAdventure={empty,ensure,valid,positiveHunts,claimHunt,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
 })(typeof window==='undefined'?globalThis:window);

@@ -1,6 +1,6 @@
 {
   "name": "revier-deine-wildnis",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -13,7 +13,8 @@
     "test:expansion": "node tests/learning-expansion.cjs",
     "test:trainer-rewards": "node tests/trainer-rewards.cjs",
     "test:cabin-puzzles": "node tests/cabin-puzzles.cjs",
-    "test:photos": "node tests/learning-photos.cjs"
+    "test:photos": "node tests/learning-photos.cjs",
+    "test:hunt-talers": "node tests/hunt-talers.cjs"
   },
   "devDependencies": {
     "playwright": "1.56.1"
