@@ -539,24 +539,24 @@ function setSneaking(on) {
 // Secondary touch points do not reliably synthesize click on iOS. Handle each
 // touch press directly, suppress its later click, and keep the look finger captured.
 function bindPress(button,action,onRelease=false) {
- let lastTouch=-Infinity,pointer=null;
+ let suppressPointerClick=false,pointer=null;
  button.addEventListener('pointerdown',event=>{
-  if(!['touch','pen'].includes(event.pointerType))return;
+  if(!['touch','pen'].includes(event.pointerType)){suppressPointerClick=false;return;}
   // Finish the primary finger's click before dismissing an overlay, so the
   // browser cannot send that click to a hunting button underneath it.
-  if(onRelease&&event.isPrimary){lastTouch=-Infinity;return;}
-  event.preventDefault();event.stopPropagation();lastTouch=performance.now();
+  if(onRelease&&event.isPrimary){suppressPointerClick=false;return;}
+  event.preventDefault();event.stopPropagation();suppressPointerClick=true;
   if(onRelease){pointer=event.pointerId;button.setPointerCapture(pointer);}else action();
  });
  // Secondary fingers need an explicit release action on iOS.
  if(onRelease){
   button.addEventListener('pointerup',event=>{
-   if(event.pointerId!==pointer)return;pointer=null;lastTouch=performance.now();event.preventDefault();event.stopPropagation();
+   if(event.pointerId!==pointer)return;pointer=null;suppressPointerClick=true;event.preventDefault();event.stopPropagation();
    const r=button.getBoundingClientRect();if(event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom)action();
   });
   for(const name of ['pointercancel','lostpointercapture'])button.addEventListener(name,event=>{if(event.pointerId===pointer)pointer=null;});
  }
- button.addEventListener('click',()=>{if(performance.now()-lastTouch>750)action();});
+ button.addEventListener('click',event=>{if(suppressPointerClick&&(event.detail!==0||['touch','pen'].includes(event.pointerType)||event.sourceCapabilities?.firesTouchEvents)){suppressPointerClick=false;event.preventDefault();return;}suppressPointerClick=false;action();});
 }
 bindPress($('expedition-open'),open);
 bindPress($('expedition-exit'),close);

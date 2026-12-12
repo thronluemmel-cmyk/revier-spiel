@@ -44,7 +44,7 @@ function question(s,kind,fund=null,random=Math.random){
  const a=ensure(s);if(!['tracks','eggs','mushroom'].includes(kind)||a.nextQuestion>=LIMIT)return null;
  let id,options=[];
  if(kind==='mushroom'){const current=fund&&mushrooms(s).find(f=>f.key===fund.key&&f.id===fund.id);if(!current)return null;id=current.id;}
- else {const pool=kind==='tracks'?D.tracks:D.birds,available=pool.filter(x=>x.id!==a.question?.id),item=available[Math.floor(random()*available.length)];id=item.id;options=item.options?item.options.slice():[id,...shuffle(pool.filter(x=>x.id!==id).map(x=>x.id),random).slice(0,3)];options=shuffle(options,random);}
+ else {const pool=kind==='tracks'?D.tracks.filter(p=>!root.RevierLearningPhotos||root.RevierLearningPhotos.tracks[p.id]):D.birds,available=pool.filter(x=>x.id!==a.question?.id),item=available[Math.floor(random()*available.length)];id=item.id;options=item.options?item.options.slice():[id,...shuffle(pool.filter(x=>x.id!==id).map(x=>x.id),random).slice(0,3)];options=shuffle(options,random);}
  const q={token:a.nextQuestion++,kind,id,options,answered:false};if(fund)q.fundKey=fund.key;a.question=q;return q;
 }
 function answer(s,token,choice){

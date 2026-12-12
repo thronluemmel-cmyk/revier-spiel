@@ -1,0 +1,651 @@
+/* Source-identified photographs and their individual reuse licenses. */
+window.RevierLearningPhotos = {
+  "checked": "12.12.2026",
+  "tracks": {
+    "reh": "track-reh",
+    "wildschwein": "track-wildschwein",
+    "rotfuchs": "track-rotfuchs",
+    "feldhase": "track-feldhase",
+    "dachs": "track-dachs",
+    "waschbaer": "track-waschbaer",
+    "eichhoernchen": "track-eichhoernchen",
+    "stockente": "track-stockente",
+    "rothirsch": "track-rothirsch-snow",
+    "wildkaninchen": "track-wildkaninchen",
+    "biber": "track-biber",
+    "igel": "track-igel",
+    "graugans": "track-graugans",
+    "graureiher": "track-graureiher"
+  },
+  "media": {
+    "track-reh": {
+      "file": "Capreolus.capreolus.tracks.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Capreolus.capreolus.tracks.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Capreolus capreolus tracks on mud, from Commanster, Belgian High Ardennes\n\n(50°15'20N,5°59'58E)",
+      "credit": {
+        "author": "James Lindsey",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Capreolus.capreolus.tracks.jpg"
+      },
+      "image": "assets/learning-photos/track-reh.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · weicher Boden"
+    },
+    "track-wildschwein": {
+      "file": "Boar footprint.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Boar_footprint.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "boar footprint",
+      "credit": {
+        "author": "CosyCobra",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Boar_footprint.jpg"
+      },
+      "image": "assets/learning-photos/track-wildschwein.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · weicher Boden"
+    },
+    "track-rotfuchs": {
+      "file": "Vulpes.vulpes.tracks.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Vulpes.vulpes.tracks.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Vulpes vulpes track on mud, from Commanster, Belgian High Ardennes\n\n(50°15'20``N,5°59'58``E)",
+      "credit": {
+        "author": "James Lindsey",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Vulpes.vulpes.tracks.jpg"
+      },
+      "image": "assets/learning-photos/track-rotfuchs.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · weicher Boden"
+    },
+    "track-feldhase": {
+      "file": "Hasenspuren 2.JPG",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Hasenspuren_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Lepus europaeus tracks on snow.",
+      "credit": {
+        "author": "Böhringer Friedrich",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Hasenspuren_2.JPG"
+      },
+      "image": "assets/learning-photos/track-feldhase.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Schnee"
+    },
+    "track-dachs": {
+      "file": "Meles.meles.tracks.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Meles.meles.tracks.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Meles meles tracks, from Commanster, Belgian High Ardennes\n\n(50°15'20``N,5°59'58``E)",
+      "credit": {
+        "author": "James Lindsey",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Meles.meles.tracks.jpg"
+      },
+      "image": "assets/learning-photos/track-dachs.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · weicher Boden"
+    },
+    "track-waschbaer": {
+      "file": "Procyon lotor tracks in mud.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/5/54/Procyon_lotor_tracks_in_mud.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Fährten vom Waschbär im Schlamm, 22.7.2012 am Bruchberg/Clausthaler Flutgraben, Nationalpark Harz",
+      "credit": {
+        "author": "Gormo",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "url": "https://commons.wikimedia.org/wiki/File:Procyon_lotor_tracks_in_mud.jpg"
+      },
+      "image": "assets/learning-photos/track-waschbaer.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · weicher Boden"
+    },
+    "track-eichhoernchen": {
+      "file": "Red Squirrel Tracks (8406804611).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Red_Squirrel_Tracks_%288406804611%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Seen at Forest How, Eskdale, Cumbria. I noticed these tracks just before 08.00, some 20 minutes before sunrise; a hungry squirrel was up early!",
+      "credit": {
+        "author": "Peter Trimming from Croydon, England",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Red_Squirrel_Tracks_(8406804611).jpg"
+      },
+      "image": "assets/learning-photos/track-eichhoernchen.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Schnee"
+    },
+    "track-stockente": {
+      "file": "Anas platyrhynchos track 01.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Anas_platyrhynchos_track_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Следы кряквы на снегу около реки Ликовы в Валуевском лесопарке в Москве",
+      "credit": {
+        "author": "Stolbovsky",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_track_01.jpg"
+      },
+      "image": "assets/learning-photos/track-stockente.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Schnee"
+    },
+    "track-rothirsch-snow": {
+      "file": "Cervus.elaphus.track.on.snow.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Cervus.elaphus.track.on.snow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Cervus elaphus track on snow, from Commanster, Belgian High Ardennes\n\n(50°15'20N,5°59'58E)",
+      "credit": {
+        "author": "James Lindsey",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Cervus.elaphus.track.on.snow.jpg"
+      },
+      "image": "assets/learning-photos/track-rothirsch-snow.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Schnee"
+    },
+    "track-wildkaninchen": {
+      "file": "Oryctolagus.cuniculus.tracks.on.snow.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/9/98/Oryctolagus.cuniculus.tracks.on.snow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Oryctolagus cuniculus tracks on snow, from Commanster, Belgian High Ardennes\n\n(50°15'20``N,5°59'58``E)",
+      "credit": {
+        "author": "James Lindsey",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Oryctolagus.cuniculus.tracks.on.snow.jpg"
+      },
+      "image": "assets/learning-photos/track-wildkaninchen.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Schnee"
+    },
+    "track-biber": {
+      "file": "Beaver Castor fiber tracks in snow.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/0/08/Beaver_Castor_fiber_tracks_in_snow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Beaver Castor fiber tracks in snow.",
+      "credit": {
+        "author": "Dariusz Kowalczyk",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Beaver_Castor_fiber_tracks_in_snow.jpg"
+      },
+      "image": "assets/learning-photos/track-biber.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Schnee"
+    },
+    "track-igel": {
+      "file": "Erinaceus.europaeus.tracks.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/8/85/Erinaceus.europaeus.tracks.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Erinaceus europaeus tracks on mud, from Commanster, Belgian High Ardennes\n\n(50°15'20N,5°59'58E)",
+      "credit": {
+        "author": "James Lindsey",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Erinaceus.europaeus.tracks.jpg"
+      },
+      "image": "assets/learning-photos/track-igel.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · weicher Boden"
+    },
+    "track-graugans": {
+      "file": "Fußabdrücke von Graugänsen 2014-06-02 06-13.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/8/86/Fu%C3%9Fabdr%C3%BCcke_von_Graug%C3%A4nsen_2014-06-02_06-13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Fußabdrücke von Graugänsen",
+      "credit": {
+        "author": "User:Frankinho65",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Fu%C3%9Fabdr%C3%BCcke_von_Graug%C3%A4nsen_2014-06-02_06-13.jpg"
+      },
+      "image": "assets/learning-photos/track-graugans.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Sand"
+    },
+    "track-graureiher": {
+      "file": "Grey heron footprints in the snow, Mullaghmore - geograph.org.uk - 7104288.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Grey_heron_footprints_in_the_snow%2C_Mullaghmore_-_geograph.org.uk_-_7104288.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Grey heron footprints in the snow, Mullaghmore",
+      "credit": {
+        "author": "Kenneth  Allen",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Grey_heron_footprints_in_the_snow,_Mullaghmore_-_geograph.org.uk_-_7104288.jpg"
+      },
+      "image": "assets/learning-photos/track-graureiher.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echtes Spurfoto · Schnee"
+    },
+    "leaf-stieleiche": {
+      "file": "Quercus robur.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/a/af/Quercus_robur.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "",
+      "credit": {
+        "author": "MPF",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Quercus_robur.jpg"
+      },
+      "image": "assets/learning-photos/leaf-stieleiche.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Blätter am Eichenzweig"
+    },
+    "trainer-stieleiche-0": {
+      "image": "jagdschein/fotos-4/stieleiche-0.webp",
+      "caption": "Eicheln – Stieleiche",
+      "credit": {
+        "author": "Ivar Leidus",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Quercus_robur_acorn_-_Keila.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-rotbuche-0": {
+      "image": "jagdschein/fotos-3/rotbuche-0.webp",
+      "caption": "Laubblatt – Rotbuche",
+      "credit": {
+        "author": "Willow",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Fagus_sylvatica_leaf_001.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-rotbuche-1": {
+      "image": "jagdschein/fotos-3/rotbuche-1.webp",
+      "caption": "Bucheckern – Rotbuche",
+      "credit": {
+        "author": "User:Gerhard Elsner",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Buchecker.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-haengebirke-0": {
+      "image": "jagdschein/fotos-2/haengebirke-0.webp",
+      "caption": "Baum / Zweig – Hängebirke",
+      "credit": {
+        "author": "Andrzej Otrębski",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Chmielno_brzoza.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-bergahorn-0": {
+      "image": "jagdschein/fotos-1/bergahorn-0.webp",
+      "caption": "Laubblatt",
+      "credit": {
+        "author": "Frank Vincentz",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Acer_pseudoplatanus4_ies.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-bergahorn-2": {
+      "image": "jagdschein/fotos-1/bergahorn-2.webp",
+      "caption": "Flügelfrüchte – Bergahorn",
+      "credit": {
+        "author": "Frank Vincentz",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Acer_pseudoplatanus5_ies.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "leaf-rosskastanie": {
+      "file": "Aesculus hippocastanum scanned leaf.png",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Aesculus_hippocastanum_scanned_leaf.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Aesculus hippocastanum scanned leaf",
+      "credit": {
+        "author": "Andrikkos",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Aesculus_hippocastanum_scanned_leaf.png"
+      },
+      "image": "assets/learning-photos/leaf-rosskastanie.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Handförmig zusammengesetztes Blatt"
+    },
+    "fruit-rosskastanie": {
+      "file": "Gebarsten bolster van een paardenkastanje (Aesculus) 13-10-2022 (d.j.b.) 02.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Gebarsten_bolster_van_een_paardenkastanje_%28Aesculus%29_13-10-2022_%28d.j.b.%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Cracked skin of a Horse-chestnut Aesculus hippocastanum conker. Focus stack of 15 photos.",
+      "credit": {
+        "author": "Dominicus Johannes Bergsma",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Gebarsten_bolster_van_een_paardenkastanje_(Aesculus)_13-10-2022_(d.j.b.)_02.jpg"
+      },
+      "image": "assets/learning-photos/fruit-rosskastanie.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Frucht – Rosskastanie"
+    },
+    "trainer-esche-0": {
+      "image": "jagdschein/fotos-1/esche-0.webp",
+      "caption": "Gefiederte Blätter",
+      "credit": {
+        "author": "Wikimedia Commons",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Fraxinus-excelsior-male-leaves.JPG"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-esche-2": {
+      "image": "jagdschein/fotos-1/esche-2.webp",
+      "caption": "Fruchtstände – Gemeine Esche",
+      "credit": {
+        "author": "IKAl",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:IKAl_090920_Esche_Fr%C3%BCchte.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "feather-eichelhaeher": {
+      "file": "Garrulus glandarius - prążkowane.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Garrulus_glandarius_-_pr%C4%85%C5%BCkowane.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "piórko z lusterek sójki zwyczajnej",
+      "credit": {
+        "author": "Kruczy89",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Garrulus_glandarius_-_pr%C4%85%C5%BCkowane.jpg"
+      },
+      "image": "assets/learning-photos/feather-eichelhaeher.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Flügelfeder"
+    },
+    "trainer-eichelhaeher-0": {
+      "image": "jagdschein/fotos-1/eichelhaeher-0.webp",
+      "caption": "Eichelhäher",
+      "credit": {
+        "author": "Markus Beck",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Eichelh%C3%A4her_im_Geb%C3%BCsch.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "feather-buntspecht": {
+      "file": "Feather of 'Dendrocopos major' (Great Spotted Woodpecker).jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/0/07/Feather_of_%27Dendrocopos_major%27_%28Great_Spotted_Woodpecker%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Feather of Dendrocopos major (Great Spotted Woodpecker).  Length about 9cm.",
+      "credit": {
+        "author": "MichaelMaggs",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Feather_of_%27Dendrocopos_major%27_(Great_Spotted_Woodpecker).jpg"
+      },
+      "image": "assets/learning-photos/feather-buntspecht.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Flügelfeder"
+    },
+    "trainer-buntspecht-0": {
+      "image": "jagdschein/fotos-1/buntspecht-0.webp",
+      "caption": "Buntspecht",
+      "credit": {
+        "author": "Dion Art",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B0%D1%8F_%D0%BF%D1%91%D1%81%D1%82%D1%80%D0%B0%D1%8F_%D0%B4%D1%8F%D1%82%D0%BB%D0%B8%D1%85%D0%B0,_%D0%A3%D1%81%D1%8B%D0%BD%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%BF%D0%BE%D0%BB%D1%8F%D0%BD%D0%B0.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "feather-fasan-tail": {
+      "file": "Cock pheasant feather - geograph.org.uk - 861946.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/5/52/Cock_pheasant_feather_-_geograph.org.uk_-_861946.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Cock pheasant feather On the track to Corrachree.",
+      "credit": {
+        "author": "Stanley Howe",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Cock_pheasant_feather_-_geograph.org.uk_-_861946.jpg"
+      },
+      "image": "assets/learning-photos/feather-fasan-tail.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Schwanzfeder"
+    },
+    "trainer-fasan-0": {
+      "image": "jagdschein/fotos-1/fasan-0.webp",
+      "caption": "Fasan",
+      "credit": {
+        "author": "Common_Pheasant_Phasianus_Colchicus.jpg: David Croad\nderivative work: Donkey shot (talk)",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Common_Pheasant_Phasianus_Colchicus_flipped.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "feather-stockente": {
+      "file": "Stockente (Feder), Anas platyrhynchos 3.JPG",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Stockente_%28Feder%29%2C_Anas_platyrhynchos_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Feather of Mallard. The Mallard, or Wild duck (Anas platyrhynchos) is a dabbling duck which breeds throughout the temperate and sub-tropical Americas, Europe, Asia, and North Africa, and has become introduced to New Zealand and Australia.",
+      "credit": {
+        "author": "Böhringer Friedrich",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Stockente_(Feder),_Anas_platyrhynchos_3.JPG"
+      },
+      "image": "assets/learning-photos/feather-stockente.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Flügelfeder"
+    },
+    "trainer-stockente-0": {
+      "image": "jagdschein/fotos-4/stockente-0.webp",
+      "caption": "Stockente",
+      "credit": {
+        "author": "Andreas Trepte",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Mallard_male_female.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "feather-elster": {
+      "file": "Pica pica (Eurasian Magpie) tail feather - 2026-05-08 - Andy Mabbett.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Pica_pica_%28Eurasian_Magpie%29_tail_feather_-_2026-05-08_-_Andy_Mabbett.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Tail feather from a Eurasian Magpie (Pica pica), found on the ground in Birmingham, England.",
+      "credit": {
+        "author": "Andy Mabbett",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Pica_pica_(Eurasian_Magpie)_tail_feather_-_2026-05-08_-_Andy_Mabbett.jpg"
+      },
+      "image": "assets/learning-photos/feather-elster.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Schwanzfeder"
+    },
+    "trainer-elster-0": {
+      "image": "jagdschein/fotos-1/elster-0.webp",
+      "caption": "Elster",
+      "credit": {
+        "author": "User:diginatur",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:01-Magpie.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "feather-schwarzspecht": {
+      "file": "Dryocopus martius 01 by Line1.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Dryocopus_martius_01_by_Line1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Stuffed Dryocopus martius in Muséum d'histoire naturelle de Genève\n\nMap: 46° 11' 56\" N 6° 9' 30\" E",
+      "credit": {
+        "author": "Liné1",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Dryocopus_martius_01_by_Line1.jpg"
+      },
+      "image": "assets/learning-photos/feather-schwarzspecht.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Gefieder am Museumspräparat"
+    },
+    "trainer-schwarzspecht-0": {
+      "image": "jagdschein/fotos-4/schwarzspecht-0.webp",
+      "caption": "Schwarzspecht",
+      "credit": {
+        "author": "Steffen Hannert",
+        "license": "Copyrighted free use",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Schwarzspecht.jpg#Licensing",
+        "url": "https://commons.wikimedia.org/wiki/File:Schwarzspecht.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-traubeneiche-2": {
+      "image": "jagdschein/fotos-4/traubeneiche-2.webp",
+      "caption": "Rinde / Borke",
+      "credit": {
+        "author": "Wikimedia Commons",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Quercus_petraea_tronc.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-traubeneiche-1": {
+      "image": "jagdschein/fotos-4/traubeneiche-1.webp",
+      "caption": "Baum / Zweig – Traubeneiche",
+      "credit": {
+        "author": "Willow",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Quercus_petraea_06.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-schwarzerle-2": {
+      "image": "jagdschein/fotos-4/schwarzerle-2.webp",
+      "caption": "Rinde / Borke",
+      "credit": {
+        "author": "user:Nikanos",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:Alnus_glutinosa_003.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-schwarzerle-1": {
+      "image": "jagdschein/fotos-4/schwarzerle-1.webp",
+      "caption": "Baum / Zweig – Schwarzerle",
+      "credit": {
+        "author": "Gerthorst78",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Schwarzerle_nahe_dem_Aubach_in_Reichshof.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-weisstanne-2": {
+      "image": "jagdschein/fotos-5/weisstanne-2.webp",
+      "caption": "Rinde / Borke",
+      "credit": {
+        "author": "Crusier",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Abies_alba_bark.JPG"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-weisstanne-1": {
+      "image": "jagdschein/fotos-5/weisstanne-1.webp",
+      "caption": "Baum / Zweig – Weißtanne",
+      "credit": {
+        "author": "Pastilletes on Flickr",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Abies_alba_foliage.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-waldkiefer-2": {
+      "image": "jagdschein/fotos-5/waldkiefer-2.webp",
+      "caption": "Rinde / Borke",
+      "credit": {
+        "author": "Ramin Nakisa",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:PinusSylvestrisBole.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "trainer-waldkiefer-1": {
+      "image": "jagdschein/fotos-5/waldkiefer-1.webp",
+      "caption": "Baum / Zweig – Waldkiefer",
+      "credit": {
+        "author": "Sciencia58",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Waldkiefer_-_Pinus_sylvestris_1.jpg"
+      },
+      "changes": "Vorhandenes Lernfoto; für die Anzeige verkleinert."
+    },
+    "sign-biber": {
+      "file": "Zastawne Ivanychivskyi-zakaznyk land Zastawnenskyi-beaver gnawed wood.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/8/81/Zastawne_Ivanychivskyi-zakaznyk_land_Zastawnenskyi-beaver_gnawed_wood.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "\"Заставненський\" - заказник ландшафтний (Волинська область, Іваничівський район, с.Заставне. Заставненська сільська рада. Площа 156,80 га) - дерево, яке підгриз бобер",
+      "credit": {
+        "author": "Viacheslav Galievskyi",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Zastawne_Ivanychivskyi-zakaznyk_land_Zastawnenskyi-beaver_gnawed_wood.jpg"
+      },
+      "image": "assets/learning-photos/sign-biber.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echte Nagespur am Stamm"
+    },
+    "sign-reh": {
+      "file": "Roe deer droppings.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Roe_deer_droppings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "",
+      "credit": {
+        "author": "Ejdzej",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/Template:PD-self",
+        "url": "https://commons.wikimedia.org/wiki/File:Roe_deer_droppings.jpg"
+      },
+      "image": "assets/learning-photos/sign-reh.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Echte Losung im Gelände"
+    },
+    "bark-rotbuche": {
+      "file": "Fagus-sylvatica-bark.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Fagus-sylvatica-bark.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Fagus sylvatica: Bark",
+      "credit": {
+        "author": "Sten Porse",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Fagus-sylvatica-bark.jpg"
+      },
+      "image": "assets/learning-photos/bark-rotbuche.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Rinde am lebenden Stamm"
+    },
+    "bark-haengebirke": {
+      "file": "Betula pendula Bark.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Betula_pendula_Bark.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "A picture of Betula pendula. It shows the details of the bark.",
+      "credit": {
+        "author": "Cody Hough (IvanTortuga)",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Betula_pendula_Bark.jpg"
+      },
+      "image": "assets/learning-photos/bark-haengebirke.webp",
+      "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
+      "caption": "Rinde am lebenden Stamm"
+    }
+  },
+  "signs": {
+    "deer": "track-reh",
+    "boar": "track-wildschwein",
+    "fox": "track-rotfuchs",
+    "hare": "track-feldhase",
+    "stockente": "track-stockente",
+    "biber": "sign-biber",
+    "droppings": "sign-reh"
+  }
+};

@@ -1,6 +1,18 @@
-# REVIER – Deine Wildnis · Version 0.47
+# REVIER – Deine Wildnis · Version 0.48
 
-Neu in 0.47: **Revierdetektiv** (acht Fälle mit je drei Hinweisen, 3 Taler pro Lösung)
+Neu in 0.48: Die Spurensuche und alle acht Detektivfälle verwenden echte,
+quellenzugeordnete Spurfotos. 14 fotografisch belegte Arten sind im Quiz aktiv;
+Damwild und Steinmarder bleiben in alten Spielständen gültig, erscheinen aber
+bis zu einem geeigneten Fotobeleg nicht als neue Fotoaufgabe.
+Die Pflanzen- und Gefiederrunden im Memory verwenden ebenfalls echte Fotos:
+Blatt/Frucht, Rinde/Baum, Federn/Vogel; beim Schwarzspecht ein Museumspräparat.
+Neu: sechs Paare **Rinde & Baum**. Die exakten Zahnformeln bleiben als Text-Lernrunde.
+Spurfotos und zuletzt gelöste Fotopaare lassen sich bis 400 % vergrößern.
+Kein Foto wird für die Anzeige beschnitten. Urheber, Artzuordnung, Lizenz und
+Formatänderung sind direkt am Spiel verlinkt; alle Bilder sind offline gespeichert.
+Taler, begonnene Runden und Fahrzeuge bleiben beim Update erhalten.
+
+Seit 0.47: **Revierdetektiv** (acht Fälle mit je drei Hinweisen, 3 Taler pro Lösung)
 und **Natur-Memory** (Blätter/Bäume, Federn/Vögel, Gebisse/Tiere, je sechs Paare).
 Memory gibt 1 Taler pro richtigem Paar und 3 Bonustaler für eine fehlerfreie Runde.
 Angefangene Runden, aufgedeckte Karten und Belohnungen bleiben gespeichert.
