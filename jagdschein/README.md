@@ -22,7 +22,7 @@ Quellen und Bildrechte: siehe Artensteckbriefe und `credits.json`.
 - [GitHub: Dateien hochladen](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)
 - [GitHub: Pages-Quelle konfigurieren](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-## Einbindung in REVIER 0.45
+## Einbindung in REVIER 0.46
 
 Wiederhergestellt aus Reviertrainer-Niedersachsen-V4-GitHub-Pages.zip vom 04.12.2026.
 Lerninhalte, 404 Fotos, Bildnachweise und Trainingsfunktionen sind unverändert übernommen.

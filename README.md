@@ -1,4 +1,13 @@
-# REVIER – Deine Wildnis · Version 0.45
+# REVIER – Deine Wildnis · Version 0.46
+
+Die Jagdansicht zeigt Hecken als unregelmäßige Blattbüschel mit sichtbaren Zweigen,
+feineren Blättern aus der Nähe und jahreszeitlichen Farben. Die bestehende Deckung
+wird separat geprüft, damit die neue Silhouette keine Schüsse durch die Hecke ermöglicht.
+Fasanenhähne besitzen jetzt einen runden kupferbraunen Körper, grünlichen Kopf,
+rote Gesichtsmaske, hellen Halsring und einen langen, schmal gebänderten Federschwanz.
+Hennen haben ein dezentes braunes Federkleid und einen kürzeren Schwanz.
+Die beiden Beine bewegen sich weiterhin beim Laufen; die Teile werden für wenige
+Grafikaufrufe zusammengefasst. Die vorhandenen Kartenbilder bleiben eingebunden.
 
 Auch im integrierten **Jagdscheintrainer** zahlen richtig angeklickte Tier-Bildantworten
 jetzt jeweils **einen Reviertaler** in dieselbe Geldbörse ein. Das gilt auch für Tierfragen

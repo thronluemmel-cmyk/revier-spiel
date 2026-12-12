@@ -4,6 +4,7 @@ import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, cameraRi
 import {rockFormation,bankDetails} from './water-rocks.mjs';
 import {groundDetails} from './ground-details.mjs';
 import {treeForm} from './tree-forms.mjs';
+import {hedgeForm,pheasantForm} from './shrub-pheasant.mjs';
 import {startleWildlife,movementSpeed,detectionRadius} from './wildlife-awareness.mjs';
 
 const api = window.RevierGame;
@@ -39,7 +40,7 @@ const navigationBase=document.createElement('canvas');navigationBase.width=navig
 const navigationContext=navigationBase.getContext('2d');
 const palette = {meadow:0x8eaa64,deciduous:0x617445,conifer:0x50684a,water:0x4a98b0,field:0xc2aa63,mountain:0x8c9289,hedge:0x6d8b50,wetland:0x7d8960,path:0xbfa77d,deadwood:0x7c825b,flowers:0x9caf69};
 const boxGeometry = new THREE.BoxGeometry(1,1,1);
-const shapes={box:boxGeometry,trunk:new THREE.CylinderGeometry(.5,.6,1,7),branch:new THREE.CylinderGeometry(.4,.5,1,6),cone:new THREE.ConeGeometry(.5,1,9),round:new THREE.SphereGeometry(.5,9,7),rock:new THREE.IcosahedronGeometry(.5,1),water:new THREE.PlaneGeometry(1,1,6,6).rotateX(-Math.PI/2)};
+const shapes={box:boxGeometry,cover:boxGeometry,trunk:new THREE.CylinderGeometry(.5,.6,1,7),branch:new THREE.CylinderGeometry(.4,.5,1,6),cone:new THREE.ConeGeometry(.5,1,9),round:new THREE.SphereGeometry(.5,9,7),rock:new THREE.IcosahedronGeometry(.5,1),water:new THREE.PlaneGeometry(1,1,6,6).rotateX(-Math.PI/2)};
 const rockVertices=shapes.rock.getAttribute('position'),rockColors=[];
 for(let i=0;i<rockVertices.count;i++){const x=rockVertices.getX(i),y=rockVertices.getY(i),z=rockVertices.getZ(i),n=Math.sin(x*47+y*73+z*31)*.07;rockVertices.setXYZ(i,x*(1+n),y*(1+n),z*(1+n));const shade=.84+Math.sin(x*29+y*17+z*43)*.09;rockColors.push(shade,shade,shade*.97);}
 shapes.rock.setAttribute('color',new THREE.Float32BufferAttribute(rockColors,3));shapes.rock.computeVertexNormals();
@@ -114,6 +115,11 @@ function merged(parts) {
 function block(parent,x,y,z,w,h,d,color) {
  const mesh=new THREE.Mesh(boxGeometry,mat(color));mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);return mesh;
 }
+function formMesh(parts){
+ const positions=[],normals=[],colors=[];
+ for(const p of parts){const g=shapes[p.shape].clone().toNonIndexed();dummy.position.set(p.x,p.y,p.z);dummy.scale.set(p.w,p.h,p.d);dummy.rotation.set(p.rx||0,p.ry||0,p.rz||0);dummy.updateMatrix();g.applyMatrix4(dummy.matrix);positions.push(...g.attributes.position.array);normals.push(...g.attributes.normal.array);const c=new THREE.Color(p.color);for(let n=0;n<g.attributes.position.count;n++)colors.push(c.r,c.g,c.b);g.dispose();}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();return new THREE.Mesh(g,material);
+}
 function human(hunter=false) {
  const g=new THREE.Group(),coat=hunter?0x54704a:0xc59b64;
  g.add(merged([[0,.5,0,.26,.28,.16,coat],[0,.74,0,.2,.2,.19,0xdbb58a],[0,.855,0,.24,.065,.24,0x394d33],[0,.83,-.13,.3,.025,.13,0x394d33],[0,.49,.11,.21,.23,.1,0x394a34]]));
@@ -125,7 +131,10 @@ function human(hunter=false) {
 const animalColors={deer:0xab8256,hare:0xa28b68,fox:0xc07b3e,boar:0x584e42,rotwild:0x92704b,damwild:0xb4976b,dachs:0x77786e,waschbaer:0x858375,eichhornchen:0xa86433,biber:0x73543b,fischotter:0x6e5c43,stockente:0x987651,fasan:0xac6d3e,graureiher:0x9aaca9};
 function animal(kind, source) {
  const g=new THREE.Group(),c=animalColors[kind]||0x948266;
- const big=['deer','damwild','rotwild'].includes(kind),bird=['stockente','fasan','graureiher'].includes(kind);
+ if(kind==='fasan'){
+  const model=pheasantForm(source.sex);g.add(formMesh(model.parts));g.userData.legs=model.legs.map(p=>{const leg=new THREE.Group();leg.position.set(p.x,p.y,p.z);leg.add(formMesh(p.parts));g.add(leg);return leg;});g.userData.id=source.id;g.userData.kind=kind;return g;
+ }
+ const big=['deer','damwild','rotwild'].includes(kind),bird=['stockente','graureiher'].includes(kind);
  const scale=kind==='rotwild'?1.35:kind==='damwild'?1.15:kind==='eichhornchen'?.43:kind==='hare'?.58:1;
  const parts=[],add=(...p)=>parts.push(p);let foot=.12;
  if(big) {
@@ -137,7 +146,7 @@ function animal(kind, source) {
   foot=kind==='graureiher'?.28:.06;add(0,foot+.18,0,.22,.21,.35,c);
   add(0,foot+.35,-.18,.1,kind==='graureiher'?.34:.17,.1,kind==='stockente'&&source.sex==='m'?0x3e735b:c);
   add(0,foot+.44,-.23,.14,.12,.16,kind==='stockente'&&source.sex==='m'?0x3e735b:c);add(0,foot+.43,-.36,.06,.04,.16,0xd5b264);
-  if(kind==='fasan')add(0,foot+.18,.4,.06,.07,.5,0x826946);else add(0,foot+.17,.22,.15,.06,.15,c);
+  add(0,foot+.17,.22,.15,.06,.15,c);
  } else {
   add(0,.22,0,.24,.24,.43,c);add(0,.3,-.24,.18,.18,.22,c);
   if(kind==='hare'){add(-.06,.53,-.24,.055,.33,.06,c,-.15);add(.06,.53,-.24,.055,.33,.06,c,.15);add(0,.2,.25,.12,.13,.1,0xe8deca);}
@@ -241,13 +250,18 @@ function rebuild() {
    const h=(type==='conifer'?2.4:2.1)*(.9+r*.3)*window.RevierWorld.scale(s,i);
    for(const part of treeForm(s.trees[i],type,h,season,r))add(part.color,px+part.x,part.y,pz+part.z,part.w,part.h,part.d,true,part.shape,part.rz,i);
   } else if(type==='mountain') {for(const p of rockFormation(r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,true,'rock',0,null,p.ry);add(0x6c8051,px-.2,.69,pz+.31,.28,.045,.18,false,'round');}
-  else if(type==='hedge')add(0x5d7e41,px,.3,pz,.84,.6,.7);
+  else if(type==='hedge'){
+   for(const p of hedgeForm(season,r,Math.hypot(px-position.x,pz-position.z)<11,{left:x>0&&s.tiles[i-1]==='hedge',right:x<SIZE-1&&s.tiles[i+1]==='hedge',front:z>0&&s.tiles[i-SIZE]==='hedge',back:z<SIZE-1&&s.tiles[i+SIZE]==='hedge'}))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,false,p.shape,p.rz);
+   // Keep the established cover volume while foliage has a natural silhouette.
+   add(0x5d7e41,px,.3,pz,.84,.6,.7,true,'cover',0,null,0,'Hecke');
+  }
 
   if(['deadwood','flowers','wetland','field'].includes(type)||(['meadow','deciduous','conifer'].includes(type)&&r>.7))for(const p of groundDetails(type,season,r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz);
  }
  if(s.cabin)for(const p of window.RevierCabin.parts())add(p.color,s.cabin.x+.5+p.x,p.y,s.cabin.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,'Jagdhütte');
  for(const {color,solid,shape,label,items} of groups.values()) {
   const mesh=new THREE.InstancedMesh(shapes[shape],shape==='water'?waterMaterial(color):shape==='rock'?stoneMaterial(color):mat(color),items.length);
+  if(shape==='cover')mesh.visible=false;
   mesh.userData.treeIndices=items.map(item=>item[7]);mesh.userData.surfaceLabel=label|| (shape==='water'?'Gewässer':shape==='rock'&&solid?'Felsen':'');
   items.forEach(([x,y,z,w,h,d,rz,treeIndex,ry],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,ry,rz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
   mesh.computeBoundingSphere();terrain.add(mesh);if(solid){

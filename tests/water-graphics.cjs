@@ -26,5 +26,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),http
   await page.locator('#expedition-exit').click();await page.locator('#expedition-open').click();
   await page.waitForFunction(()=>window.RevierExpedition.active);assert.deepEqual(errors,[]);
   console.log('PASS animated water, shader compilation, irregular rocks and graphics disposal/re-entry');
+  await page.locator('#expedition-exit').click();
+  await page.evaluate(()=>{
+   const api=window.RevierGame,s=api.getState();s.tiles.fill('meadow');s.trees.fill(null);s.cabin=null;s.walkers=[];s.month=9;s.skyHours=12;
+   for(const kind of Object.keys(s.populations))s.populations[kind]=kind==='fasan'?2:0;
+   for(let x=103;x<106;x++)s.tiles[104*212+x]='hedge';window.RevierEcology.invalidate(s);api.focus(106.5,106.5);api.tick=()=>{};
+   const original=api.prepare;api.prepare=()=>{original();s.animals.filter(a=>a.kind==='fasan').forEach((a,i)=>{a.x=106.5+i*.8;a.y=104;a.sex=i?'f':'m';a.bornMonth=s.month-36;});};
+  });
+  await page.locator('#expedition-open').click();await page.waitForFunction(()=>document.querySelector('#expedition-target').textContent.includes('Fasan'));
+  if(process.env.REVIER_PREVIEW_DIR)await page.screenshot({path:path.join(process.env.REVIER_PREVIEW_DIR,'revier-hedge-pheasant.png')});
+  const taken=await page.evaluate(()=>window.RevierGame.getState().harvest.fasan);await page.locator('#expedition-shoot').click();await page.waitForFunction(()=>document.querySelector('#hunt-result').open);assert.equal(await page.evaluate(()=>window.RevierGame.getState().harvest.fasan),taken+1);await page.locator('#hunt-result-close').click();await page.locator('#expedition-exit').click();
+  for(const month of [0,3,6,9]){await page.evaluate(month=>{window.RevierGame.getState().month=month;},month);await page.locator('#expedition-open').click();await page.waitForFunction(()=>window.RevierExpedition.active);await page.locator('#expedition-exit').click();}
+  assert.deepEqual(errors,[]);console.log('PASS male/female pheasants, reticle hit and harvest, seasonal hedges and repeated geometry disposal without WebGL errors');
  }finally{await browser?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
