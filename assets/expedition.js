@@ -1,0 +1,268 @@
+import * as THREE from './vendor/three.module.min.js';
+import {SIZE, clamp, walkable, move, spawn, personInLine} from './expedition-model.mjs';
+
+const api = window.RevierGame;
+const $ = id => document.getElementById(id);
+const dialog = document.createElement('dialog');
+dialog.id = 'expedition';
+dialog.setAttribute('aria-label', 'Jagen gehen – dein Revier in 3D');
+dialog.innerHTML = `
+ <canvas class="expedition-scene" tabindex="0" aria-label="Dreidimensionale Revieransicht. WASD oder Pfeiltasten zum Laufen, Ziehen zum Umsehen."></canvas>
+ <div class="expedition-top"><div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch</strong><div id="expedition-position"></div></div>
+ <div class="expedition-top-actions"><button id="expedition-aim" type="button" aria-pressed="false">Zielen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zur Karte</button></div></div>
+ <canvas id="expedition-mini" width="212" height="212" aria-label="Dein Standort im Revier"></canvas>
+ <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
+ <div id="expedition-toast" role="status" aria-live="polite"></div>
+ <p class="expedition-help">Links laufen · rechts ziehen zum Umsehen<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
+ <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Touch-Joystick zum Laufen"><span></span></div>
+ <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button></div></div>`;
+document.body.append(dialog);
+const canvas = dialog.querySelector('.expedition-scene');
+const palette = {meadow:0x8eaa64,deciduous:0x617445,conifer:0x50684a,water:0x4a98b0,field:0xc2aa63,mountain:0x8c9289,hedge:0x6d8b50,wetland:0x7d8960,path:0xbfa77d,deadwood:0x7c825b,flowers:0x9caf69};
+const boxGeometry = new THREE.BoxGeometry(1,1,1);
+const material = new THREE.MeshLambertMaterial({vertexColors:true});
+const plainMaterials = new Map();
+const mat = color => {if(!plainMaterials.has(color)) plainMaterials.set(color,new THREE.MeshLambertMaterial({color}));return plainMaterials.get(color);};
+let renderer, scene, camera, terrain, player, sun, hemi, ray, miniature;
+let active = false, position, yaw = 0, pitch = .25, distance = 3.2, aiming = false;
+let frame = 0, lastTime = 0, tick = 0, chunkOrigin = null, target = null, miniTime = 0;
+let staticHits = [], animalGroups = new Map(), personGroups = new Map();
+let toastUntil = 0, firedUntil = 0, sessionState, oldFocus;
+const keys = new Set(), joystick = {x:0,z:0,pointer:null}, look = {pointer:null,x:0,y:0};
+const matrix = new THREE.Matrix4(), dummy = new THREE.Object3D();
+const center = new THREE.Vector2(), vector = new THREE.Vector3();
+const rand = n => {const a=Math.sin(n*94.12+5.1)*47453.5;return a-Math.floor(a);};
+
+// A model's stationary blocks are combined into one geometry to limit draw calls.
+function merged(parts) {
+ const positions=[], normals=[], colors=[];
+ for(const [x,y,z,w,h,d,color,angle=0] of parts) {
+  const g=boxGeometry.clone().toNonIndexed();
+  dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,0,angle);dummy.updateMatrix();g.applyMatrix4(dummy.matrix);
+  positions.push(...g.attributes.position.array);normals.push(...g.attributes.normal.array);
+  const c=new THREE.Color(color);for(let i=0;i<g.attributes.position.count;i++)colors.push(c.r,c.g,c.b);g.dispose();
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();
+ return new THREE.Mesh(g,material);
+}
+function block(parent,x,y,z,w,h,d,color) {
+ const mesh=new THREE.Mesh(boxGeometry,mat(color));mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);return mesh;
+}
+function human(hunter=false) {
+ const g=new THREE.Group(),coat=hunter?0x54704a:0xc59b64;
+ g.add(merged([[0,.5,0,.26,.28,.16,coat],[0,.74,0,.2,.2,.19,0xdbb58a],[0,.855,0,.24,.065,.24,0x394d33],[0,.83,-.13,.3,.025,.13,0x394d33],[0,.49,.11,.21,.23,.1,0x394a34]]));
+ g.userData.legs=[block(g,-.075,.19,0,.095,.34,.11,0x384437),block(g,.075,.19,0,.095,.34,.11,0x384437)];
+ block(g,-.2,.49,0,.09,.3,.1,coat);block(g,.2,.5,-.05,.09,.27,.1,coat);
+ if(hunter){block(g,.21,.42,-.22,.04,.05,.46,0x3c3930);g.userData.flash=block(g,.21,.42,-.48,.06,.06,.1,0xffd787);g.userData.flash.visible=false;}
+ return g;
+}
+const animalColors={deer:0xab8256,hare:0xa28b68,fox:0xc07b3e,boar:0x584e42,rotwild:0x92704b,damwild:0xb4976b,dachs:0x77786e,waschbaer:0x858375,eichhornchen:0xa86433,biber:0x73543b,fischotter:0x6e5c43,stockente:0x987651,fasan:0xac6d3e,graureiher:0x9aaca9};
+function animal(kind, source) {
+ const g=new THREE.Group(),c=animalColors[kind]||0x948266;
+ const big=['deer','damwild','rotwild'].includes(kind),bird=['stockente','fasan','graureiher'].includes(kind);
+ const scale=kind==='rotwild'?1.35:kind==='damwild'?1.15:kind==='eichhornchen'?.43:kind==='hare'?.58:1;
+ const parts=[],add=(...p)=>parts.push(p);let foot=.12;
+ if(big) {
+  foot=.22;add(0,.39,0,.21,.27,.52,c);add(0,.56,-.24,.14,.29,.15,c);add(0,.68,-.31,.15,.15,.24,c);
+  add(-.085,.8,-.25,.04,.14,.08,c);add(.085,.8,-.25,.04,.14,.08,c);add(0,.38,.3,.1,.1,.1,0xe3d3b4);
+  if(source.sex==='m')for(const s of [-1,1]){add(s*.075,.92,-.27,.025,.32,.025,0xd1c4a0,s*.2);add(s*.14,.96,-.27,.14,.023,.027,0xd1c4a0);if(kind!=='deer')add(s*.2,1.04,-.27,.025,.18,.025,0xd1c4a0);}
+  if(kind==='damwild')for(const s of [-1,1])for(let n=0;n<3;n++)add(s*.109,.44,-.15+n*.15,.012,.035,.035,0xede0c1);
+ } else if(bird) {
+  foot=kind==='graureiher'?.28:.06;add(0,foot+.18,0,.22,.21,.35,c);
+  add(0,foot+.35,-.18,.1,kind==='graureiher'?.34:.17,.1,kind==='stockente'&&source.sex==='m'?0x3e735b:c);
+  add(0,foot+.44,-.23,.14,.12,.16,kind==='stockente'&&source.sex==='m'?0x3e735b:c);add(0,foot+.43,-.36,.06,.04,.16,0xd5b264);
+  if(kind==='fasan')add(0,foot+.18,.4,.06,.07,.5,0x826946);else add(0,foot+.17,.22,.15,.06,.15,c);
+ } else {
+  add(0,.22,0,.24,.24,.43,c);add(0,.3,-.24,.18,.18,.22,c);
+  if(kind==='hare'){add(-.06,.53,-.24,.055,.33,.06,c,-.15);add(.06,.53,-.24,.055,.33,.06,c,.15);add(0,.2,.25,.12,.13,.1,0xe8deca);}
+  else {add(-.07,.42,-.23,.06,.12,.07,c);add(.07,.42,-.23,.06,.12,.07,c);}
+  if(kind==='fox'){add(0,.22,.37,.11,.1,.4,c);add(0,.22,.59,.11,.1,.09,0xeee0bf);add(0,.27,-.38,.1,.07,.14,0xe7d9ba);}
+  if(kind==='waschbaer'||kind==='dachs')add(0,.32,-.35,.2,.045,.02,0x302f2c);
+  if(kind==='waschbaer'){add(0,.18,.36,.1,.1,.33,c);for(let n=0;n<3;n++)add(0,.18,.26+n*.1,.11,.11,.04,0x3d3e37);}
+  if(kind==='biber')add(0,.08,.42,.18,.045,.35,0x493d30);
+  if(kind==='fischotter')add(0,.15,.36,.1,.1,.36,c);
+  if(kind==='eichhornchen')add(0,.4,.25,.18,.4,.15,c);
+  if(kind==='boar')add(0,.27,-.37,.17,.1,.1,0x756855);
+ }
+ // Contrasting eyes and noses keep the tiny block figures readable.
+ const eyeY=big?.71:bird?foot+.46:.33,eyeZ=big?-.41:bird?-.29:-.34;
+ add(-.07,eyeY,eyeZ,.025,.025,.025,0x171f19);add(.07,eyeY,eyeZ,.025,.025,.025,0x171f19);
+ const mesh=merged(parts);g.add(mesh);g.userData.legs=[];
+ for(const x of [-.075,.075])for(const z of (bird?[0]:[-.15,.15]))g.userData.legs.push(block(g,x,foot/2,z,.05,foot+.05,.06,bird?0x9f8653:0x493e31));
+ g.scale.setScalar(scale);g.userData.id=source.id;g.userData.kind=kind;return g;
+}
+function disposeModel(g) {g.traverse(o=>{if(o.isMesh&&o.geometry!==boxGeometry)o.geometry.dispose();});g.removeFromParent();}
+function init() {
+ if(renderer)return;
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9bf);scene.fog=new THREE.Fog(0xb6c9bf,15,32);
+ camera=new THREE.PerspectiveCamera(57,1,.04,45);ray=new THREE.Raycaster();ray.far=30;
+ hemi=new THREE.HemisphereLight(0xe4efda,0x4c5a36,2.1);scene.add(hemi);sun=new THREE.DirectionalLight(0xffedc9,2.4);sun.position.set(-7,16,-9);scene.add(sun);
+ terrain=new THREE.Group();scene.add(terrain);player=human(true);scene.add(player);
+ miniature=$('expedition-mini').getContext('2d');
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();close();api.notify('3D-Grafik wurde vom Gerät unterbrochen. Du kannst den Jagdmodus erneut öffnen.');});
+ canvas.addEventListener('webglcontextrestored',()=>{chunkOrigin=null;});
+ new ResizeObserver(resize).observe(dialog);
+}
+function resize() {
+ if(!renderer||!dialog.open)return;
+ const w=dialog.clientWidth,h=dialog.clientHeight;if(!w||!h)return;
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+function rebuild() {
+ const s=api.getState();chunkOrigin={x:position.x,z:position.z};
+ for(const child of [...terrain.children]){child.geometry!==boxGeometry&&child.geometry.dispose();terrain.remove(child);}
+ staticHits=[];
+ const groups=new Map();
+ const add=(color,x,y,z,w,h,d,solid=true)=>{const key=color+':'+solid;if(!groups.has(key))groups.set(key,{color,solid,items:[]});groups.get(key).items.push([x,y,z,w,h,d]);};
+ const season=[3,3,0,0,0,1,1,1,2,2,2,3][s.month%12];
+ for(let z=Math.max(0,Math.floor(position.z)-23);z<Math.min(SIZE,Math.floor(position.z)+24);z++)for(let x=Math.max(0,Math.floor(position.x)-23);x<Math.min(SIZE,Math.floor(position.x)+24);x++) {
+  const i=z*SIZE+x,type=s.tiles[i],r=rand(i),px=x+.5,pz=z+.5;
+  let color=palette[type]||palette.meadow;if(season===3&&type!=='water'&&type!=='conifer')color=0xc4c7af;
+  add(color,px,-.12,pz,1,.22,1);
+  if(type==='water'){add(0x86b9c3,px,-.001,pz,.9,.025,.9);continue;}
+  if(type==='deciduous'||type==='conifer') {
+   const scale=window.RevierWorld.scale(s,i),h=(type==='conifer'?2.4:2.1)*(.9+r*.3)*scale;
+   add(0x6c5538,px,h*.4,pz,.12,h*.8,.12);
+   const leaves=type==='conifer'?0x335b3c:season===2?(r>.5?0xc1944e:0xa46e3f):season===3?0x7b8667:season===0?0x7b9c55:0x4a7c43;
+   if(type==='conifer'){for(let n=0;n<3;n++){const width=(.9-n*.22)*scale;add(leaves,px,h*(.45+n*.2),pz,width,h*.37,width);}}
+   else if(season===3){add(0x776b50,px,h*.75,pz,.65*scale,.06,.1);add(0x776b50,px,h*.85,pz,.08,.08,.56*scale);}
+   else {add(leaves,px,h*.78,pz,1.02*scale,h*.48,.92*scale);add(leaves,px-.15*scale,h*.9,pz,.7*scale,h*.32,.7*scale);}
+  } else if(type==='mountain') {add(0x7d877f,px,.5,pz,.9,1,.9);add(0x9da299,px-.1,.95,pz,.64,.65,.6);}
+  else if(type==='hedge')add(0x5d7e41,px,.3,pz,.84,.6,.7);
+  else if(type==='deadwood')add(0x6f573a,px,.13,pz,.78,.26,.23);
+  else if(type==='field'){for(let n=0;n<3;n++)add(0xb5a25e,x+.22+n*.26,.16,pz,.06,.3,.6,false);}
+  else if(type==='wetland')add(0x717e4b,px,.2,pz,.08,.4,.15,false);
+  else if(type==='flowers'&&season!==3) {add(r>.5?0xeed67a:0xe9bfbd,px,.08,pz,.12,.16,.12,false);}
+ }
+ for(const {color,solid,items} of groups.values()) {
+  const mesh=new THREE.InstancedMesh(boxGeometry,mat(color),items.length);
+  items.forEach(([x,y,z,w,h,d],i)=>{matrix.makeScale(w,h,d);matrix.setPosition(x,y,z);mesh.setMatrixAt(i,matrix);});
+  mesh.computeBoundingSphere();terrain.add(mesh);if(solid)staticHits.push(mesh);
+ }
+}
+function syncActors() {
+ const s=api.getState();
+ const nearest=s.animals.filter(a=>Math.hypot((a.flee?.x??a.x)-position.x,(a.flee?.y??a.y)-position.z)<25).sort((a,b)=>Math.hypot(a.x-position.x,a.y-position.z)-Math.hypot(b.x-position.x,b.y-position.z)).slice(0,80);
+ const ids=new Set(nearest.map(a=>a.id));for(const [id,g] of animalGroups)if(!ids.has(id)){disposeModel(g);animalGroups.delete(id);}
+ for(const a of nearest) {
+  let g=animalGroups.get(a.id);if(!g){g=animal(a.kind,a);animalGroups.set(a.id,g);scene.add(g);}
+  const x=a.flee?.x??a.x,z=a.flee?.y??a.y,dx=x-g.position.x,dz=z-g.position.z;
+  if(g.userData.placed&&Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);
+  g.position.set(x,0,z);g.userData.placed=true;
+  const stride=Math.hypot(dx,dz)>.0001?Math.sin(performance.now()*.008+a.phase)*.24:0;
+  g.userData.legs.forEach((leg,i)=>leg.rotation.x=stride*(i%2?1:-1));
+ }
+ const people=window.RevierVisitors.positions(s),peopleIds=new Set(people.map(p=>p.id));
+ for(const [id,g] of personGroups)if(!peopleIds.has(id)){disposeModel(g);personGroups.delete(id);}
+ for(const p of people){let g=personGroups.get(p.id);if(!g){g=human();personGroups.set(p.id,g);scene.add(g);g.userData.person=true;}const dx=p.x-g.position.x,dz=p.y-g.position.z;if(Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);g.position.set(p.x,0,p.y);g.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.phase*8)*(i?-.3:.3));}
+}
+function pick() {
+ scene.updateMatrixWorld(true);ray.setFromCamera(center,camera);
+ const hits=ray.intersectObjects([...staticHits,...animalGroups.values(),...personGroups.values()],true);
+ const hit=hits[0];let g=hit?.object;while(g&&!g.userData.id&&!g.userData.person&&g.parent!==scene)g=g.parent;
+ return {id:g?.userData.id??null,person:!!g?.userData.person,point:hit?.point||ray.ray.at(24,new THREE.Vector3())};
+}
+function updateCamera() {
+ const d=aiming?1.55:distance,forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+ const eye=new THREE.Vector3(position.x,.8,position.z);
+ const desired=new THREE.Vector3(position.x-forward.x*d+Math.cos(yaw)*.24,1.2+pitch*d,position.z-forward.z*d+Math.sin(yaw)*.24);
+ // Pull the camera forward if a tree or a hill lies behind the character.
+ ray.set(eye,desired.clone().sub(eye).normalize());ray.far=eye.distanceTo(desired);
+ const hit=ray.intersectObjects(staticHits,false)[0];if(hit)desired.copy(ray.ray.at(Math.max(.25,hit.distance-.12),new THREE.Vector3()));
+ camera.position.copy(desired);camera.lookAt(position.x+forward.x*4,.5-pitch*.75,position.z+forward.z*4);camera.updateMatrixWorld();ray.far=30;
+}
+function toast(text,ms=5500) {$('expedition-toast').textContent=text;toastUntil=performance.now()+ms;}
+function clearInput() {keys.clear();joystick.x=joystick.z=0;joystick.pointer=null;look.pointer=null;document.querySelector('#expedition-stick span').style.transform='';}
+function paused() {return document.hidden||document.querySelector('dialog[open]:not(#expedition)')!==null;}
+function mini() {
+ const s=api.getState(),image=miniature.createImageData(SIZE,SIZE);
+ for(let i=0;i<s.tiles.length;i++){const c=palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
+ miniature.putImageData(image,0,0);miniature.save();miniature.translate(position.x,position.z);miniature.rotate(yaw);miniature.fillStyle='#fff4c4';miniature.strokeStyle='#213e2b';miniature.lineWidth=1.5;miniature.beginPath();miniature.moveTo(0,-6);miniature.lineTo(-4,5);miniature.lineTo(4,5);miniature.closePath();miniature.fill();miniature.stroke();miniature.restore();
+ $('expedition-position').textContent=`Feld ${Math.floor(position.x)+1} / ${Math.floor(position.z)+1} · ${s.animals.length} Tiere im Revier`;
+}
+function animate(time) {
+ if(!active)return;frame=requestAnimationFrame(animate);
+ const dt=Math.min(.05,(time-(lastTime||time))/1000);lastTime=time;
+ if(paused()){clearInput();return;}
+ const s=api.getState();if(s!==sessionState){close();return;}
+ let x=joystick.x+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
+ let z=joystick.z+(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
+ const norm=Math.max(1,Math.hypot(x,z));x/=norm;z/=norm;
+ const speed=aiming?.5:keys.has('ShiftLeft')?1.8:1.05;
+ position=move(s,position,(Math.cos(yaw)*x+Math.sin(yaw)*z)*dt*speed,(Math.sin(yaw)*x-Math.cos(yaw)*z)*dt*speed);
+ player.position.set(position.x,0,position.z);player.rotation.y=-yaw;
+ player.userData.legs.forEach((leg,i)=>leg.rotation.x=(Math.abs(x)+Math.abs(z)>.05?Math.sin(time*.009)*.3:0)*(i?1:-1));
+ player.userData.flash.visible=time<firedUntil;
+ if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
+ tick+=dt;if(tick>=.06){api.tick(tick);syncActors();tick=0;}
+ updateCamera();target=pick();
+ const a=target.id&&s.animals.find(a=>a.id===target.id);
+ $('expedition-crosshair').classList.toggle('target',!!a);
+ $('expedition-target').textContent=a?window.RevierEcology.byKind[a.kind].name+' · '+Math.round(Math.hypot(a.x-position.x,a.y-position.z)*10)+' m (Spiel)':target.person?'Spaziergänger · Schuss gesperrt':'';
+ if(time>toastUntil)$('expedition-toast').textContent='';
+ const light=window.RevierWorld.time(s).light;hemi.intensity=.7+light*1.4;sun.intensity=.25+light*2.15;
+ const sky=new THREE.Color(0xb6c9bf).multiplyScalar(.3+.7*light);scene.background.copy(sky);scene.fog.color.copy(sky);
+ renderer.render(scene,camera);if(time-miniTime>500){mini();miniTime=time;}
+}
+function save() {
+ if(!position||!sessionState)return;
+ sessionState.expeditionPosition={x:position.x,z:position.z,yaw};
+}
+function close() {
+ if(!active)return;active=false;cancelAnimationFrame(frame);clearInput();save();
+ const saved=api.persist();if(dialog.open)dialog.close();document.body.style.overflow=dialog.dataset.previousOverflow||'';
+ api.focus(position.x,position.z);oldFocus?.focus({preventScroll:true});
+ api.notify(saved?'Zurück im Revier. Position und Spielstand gespeichert.':'Zurück im Revier. Speichern nicht möglich; bitte Spielstand exportieren.');
+}
+function open() {
+ if(active)return;
+ api.prepare();const s=api.getState();position=spawn(s,s.expeditionPosition||api.origin());
+ if(!position){api.notify('Dein Revier besteht hier vollständig aus Wasser und Bergen. Lege zuerst eine begehbare Fläche an.');return;}
+ try {init();}catch(error){api.notify('Die 3D-Ansicht benötigt WebGL 2. Die Revierkarte bleibt nutzbar.');console.error(error);return;}
+ for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
+ for(const g of personGroups.values())disposeModel(g);personGroups.clear();
+ yaw=Number.isFinite(s.expeditionPosition?.yaw)?s.expeditionPosition.yaw:0;pitch=.25;aiming=false;$('expedition-aim').setAttribute('aria-pressed','false');
+ oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;target=null;lastTime=0;tick=0;clearInput();
+ // Keep this modal in the native fullscreen subtree when the map is expanded.
+ (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
+ dialog.dataset.previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();active=true;
+ resize();rebuild();syncActors();updateCamera();mini();canvas.focus();
+ toast(s.animals.length?'Erkunde dein vorhandenes Revier. Richte das Fadenkreuz auf ein Tier und wähle „Ansprechen“.':'Dein Revier hat noch keine Tiere. Gestalte auf der Karte Lebensräume und lasse Spielmonate vergehen.',7000);
+ frame=requestAnimationFrame(animate);
+}
+function shoot() {
+ if(!active||paused())return;
+ updateCamera();const hit=pick(),s=api.getState(),a=s.animals.find(a=>a.id===hit.id);
+ const point={x:hit.point.x,z:hit.point.z};
+ if(hit.person||personInLine(window.RevierVisitors.positions(s),position,point)){toast('Schuss gesperrt: Spaziergänger im Bereich der Schusslinie.');return;}
+ // The third-person camera may see around an obstacle. Check from the figure too.
+ vector.set(point.x-position.x,hit.point.y-.65,point.z-position.z);const length=vector.length();
+ ray.set(new THREE.Vector3(position.x,.65,position.z),vector.normalize());ray.far=Math.max(0,length-.15);
+ if(ray.intersectObjects(staticHits,false).length){ray.far=30;toast('Hindernis vor deiner Figur. Suche eine freie Sichtlinie.');return;}ray.far=30;
+ firedUntil=performance.now()+90;
+ let fled=0;
+ const flee=()=>{for(const animal of s.animals){if(animal.flee||Math.hypot(animal.x-point.x,animal.y-point.z)>8)continue;let dx=animal.x-position.x,dy=animal.y-position.z;const len=Math.hypot(dx,dy)||1;animal.flee={x:animal.x,y:animal.y,dx:dx/len,dy:dy/len,left:Math.max(0,position.x-18),top:Math.max(0,position.z-18),right:Math.min(SIZE,position.x+18),bottom:Math.min(SIZE,position.z+18)};fled++;}api.persist();return fled;};
+ api.shoot(a?.id??null,point.x,point.z,flee);clearInput();
+ toast(a?'Spielschuss ausgewertet.':fled?'Fehlschuss. Tiere in der Nähe flüchten.':'Kein Tier getroffen.');syncActors();
+}
+$('expedition-open').onclick=open;
+$('expedition-exit').onclick=close;
+$('expedition-aim').onclick=()=>{aiming=!aiming;$('expedition-aim').setAttribute('aria-pressed',String(aiming));};
+$('expedition-armory').onclick=()=>{clearInput();$('armory-open').click();};
+$('expedition-observe').onclick=()=>toast(target?.id?api.observe(target.id):'Richte das Fadenkreuz auf ein Tier. Bäume und Hügel verdecken die Sicht.',8500);
+$('expedition-shoot').onclick=shoot;
+dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+dialog.addEventListener('close',()=>{if(active)close();});
+canvas.addEventListener('pointerdown',e=>{if(!active||look.pointer!==null||paused())return;look.pointer=e.pointerId;look.x=e.clientX;look.y=e.clientY;canvas.setPointerCapture(e.pointerId);e.preventDefault();});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==look.pointer)return;yaw-=(e.clientX-look.x)*.006;pitch=clamp(pitch+(e.clientY-look.y)*.003,-.12,.8);look.x=e.clientX;look.y=e.clientY;});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(e.pointerId===look.pointer)look.pointer=null;});
+canvas.addEventListener('wheel',e=>{e.preventDefault();distance=clamp(distance+Math.sign(e.deltaY)*.25,1.8,5);},{passive:false});
+const stick=$('expedition-stick');
+function stickMove(e) {if(e.pointerId!==joystick.pointer)return;const r=stick.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.34),dz=-(e.clientY-r.top-r.height/2)/(r.height*.34),n=Math.max(1,Math.hypot(dx,dz));joystick.x=dx/n;joystick.z=dz/n;stick.firstElementChild.style.transform=`translate(${joystick.x*32}px,${-joystick.z*32}px)`;e.preventDefault();}
+stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)return;joystick.pointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e);});stick.addEventListener('pointermove',stickMove);
+for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
+document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button'))shoot();}});
+document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(active){save();api.persist();}}});
+window.RevierExpedition={open,close,save,get active(){return active;}};

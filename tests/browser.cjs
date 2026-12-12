@@ -1,0 +1,106 @@
+/* Run with npm install, npx playwright install chromium, npm run test:browser. */
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const ROOT=path.resolve(__dirname,'..');let release='0.31',broken=false;
+const server=http.createServer((req,res)=>{
+ const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ if(!pathname.startsWith('/revier-spiel/')){res.statusCode=404;res.end();return;}
+ const relative=pathname.slice('/revier-spiel/'.length)||'index.html';
+ const file=path.resolve(ROOT,relative);
+ if(!file.startsWith(ROOT+path.sep)){res.statusCode=403;res.end();return;}
+ if(broken&&relative==='assets/expedition-model.mjs'){res.statusCode=503;res.end();return;}
+ try {
+  let content=fs.readFileSync(file);const ext=path.extname(file);
+  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.31',release));
+  const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
+  res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(content);
+ } catch {res.statusCode=404;res.end();}
+});
+function fixture(){
+ const api=window.RevierGame,s=api.getState();s.month=5;
+ for(let z=86;z<126;z++)for(let x=86;x<126;x++){
+  const i=z*212+x,r=(x*17+z*13)%11;
+  s.tiles[i]=r<6?'deciduous':r===6?'conifer':r===7?'flowers':'meadow';
+  s.trees[i]=s.tiles[i]==='deciduous'?'eiche':s.tiles[i]==='conifer'?'fichte':null;
+ }
+ for(let z=96;z<116;z++)for(let x=105;x<=107;x++){const i=z*212+x;s.tiles[i]='meadow';s.trees[i]=null;}
+ for(let z=110;z<119;z++)for(let x=110;x<121;x++){const i=z*212+x;s.tiles[i]='water';s.trees[i]=null;}
+ window.RevierEcology.invalidate(s);window.RevierWorld.invalidate();window.RevierVisitors.invalidate(s);
+ s.populations.deer=4;s.populations.boar=2;s.populations.fox=2;s.populations.hare=4;s.populations.stockente=3;
+ s.expeditionPosition={x:106.3,z:106.3,yaw:0};api.render();
+ const prepare=api.prepare;api.prepare=()=>{prepare();const deer=s.animals.find(a=>a.kind==='deer');deer.x=106.3;deer.y=102.3;};
+ // Freeze ecology so raycast checks have a repeatable, stationary target.
+ api.tick=()=>{};
+}
+(async()=>{
+ let browser;
+ try {
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const URL=`http://127.0.0.1:${server.address().port}/revier-spiel/`;
+  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const errors=[];
+  const context=await browser.newContext({viewport:{width:960,height:640},serviceWorkers:'block'});
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(URL);await page.waitForFunction(()=>window.RevierExpedition);await page.evaluate(fixture);
+  await page.locator('#expedition-open').click();await page.waitForFunction(()=>window.RevierExpedition.active);
+  await page.waitForFunction(()=>document.querySelector('#expedition-target').textContent.includes('Reh'));
+  await page.locator('#expedition-observe').click();assert.match(await page.locator('#expedition-toast').textContent(),/Reh/);
+  const count=await page.evaluate(()=>window.RevierGame.getState().harvest.deer);
+  await page.locator('#expedition-shoot').click();await page.waitForFunction(()=>document.querySelector('#hunt-result').open);
+  assert.equal(await page.evaluate(()=>window.RevierGame.getState().harvest.deer),count+1);
+  await page.locator('#hunt-result-close').click();await page.locator('#expedition-exit').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).harvest.deer),count+1);
+  console.log('PASS 3D target, observation, shared hunting result and harvest persistence');
+  await page.locator('#expedition-open').click();
+  await page.evaluate(()=>{window.RevierGame.shoot=()=>{throw Error('Blocked shot reached hunting adapter');};window.RevierVisitors.positions=()=>[{id:1,x:106.3,y:105,phase:0}];});
+  await page.locator('#expedition-shoot').click();await page.waitForFunction(()=>document.querySelector('#expedition-toast').textContent.includes('Schuss gesperrt'));
+  await page.locator('#expedition-exit').click();console.log('PASS pedestrian blocks the 3D shot');
+  assert.deepEqual(errors,[]);await context.close();
+  const touch=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block'});
+  const tablet=await touch.newPage();tablet.on('pageerror',e=>errors.push(e.message));
+  await tablet.goto(URL);await tablet.waitForFunction(()=>window.RevierExpedition);await tablet.evaluate(fixture);
+  await tablet.locator('#expedition-open').tap();await tablet.waitForFunction(()=>window.RevierExpedition.active);
+  const stick=await tablet.locator('#expedition-stick').boundingBox();const cdp=await touch.newCDPSession(tablet);
+  const a={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1},b={x:760,y:350,id:2};
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a,b]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...a,y:a.y-30},{...b,x:b.x+35}]});
+  await tablet.waitForTimeout(1400);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await tablet.evaluate(()=>window.RevierExpedition.save());
+  const p=await tablet.evaluate(()=>window.RevierGame.getState().expeditionPosition);
+  assert(Math.hypot(p.x-106.3,p.z-106.3)>.02,'Touch joystick must move the figure');assert(Math.abs(p.yaw)>.05,'Second finger must rotate the camera');
+  assert.equal(await tablet.evaluate(()=>document.querySelector('#expedition').open&&document.body.style.overflow==='hidden'),true);
+  await tablet.locator('#expedition-exit').tap();await tablet.reload();await tablet.waitForFunction(()=>window.RevierExpedition);
+  assert.deepEqual(await tablet.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition),p);
+  await tablet.locator('#expedition-open').tap();await tablet.evaluate(()=>window.RevierExpedition.save());
+  assert.equal(await tablet.evaluate(()=>window.RevierGame.getState().expeditionPosition.z),p.z);
+  await tablet.locator('#expedition-exit').tap();assert.deepEqual(errors,[]);await touch.close();
+  console.log('PASS tablet simultaneous movement/look, stable fullscreen and saved re-entry');
+  const pwa=await browser.newContext({viewport:{width:800,height:600}}),app=await pwa.newPage();app.on('pageerror',e=>errors.push(e.message));
+  await app.goto(URL);await app.waitForFunction(()=>window.RevierExpedition);
+  await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierGame.persist();});
+  await app.evaluate(()=>navigator.serviceWorker.ready);await app.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  assert.equal(await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new URL(r.scope).pathname;}),'/revier-spiel/');
+  release='0.32';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+  await app.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
+  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.31/);
+  await app.evaluate(()=>{window.savedUpdate=window.RevierBeforeUpdate;window.RevierBeforeUpdate=()=>false;});
+  await app.locator('#update-install').click();assert.match(await app.locator('#update-message').textContent(),/konnte nicht gespeichert/);
+  assert.match(await app.locator('header .edition').textContent(),/0\.31/);
+  await app.evaluate(()=>{window.RevierBeforeUpdate=window.savedUpdate;});
+  await Promise.all([app.waitForEvent('load'),app.locator('#update-install').click()]);
+  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.32'));
+  assert.equal(await app.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition.yaw),.4);
+  console.log('PASS GitHub subpath, waiting update, blocked save, explicit activation and preserved save');
+  release='0.33';broken=true;
+  await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+  await app.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting;});
+  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.32/);broken=false;
+  console.log('PASS incomplete release keeps the previous offline shell');
+  await pwa.setOffline(true);await app.reload();await app.waitForFunction(()=>window.RevierExpedition);
+  await app.locator('#expedition-open').click();await app.waitForFunction(()=>window.RevierExpedition.active);
+  await app.locator('#expedition-exit').click();assert.deepEqual(errors,[]);await pwa.close();
+  console.log('PASS offline load and 3D launch with no uncaught browser errors');
+ } finally {await browser?.close();server.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

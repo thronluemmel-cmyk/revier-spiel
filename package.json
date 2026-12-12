@@ -1,0 +1,10 @@
+{
+  "name": "revier-deine-wildnis",
+  "version": "0.31.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": {"playwright": "1.56.1"}
+}

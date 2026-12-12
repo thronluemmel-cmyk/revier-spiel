@@ -1,15 +1,69 @@
-# REVIER – Deine Wildnis · Version 0.16
+# REVIER – Deine Wildnis · Version 0.31
 
-Vollständige Version inklusive aller Lernbilder und Spielgrafiken.
-Jagdzeiten: Niedersachsen. Gewehrsteuerung über der Karte, Flucht bei Fehlschüssen.
-Simulation unter der Karte. Vorhandene lokale Spielstände bleiben nutzbar.
+Im vorhandenen Revier zu Fuß jagen und erkunden: Minecraft-inspirierte Blockgrafik,
+Third-Person-Kamera, Touch-Joystick und freie Kameradrehung. Landschaft, Tiere,
+Ausrüstung, Jagdzeit-Lernhinweise und Abschussliste bleiben mit der Karte verbunden.
 
-Upload-Anleitung: VOLLSTAENDIG-HOCHLADEN.txt.
+## Neu: Jagen gehen
 
-# Aktuell: REVIER 0.14
+- **Jagen gehen · 3D** öffnet die Landschaft am gespeicherten Standort oder im aktuellen Kartenausschnitt.
+- iPad/iPhone: links mit dem Joystick laufen; mit einem zweiten Finger auf der Landschaft die Kamera drehen.
+- Computer: WASD/Pfeiltasten laufen, Ziehen dreht die Kamera, Mausrad verändert den Kameraabstand, Umschalt läuft schneller.
+- Fadenkreuz auf ein Tier richten: **Ansprechen** zeigt Art und Lernhinweis, **Spielschuss** nutzt die bestehende Jagdauswertung. **Zielen** rückt die Kamera näher an die Schulter.
+- Wasser, Berge und Baumstämme begrenzen das Laufen. Bäume und Hügel verdecken Tiere.
+- Spaziergänger an der Figur, am Ziel und entlang der Schusslinie blockieren den Spielschuss.
+- **Ausrüstung** öffnet die bisherige Waffen-/Munitionsauswahl. **Zurück zur Karte** oder Escape speichert den Standort.
+- Die Kamera bleibt hinter der Figur. Es werden keine neuen Tiere oder Landschaften als Ersatz für den Spielstand erzeugt.
 
-Siehe docs/UPDATE-0.14.md für Änderungen, Quellen und Anleitung.
-Die folgenden Abschnitte dokumentieren frühere Versionen.
+Das ist eine stilisierte Spielansicht: Größen, Laufgeschwindigkeit und sichtbare Entfernungen sind vereinfacht.
+Bis zu 80 nahe Tiere werden gleichzeitig in 3D dargestellt; die Revierbestände gelten weiterhin für die ganze Karte.
+Die bestehende Jagdzeit-/Munitionsauswertung wurde übernommen; ihre Rechtsinhalte wurden mit diesem Update nicht neu geprüft.
+
+## App und Updates
+
+Online über HTTPS öffnen. Auf iPad/iPhone in Safari: **Teilen → Zum Home-Bildschirm**.
+Das Spiel startet dann als eigenständige Web-App. Die 3D-Ansicht nutzt eine feste Bildschirmansicht,
+die keine native Browser-Vollbildfreigabe benötigt.
+
+Beim Öffnen und bei der Rückkehr zur App wird nach neuen Versionen gesucht.
+Ein fertiges Update erscheint oben als **Update installieren**. Erst der Klick speichert den
+Spielstand, aktiviert die neue Version und lädt das Spiel neu. Scheitert das Speichern,
+bleibt die Installation gesperrt und die Exportfunktion auf der Karte verfügbar.
+Unter **Spielmodus → Nach Updates suchen** kann man die Prüfung selbst starten.
+
+Version 0.30 hatte noch keinen Update-Dienst: Nach dieser Veröffentlichung die bestehende
+Verknüpfung einmal online neu öffnen/neu laden. Ab 0.31 stehen die Update-Funktionen bereit.
+Spielstände verwenden weiterhin denselben Browserspeicherschlüssel `revier-wildnis-v02`.
+Beim Wechsel von Domain oder Browser müssen sie weiterhin exportiert/importiert werden.
+
+Nach vollständiger Erstinstallation funktionieren Karte und 3D offline. Lernbilder stehen
+offline zur Verfügung, nachdem sie einmal geöffnet wurden. Geräteübertragung benötigt Internet.
+Unvollständige Downloads aktivieren kein Update. Der Update-Dienst ist auf den jeweiligen
+Projekt-Unterpfad beschränkt und löscht keine Spielstände.
+
+## Entwicklung und Prüfung
+
+Das Spiel läuft ohne Build und ohne externes CDN. Die lokale 3D-Bibliothek Three.js 0.180.0
+liegt mit MIT-Lizenz unter `assets/vendor/`.
+
+```sh
+python3 -m http.server 8000
+npm install
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+Die Browserprüfungen decken den GitHub-Pages-Unterpfad, einen 3D-Treffer mit Speicherung,
+Spaziergängerschutz, gleichzeitiges Touch-Laufen und Drehen, Wiederherstellung des Standorts,
+Update 0.31 → 0.32 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
+und Offline-Start ab. Touch wird in Chromium emuliert; ein echter iPad-/Safari-Test steht aus.
+
+Für ein Release müssen die Versionsnummern in `sw.js`, `assets/app-update.js`, `index.html`
+und `package.json` gemeinsam erhöht werden. Neue notwendige App-Dateien in `FILES` in `sw.js`
+aufnehmen. Der Offline-Speicher behält die aktuelle und eine vorherige Version.
+
+## Frühere Versionen
 
 # REVIER – Deine Wildnis · Wildtierwelt 0.11.1
 
