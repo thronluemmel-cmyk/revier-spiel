@@ -35,3 +35,7 @@
 @media (max-height:520px) {#expedition-mini {top:90px;width:85px;height:85px}.expedition-title {padding:7px 12px}.expedition-help {display:none}#expedition-stick {width:100px;height:100px}#expedition-stick span {left:25px;top:25px}.expedition-bottom {bottom:12px}}
 
 #expedition #expedition-sneak.active {background:#9aaa72;color:#15291c;border-color:#e6ecc1}
+
+#expedition-date {font-size:14px;font-weight:700;color:#f0dfab;margin-top:6px}#expedition-night-info {font-size:10px;color:#d4dfca;margin-top:4px}
+
+@media(max-width:700px){#expedition-date{font-size:11px}#expedition-night-info{font-size:9px}#expedition-toast{top:185px}}

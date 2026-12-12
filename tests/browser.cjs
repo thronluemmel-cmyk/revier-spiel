@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..');let release='0.35',broken=false;
+const ROOT=path.resolve(__dirname,'..');let release='0.36',broken=false;
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(!pathname.startsWith('/revier-spiel/')){res.statusCode=404;res.end();return;}
@@ -12,13 +12,13 @@ const server=http.createServer((req,res)=>{
  if(broken&&relative==='assets/expedition-model.mjs'){res.statusCode=503;res.end();return;}
  try {
   let content=fs.readFileSync(file);const ext=path.extname(file);
-  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.35',release));
+  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.36',release));
   const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
   res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(content);
  } catch {res.statusCode=404;res.end();}
 });
 function fixture(){
- const api=window.RevierGame,s=api.getState();s.month=5;
+ const api=window.RevierGame,s=api.getState();s.month=5;s.skyHours=12;
  for(let z=86;z<126;z++)for(let x=86;x<126;x++){
   const i=z*212+x,r=(x*17+z*13)%11;
   s.tiles[i]=r<6?'deciduous':r===6?'conifer':r===7?'flowers':'meadow';
@@ -60,7 +60,7 @@ function fixture(){
   await start.locator('#expedition-exit').click();
   console.log('PASS empty start choice, safe preview, exact 15% example, real wildlife and 3D entry');
   const seasonShot=async closed=>{
-   await start.evaluate(closed=>{const api=window.RevierGame,s=api.getState();s.month=closed?14:8;s.populations.deer=Math.max(1,s.populations.deer);api.render();const a=s.animals.find(a=>a.kind==='deer');a.sex='m';a.bornMonth=s.month-36;s.walkers=[];api.shoot(a.id,a.x,a.y,()=>0);},closed);
+   await start.evaluate(closed=>{const api=window.RevierGame,s=api.getState();s.month=closed?14:8;s.skyHours=12;s.populations.deer=Math.max(1,s.populations.deer);api.render();const a=s.animals.find(a=>a.kind==='deer');a.sex='m';a.bornMonth=s.month-36;s.walkers=[];api.shoot(a.id,a.x,a.y,()=>0);},closed);
    await start.waitForFunction(()=>document.querySelector('#hunt-result').open);
    const text=await start.locator('#reward-shot').textContent();assert.match(text,closed?/−1 Wertungspunkt/:/\+1 Wertungspunkt/);
    await start.locator('#hunt-result-close').click();
@@ -102,6 +102,16 @@ function fixture(){
   assert.equal(await start.evaluate(()=>window.RevierGame.getState().harvest.deer),6);
   await newPlayer.close();assert.deepEqual(errors,[]);
   console.log('PASS example overwrite cancellation, storage failure protection and full restore including medals');
+  const nightContext=await browser.newContext({viewport:{width:1000,height:740},serviceWorkers:'block'}),nightPage=await nightContext.newPage();nightPage.on('pageerror',e=>errors.push(e.message));
+  await nightPage.goto(URL);await nightPage.waitForFunction(()=>window.RevierExpedition);await nightPage.evaluate(fixture);
+  await nightPage.evaluate(()=>{const api=window.RevierGame,s=api.getState();s.month=8;s.skyHours=0;api.render();const a=s.animals.find(a=>a.kind==='deer');a.sex='m';a.bornMonth=-36;s.walkers=[];api.shoot(a.id,a.x,a.y,()=>0);});
+  assert.match(await nightPage.locator('#hunt-result-title').textContent(),/Nachtjagdverbot/);assert.match(await nightPage.locator('#reward-shot').textContent(),/−1/);
+  await nightPage.locator('#hunt-result-close').click();
+  await nightPage.evaluate(()=>{window.RevierGame.getState().skyHours=23;});
+  await nightPage.locator('#expedition-open').click();assert.match(await nightPage.locator('#expedition-date').textContent(),/01.09.2026 · 23:[0-5][0-9]/);assert.match(await nightPage.locator('#expedition-night-info').textContent(),/Gesetzliche Nachtzeit/);
+  await nightPage.locator('#expedition-exit').click();await nightContext.close();assert.deepEqual(errors,[]);
+  console.log('PASS actual night shot loses a point and displays night warning; hunting HUD shows date, time and night window');
+
   const context=await browser.newContext({viewport:{width:960,height:640},serviceWorkers:'block'});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(URL);await page.waitForFunction(()=>window.RevierExpedition);await page.evaluate(fixture);
@@ -254,21 +264,21 @@ function fixture(){
   await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierGame.persist();});
   await app.evaluate(()=>navigator.serviceWorker.ready);await app.waitForFunction(()=>!!navigator.serviceWorker.controller);
   assert.equal(await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new URL(r.scope).pathname;}),'/revier-spiel/');
-  release='0.36';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+  release='0.37';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.35/);
+  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.36/);
   await app.evaluate(()=>{window.savedUpdate=window.RevierBeforeUpdate;window.RevierBeforeUpdate=()=>false;});
   await app.locator('#update-install').click();assert.match(await app.locator('#update-message').textContent(),/konnte nicht gespeichert/);
-  assert.match(await app.locator('header .edition').textContent(),/0\.35/);
+  assert.match(await app.locator('header .edition').textContent(),/0\.36/);
   await app.evaluate(()=>{window.RevierBeforeUpdate=window.savedUpdate;});
   await Promise.all([app.waitForEvent('load'),app.locator('#update-install').click()]);
-  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.36'));
+  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.37'));
   assert.equal(await app.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition.yaw),.4);
   console.log('PASS GitHub subpath, waiting update, blocked save, explicit activation and preserved save');
-  release='0.37';broken=true;
+  release='0.38';broken=true;
   await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting;});
-  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.36/);broken=false;
+  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.37/);broken=false;
   console.log('PASS incomplete release keeps the previous offline shell');
   await pwa.setOffline(true);await app.reload();await app.waitForFunction(()=>window.RevierExpedition);
   await app.locator('#expedition-open').click();await app.waitForFunction(()=>window.RevierExpedition.active);

@@ -1,13 +1,42 @@
-# REVIER – Deine Wildnis · Version 0.35
+# REVIER – Deine Wildnis · Version 0.36
 
 **Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
 Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
 Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
 
+## Waldgrafik, Uhr und Nachtjagd
+
+Gräser haben Halme und Blätter, Blumen mehrteilige Blüten, Feuchtflächen Schilf und
+Totholz runde Stämme mit Schnittflächen, Ästen, Moos und Pilzen. Die Details werden
+als gemeinsame instanzierte Geometrien dargestellt. Dekorative Halme blockieren keine Schüsse.
+
+Oben links in der Jagdansicht stehen Datum, Uhrzeit und das Nachtzeitfenster.
+Der Kalender bleibt ein Monatsmodell: jeweils der 1. des Spielmonats, Startjahr 2026;
+Spieljahre folgen den verstrichenen Monaten. Die Tagesuhr läuft unabhängig auf diesem Beispieldatum.
+Sonnenauf- und -untergang werden offline mit SunCalc 1.9.0 für Hannover (52.3759 N, 9.732 E)
+und Europe/Berlin einschließlich Sommerzeit berechnet. Das sind Referenzwerte der fiktiven Karte,
+keine Sonnenzeiten eines real vermessenen Jagdreviers.
+
+Die Wertung verlangt jetzt sowohl eine offene saisonale Jagdzeit als auch eine zulässige Tageszeit.
+§ 19 Abs. 1 Nr. 4 BJagdG verbietet grundsätzlich Nachtabschüsse von Schalenwild außer Schwarzwild
+und von Federwild (gesetzliche Ausnahmen betreffen weitere, hier nicht angebotene Vogelarten).
+Nachtzeit: 90 Minuten nach Sonnenuntergang bis 90 Minuten vor Sonnenaufgang.
+Für die angebotenen Arten sind nachts Reh-, Rot-, Damwild, Fasan und Stockente ausgeschlossen.
+Schwarzwild, Fuchs, Dachs, Waschbär und Feldhase fallen nicht unter dieses Nachtjagdverbot;
+Schonzeit, Artenschutz, Elterntierschutz und andere Voraussetzungen bleiben eigenständig.
+Arten ohne reguläre Jagdzeit bleiben in der Wertung ausgeschlossen.
+
+Niedersachsen ermöglicht behördliche Nachtjagdausnahmen für Rot- und Damwild (§ 24 Abs. 9 NJagdG).
+Einzelfallgenehmigungen werden im Spiel nicht angenommen. Vorschriften zur Nachtzieltechnik sind
+keine pauschale Nachtjagd-Freigabe; entsprechende Geräte werden hier nicht simuliert.
+Geprüft am 12.12.2026 anhand [§ 19 BJagdG](https://www.gesetze-im-internet.de/bjagdg/__19.html),
+[NJagdG, Fassung ab 26.06.2026](https://www.ml.niedersachsen.de/download/137418/Konsolidierte_Fassung_des_Niedersaechsischen_Jagdgesetzes_ab_26._Juni_2026_.pdf)
+und [DVO-NJagdG, Stand 05.10.2026](https://www.ml.niedersachsen.de/download/179303/Verordnung_zur_Durchfuehrung_des_NJagdG_zuletzt_geaendert_durch_Verordnung_vom_5._Oktober_2026_Nds._GVBl._Nr._84_.pdf).
+
 ## Medaillen und Beispielkarte
 
 - Je bejagbarer Wildart: **Bronze ab 5**, **Silber ab 15**, **Gold ab 30** Wertungspunkten.
-- Ein tatsächlicher Abschuss in der im Spiel geprüften Jagdzeit zählt **+1**, außerhalb **−1**.
+- Ein tatsächlicher Abschuss bei passender Jagdzeit und Tageszeit zählt **+1**, bei Schonzeit oder Nachtjagdverbot **−1**.
   Die Prüfung berücksichtigt dieselbe Art, Altersklasse, Geschlecht und denselben Spielmonat wie die bisherige Jagdauswertung.
 - Abzüge können Punkte unter null und eine Medaille wieder unter ihre Grenze bringen.
   Arten ohne reguläre Jagdzeit geben keine Medaillen, ihre Fehlabschüsse zählen als Abzug in der Gesamtwertung.
@@ -102,7 +131,7 @@ Medaille und Abzug, Sicherung und Wiederherstellung, Speicherfehler, Wertungsexp
 Schleichen und Flucht ohne Bestandsverlust sowie den GitHub-Pages-Unterpfad und einen 3D-Treffer mit Speicherung,
 Spaziergängerschutz, First-Person-Augenposition, 1×/2×/4×-Zoom, Wischrichtung,
 gleichzeitiges Touch-Laufen und Drehen, Einstieg nach Verschieben der echten Karte,
-Update 0.35 → 0.36 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
+Update 0.36 → 0.37 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
 und Offline-Start ab. Touch wird in Chromium emuliert; ein echter iPad-/Safari-Test steht aus.
 
 Für ein Release müssen die Versionsnummern in `sw.js`, `assets/app-update.js`, `index.html`

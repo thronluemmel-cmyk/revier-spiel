@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, lookDirection, zoomFov} from './expedition-model.mjs';
 
+import {groundDetails} from './ground-details.mjs';
 import {treeForm} from './tree-forms.mjs';
 import {startleWildlife,movementSpeed,detectionRadius} from './wildlife-awareness.mjs';
 
@@ -11,7 +12,7 @@ dialog.id = 'expedition';
 dialog.setAttribute('aria-label', 'Jagen gehen – dein Revier in 3D');
 dialog.innerHTML = `
  <canvas class="expedition-scene" tabindex="0" aria-label="First-Person-Revieransicht. WASD oder Pfeiltasten zum Laufen, Ziehen zum Umsehen."></canvas>
- <div class="expedition-top"><div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch · Ego</strong><div id="expedition-position"></div></div>
+ <div class="expedition-top"><div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch · Ego</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div></div>
  <div class="expedition-top-actions"><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zur Karte</button></div></div>
  <canvas id="expedition-mini" width="212" height="212" aria-label="Dein Standort im Revier"></canvas>
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
@@ -131,10 +132,8 @@ function rebuild() {
    for(const part of treeForm(s.trees[i],type,h,season,r))add(part.color,px+part.x,part.y,pz+part.z,part.w,part.h,part.d,true,part.shape,part.rz,i);
   } else if(type==='mountain') {add(0x7d877f,px,.5,pz,.9,1,.9);add(0x9da299,px-.1,.95,pz,.64,.65,.6);}
   else if(type==='hedge')add(0x5d7e41,px,.3,pz,.84,.6,.7);
-  else if(type==='deadwood')add(0x6f573a,px,.13,pz,.78,.26,.23);
-  else if(type==='field'){for(let n=0;n<3;n++)add(0xb5a25e,x+.22+n*.26,.16,pz,.06,.3,.6,false);}
-  else if(type==='wetland')add(0x717e4b,px,.2,pz,.08,.4,.15,false);
-  else if(type==='flowers'&&season!==3) {add(r>.5?0xeed67a:0xe9bfbd,px,.08,pz,.12,.16,.12,false);}
+
+  if(['deadwood','flowers','wetland','field'].includes(type)||(['meadow','deciduous','conifer'].includes(type)&&r>.7))for(const p of groundDetails(type,season,r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz);
  }
  for(const {color,solid,shape,items} of groups.values()) {
   const mesh=new THREE.InstancedMesh(shapes[shape],mat(color),items.length);
@@ -249,6 +248,8 @@ function mini() {
  const s=api.getState(),image=miniature.createImageData(SIZE,SIZE);
  for(let i=0;i<s.tiles.length;i++){const c=palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
  miniature.putImageData(image,0,0);miniature.save();miniature.translate(position.x,position.z);miniature.rotate(yaw);miniature.fillStyle='#fff4c4';miniature.strokeStyle='#213e2b';miniature.lineWidth=1.5;miniature.beginPath();miniature.moveTo(0,-6);miniature.lineTo(-4,5);miniature.lineTo(4,5);miniature.closePath();miniature.fill();miniature.stroke();miniature.restore();
+ const clock=window.RevierHuntingClock.current(s);$('expedition-date').textContent=clock.text;
+ $('expedition-night-info').textContent=(clock.night?'Gesetzliche Nachtzeit':'Außerhalb der Nachtzeit')+' · '+clock.nightText;
  $('expedition-position').textContent=`Feld ${Math.floor(position.x)+1} / ${Math.floor(position.z)+1} · ${s.animals.length} Tiere im Revier`;
 }
 function animate(time) {
@@ -267,7 +268,7 @@ function animate(time) {
  updateCamera();target=pick();
  const a=target.id&&s.animals.find(a=>a.id===target.id);
  $('expedition-crosshair').classList.toggle('target',!!a);
- $('expedition-target').textContent=a?window.RevierEcology.byKind[a.kind].name+' · '+Math.round(Math.hypot(a.x-position.x,a.y-position.z)*10)+' m (Spiel)':target.person?'Spaziergänger · Schuss gesperrt':target.treeName||'';
+ $('expedition-target').textContent=a?window.RevierEcology.byKind[a.kind].name+' · '+Math.round(Math.hypot(a.x-position.x,a.y-position.z)*10)+' m · '+(window.RevierHuntingClock.check(a,s).open?'Zeit passend':window.RevierHuntingClock.check(a,s).nightForbidden?'Nachtjagdverbot':'Schonzeit'):target.person?'Spaziergänger · Schuss gesperrt':target.treeName||'';
  if(time>toastUntil)$('expedition-toast').textContent='';
  const light=window.RevierWorld.time(s).light;hemi.intensity=.7+light*1.4;sun.intensity=.25+light*2.15;
  const sky=new THREE.Color(0xb6c9bf).multiplyScalar(.3+.7*light);scene.background.copy(sky);scene.fog.color.copy(sky);

@@ -7,7 +7,7 @@ function maturity(s,i){ensure(s);const id=s.trees[i];if(!id)return 0;const age=M
 function scale(s,i){return .3+.7*maturity(s,i);}
 function plant(s,i,id){ensure(s);s.treePlanted[i]=id?s.month:null;revision++;}
 function invalidate(){revision++;}
-function time(s){ensure(s);const hour=s.skyHours%24,month=s.month%12,dayLength=[8,9,12,14,16,17,16,14,12,10,9,8][month],rise=12-dayLength/2,set=12+dayLength/2;
+function time(s){ensure(s);const hour=s.skyHours%24,sun=window.RevierHuntingClock.solar(s.month),rise=sun.rise,set=sun.set;
  const light=Math.max(.12,Math.min(1,(hour-rise+1)/2,(set+1-hour)/2)),dawn=Math.abs(hour-rise)<1.4,dusk=Math.abs(hour-set)<1.4;
  return{hour,light,dawn,dusk,night:light<.25,label:dawn?'Morgendämmerung':dusk?'Abenddämmerung':light<.25?'Nacht':'Tag'};}
 function activity(s,kind){const t=time(s);if(['fox','dachs','boar','waschbaer','fischotter','biber'].includes(kind))return t.night||t.dusk||t.dawn?1:.45;if(['eichhornchen','fasan','graureiher'].includes(kind))return t.night?.22:1;if(['deer','hare','rotwild','damwild'].includes(kind))return t.dawn||t.dusk?1:t.night?.55:.7;return t.night?.5:.85;}

@@ -1,4 +1,4 @@
-const VERSION='0.35';
+const VERSION='0.36';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "./",
@@ -9,6 +9,9 @@ const FILES=[
  "assets/fieldlife.js",
  "assets/habitat-tips.js",
  "assets/expedition.js",
+ "assets/hunting-clock.js",
+ "assets/ground-details.mjs",
+ "assets/vendor/suncalc.js",
  "assets/rewards.js",
  "assets/starter-map.js",
  "assets/rewards.css",
