@@ -1,14 +1,17 @@
-# REVIER – Deine Wildnis · Version 0.43
+# REVIER – Deine Wildnis · Version 0.44
 
 In der **Jagdhütte** findest du jetzt neben dem vollständigen Jagdscheintrainer:
 
-- **Spurensuche**: acht Arten mit schematischen Trittbildern und vier Tierfotos mit Namen zur Auswahl.
-- **Nester & Eier**: sechs Vogelarten mit Beispielgelegen, Eierfarbe, Eierzahl und Nestumgebung. Die Inhalte orientieren sich an Fachgebiet 1 der niedersächsischen Jägerprüfung; Beispielzahlen sind keine unveränderlichen Artmerkmale.
+- **Spurensuche**: 16 Arten mit schematischen Trittbildern und vier Tierfotos mit Namen zur Auswahl.
+- **Nester & Eier**: 16 Vogelarten mit Beispielgelegen, Eierfarbe, Eierzahl und Nestumgebung. Die Inhalte orientieren sich an Fachgebiet 1 der niedersächsischen Jägerprüfung; Beispielzahlen sind keine unveränderlichen Artmerkmale.
 - **Reviershop** und **Geldbörse**: Jede richtig beantwortete Aufgabe zahlt genau einmal einen Reviertaler. Falsche Antworten kosten keine Taler. Ein Boot kostet **50 Reviertaler** und lässt sich nur einmal kaufen.
 
-Acht Pilzarten wachsen automatisch in passenden Lebensräumen und Spielmonaten:
-Steinpilz, Pfifferling, Maronen-Röhrling, Austern-Seitling, Fliegenpilz,
-Grüner Knollenblätterpilz, Gifthäubling und Kahler Krempling.
+24 Pilzarten wachsen automatisch in passenden Lebensräumen und Spielmonaten:
+12 Speisepilze, 8 Giftpilze und 4 ungenießbare Arten. Dazu gehören unter anderem
+Birkenpilz, Espen-Rotkappe, Parasol, Krause Glucke, Schopf-Tintling, Pantherpilz,
+Karbol-Champignon, Grünblättriger Schwefelkopf, Gallenröhrling und Zunderschwamm.
+Nach der Antwort zeigt die Lernkarte ausdrücklich die Einstufung als Speisepilz, giftig
+oder ungenießbar. Giftige und ungenießbare Arten werden beide mit **Nicht essen** beantwortet.
 In der Jagdansicht nahe an einen Pilz gehen und **Sammeln** antippen.
 Die Lernkarte zeigt Namen und Merkmale und fragt nach der Einstufung als Speisepilz.
 Auch hier gibt eine richtige Antwort einen Taler. Ein beantworteter Fund wird ins Pilzfundbuch
@@ -26,7 +29,7 @@ es gesperrt. Die Bootshülle kollidiert mit Land. Unter dem Boot lässt sich kei
 
 Taler, Lernstatistik, Pilzfundbuch, Boot und ein belegtes Boot bleiben im Spielstand erhalten.
 Sie werden auch mit dem normalen JSON-Export/-Import und der Geräteübertragung mitgenommen.
-Die neuen Lernspiele inklusive ihrer 13 Tierbilder funktionieren nach vollständiger
+Die neuen Lernspiele inklusive ihrer 30 Tierbilder funktionieren nach vollständiger
 App-Vorbereitung offline. Dialoge pausieren Bewegung und Spielzeit.
 Das Update wird wie bisher erst mit **Update installieren** aktiviert.
 
@@ -238,6 +241,7 @@ npm run test:learning
 npm run test:perspective
 npm run test:map
 npm run test:adventure
+npm run test:expansion
 ```
 
 Die Lernprüfung kontrolliert beide Touch-Steuerungen einschließlich gespeicherter Auswahl und Wechsel,

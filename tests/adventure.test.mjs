@@ -19,9 +19,9 @@ test('each question rewards once, wrong choices give zero and stale answers cann
  assert.equal(M.answer(s,next.token,next.options.find(x=>x!==next.id)).correct,false);assert.equal(a.wallet.balance,1);assert(M.valid(s));
  assert.equal(M.answer(s,next.token,next.id).ok,false);assert(M.valid(JSON.parse(JSON.stringify(s))));
 });
-test('eight seasonal mushroom species have persistent deterministic finds and can only be collected once',()=>{
+test('24 seasonal mushroom species have persistent deterministic finds and can only be collected once',()=>{
  const s=world();s.tiles.fill('deciduous');for(let i=0;i<s.tiles.length;i+=3)s.tiles[i]='deadwood';for(let i=1;i<s.tiles.length;i+=3)s.tiles[i]='conifer';
- const funds=M.mushrooms(s);assert(funds.length>100);assert.deepEqual(M.mushrooms(structuredClone(s)),funds);assert.equal(new Set(funds.map(f=>f.id)).size,7);
+ const funds=M.mushrooms(s);assert(funds.length>100);assert.deepEqual(M.mushrooms(structuredClone(s)),funds);const eligible=D.mushrooms.filter(f=>f.months.includes(9)&&f.habitats.some(h=>['deciduous','conifer','deadwood'].includes(h)));assert.equal(new Set(funds.map(f=>f.id)).size,eligible.length);
  const fund=funds[0],q=M.question(s,'mushroom',fund);assert(M.answer(s,q.token,M.fungi[q.id].edible).correct);assert(!M.mushrooms(s).some(f=>f.key===fund.key));
  assert(!M.question(s,'mushroom',fund));assert.equal(M.answer(s,q.token,M.fungi[q.id].edible).ok,false);assert(M.valid(s));assert.equal(s.adventure.finds[fund.id],1);
  const restored=JSON.parse(JSON.stringify(s));assert(!M.mushrooms(restored).some(f=>f.key===fund.key));restored.month=9;assert(M.mushrooms(restored).some(f=>f.id==='auster'));
@@ -43,9 +43,20 @@ test('boat moves only across water, cannot tunnel through land and exits only be
  const exit=M.disembark(s);assert(exit.ok);assert(M.land(s,exit.position.x,exit.position.z));assert.equal(s.adventure.boat.aboard,false);assert(M.valid(JSON.parse(JSON.stringify(s))));
 });
 test('learning materials have source links, licensed available photos, distinct options and the depicted egg count',()=>{
- assert.equal(D.mushrooms.length,8);assert.equal(D.tracks.length,8);assert.equal(D.birds.length,6);
+ assert.equal(D.mushrooms.length,24);assert.equal(D.tracks.length,16);assert.equal(D.birds.length,16);
  for(const a of Object.values(D.animals)){assert(fs.existsSync(new URL('../'+a.image,import.meta.url)));assert(a.credit.author&&a.credit.license&&a.credit.licenseUrl&&a.credit.url);}
  for(const item of [...D.mushrooms,...D.tracks,...D.birds])assert(item.sources.some(s=>s.startsWith('https://')));
  for(const b of D.birds){assert.equal(b.options.length,4);assert.equal(new Set(b.options).size,4);assert(b.options.includes(b.id));assert.equal((A.nest(b).match(/<g transform="translate\(/g)||[]).length,b.count);}
  for(const t of D.tracks)assert(A.track(t).includes('Schematische'));
+});
+test('expanded pool includes 12 edible, 8 poisonous and 4 inedible species, all growing in the game',()=>{
+ const s=world();s.month=9;const habitats=['deciduous','conifer','deadwood','meadow','path'];s.tiles=s.tiles.map((_,i)=>habitats[i%habitats.length]);
+ const funds=M.mushrooms(s),seen=new Set(funds.map(f=>f.id));assert.equal(seen.size,24);
+ assert.deepEqual(['edible','poisonous','inedible'].map(c=>D.mushrooms.filter(f=>f.edibility===c).length),[12,8,4]);
+ for(const f of D.mushrooms){assert.equal(f.edible,f.edibility==='edible');const fund=funds.find(x=>x.id===f.id),q=M.question(s,'mushroom',fund);assert.equal(M.answer(s,q.token,!f.edible).correct,false);}
+ assert.equal(s.adventure.wallet.balance,0);assert.equal(s.adventure.stats.mushroom.answered,24);assert.equal(Object.keys(s.adventure.finds).length,24);assert(M.valid(s));
+});
+test('every track and bird is selectable with four pictured choices; legacy question IDs remain valid',()=>{
+ for(const [kind,pool]of[['tracks',D.tracks],['eggs',D.birds]])for(const item of pool){const s=world(),idx=pool.indexOf(item);const q=M.question(s,kind,null,()=>(idx+.1)/pool.length);assert.equal(q.id,item.id);assert.equal(q.options.length,4);assert(q.options.every(id=>D.animals[id]));assert.equal(new Set(q.options).size,4);assert(M.answer(s,q.token,q.id).correct);assert(M.valid(s));}
+ const s=world();M.ensure(s);s.adventure.nextQuestion=3;s.adventure.question={token:2,kind:'tracks',id:'reh',options:['reh','eichhoernchen','dachs','rotfuchs'],answered:false};assert(M.valid(s));assert(M.answer(s,2,'reh').correct);assert(M.valid(s));
 });

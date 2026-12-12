@@ -188,9 +188,14 @@ function syncFinds(){
  const list=adventure.mushrooms(api.getState()).filter(f=>Math.hypot(f.x-position.x,f.z-position.z)<24),key=list.map(f=>f.key+':'+f.id).join('|');
  if(key===findsKey)return;findsKey=key;for(const child of [...findsScene.children]){child.dispose();findsScene.remove(child);}
  const groups=new Map(),add=(shape,color,x,y,z,w,h,d)=>{const k=shape+':'+color;if(!groups.has(k))groups.set(k,{shape,color,items:[]});groups.get(k).items.push([x,y,z,w,h,d]);};
- for(const f of list){const p=adventure.fungi[f.id];add('trunk',p.stem,f.x,.065,f.z,.045,.13,.045);add('round',p.cap,f.x,.145,f.z,p.shape==='shelf'?.29:.25,p.shape==='funnel'?.075:.11,.24);
+ for(const f of list){const p=adventure.fungi[f.id];
+  if(p.shape==='cauliflower'){for(let n=0;n<9;n++)add('round',p.cap,f.x+Math.sin(n*2.4)*.085,.09+n%3*.022,f.z+Math.cos(n*2.4)*.085,.12,.1,.09);continue;}
+  if(p.shape==='cluster'){for(let n=0;n<3;n++){const x=f.x+Math.sin(n*2.1)*.07,z=f.z+Math.cos(n*2.1)*.07;add('trunk',p.stem,x,.065,z,.025,.13,.025);add('round',p.cap,x,.15+n*.02,z,.14,.08,.14);}continue;}
+  if(p.shape==='bracket'){add('trunk',0x7f6243,f.x-.08,.12,f.z,.08,.24,.08);add('round',p.cap,f.x+.02,.13,f.z,.27,.12,.22);add('round',p.stem,f.x+.02,.085,f.z,.25,.035,.2);continue;}
+  add('trunk',p.stem,f.x,.065,f.z,.045,.13,.045);add('round',p.cap,f.x,p.shape==='ink'?.2:.145,f.z,p.shape==='ink'?.12:p.shape==='parasol'?.34:p.shape==='shelf'?.29:.25,p.shape==='ink'?.23:p.shape==='parasol'?.04:p.shape==='funnel'?.075:.11,.24);
   if(p.shape==='spots')for(let n=0;n<5;n++)add('round',0xf3eddf,f.x+Math.sin(n*2)*.07,.19,f.z+Math.cos(n*2)*.06,.025,.014,.025);
-  if(['spots','amanita','small'].includes(p.shape))add('trunk',p.stem,f.x,.095,f.z,.085,.014,.085);
+  if(p.ring||['spots','amanita','small'].includes(p.shape))add('trunk',p.stem,f.x,.095,f.z,.085,.014,.085);
+  if(p.shape==='tooth')for(let n=0;n<7;n++)add('trunk',p.stem,f.x-.09+n*.03,.10,f.z,.008,.045,.008);
  }
  for(const {shape,color,items}of groups.values()){
   const mesh=new THREE.InstancedMesh(shapes[shape],mat(color),items.length);

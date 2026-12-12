@@ -1,4 +1,4 @@
-const VERSION='0.43';
+const VERSION='0.44';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/adventure-data.js",
@@ -19,7 +19,6 @@ const FILES=[
  "jagdschein/fotos-3/rebhuhn-0.webp",
  "jagdschein/fotos-3/ringeltaube-0.webp",
  "jagdschein/fotos-5/waldschnepfe-0.webp",
-
  "./",
  "index.html",
  "manifest.webmanifest",
@@ -92,7 +91,24 @@ const FILES=[
  "assets/art/deer-stages.webp",
  "assets/icons/icon-512.png",
  "assets/icons/icon-192.png",
- "assets/icons/apple-touch-icon.png"
+ "assets/icons/apple-touch-icon.png",
+ "jagdschein/fotos-3/rothirsch-0.webp",
+ "jagdschein/fotos-1/damhirsch-0.webp",
+ "jagdschein/fotos-5/wildkaninchen-0.webp",
+ "jagdschein/fotos-4/steinmarder-0.webp",
+ "jagdschein/fotos-1/biber-0.webp",
+ "jagdschein/fotos-2/igel-0.webp",
+ "jagdschein/fotos-2/graureiher-0.webp",
+ "jagdschein/fotos-2/krickente-0.webp",
+ "jagdschein/fotos-3/reiherente-0.webp",
+ "jagdschein/fotos-1/brandgans-0.webp",
+ "jagdschein/fotos-2/kanadagans-0.webp",
+ "jagdschein/fotos-2/hoeckerschwan-0.webp",
+ "jagdschein/fotos-1/blaesshuhn-0.webp",
+ "jagdschein/fotos-4/teichhuhn-0.webp",
+ "jagdschein/fotos-2/kiebitz-0.webp",
+ "jagdschein/fotos-2/habicht-0.webp",
+ "jagdschein/fotos-3/maeusebussard-0.webp"
 ];
 const ROOT=new URL('./',self.location.href);
 const TRAINER=new URL('jagdschein/',ROOT),PICTURES='revier-pictures-v1';
