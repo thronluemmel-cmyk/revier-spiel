@@ -1,11 +1,12 @@
 {
   "name": "revier-deine-wildnis",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.cjs",
-    "test:graphics": "node tests/water-graphics.cjs"
+    "test:graphics": "node tests/water-graphics.cjs",
+    "test:learning": "node tests/cabin-learning.cjs"
   },
   "devDependencies": {
     "playwright": "1.56.1"

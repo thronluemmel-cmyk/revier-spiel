@@ -12,6 +12,10 @@
 #expedition .expedition-back {background:#f2e7cb;color:#192b22}
 .expedition-top-actions {display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto;max-width:100%;min-width:0}
 .expedition-top-actions button {max-width:100%;white-space:nowrap}
+.expedition-steering {display:flex;align-items:center;gap:8px;max-width:100%;padding:5px 8px;background:#14271fe8;border:1px solid #ffffff24;border-radius:10px;font:12px system-ui;pointer-events:auto;touch-action:manipulation}
+#expedition-steering {width:auto;min-width:0;max-width:100%;min-height:44px;margin:0;padding:7px;color:#f8f2da;background:#1a302b;border:1px solid #ffffff38;border-radius:6px;font:600 12px system-ui;touch-action:manipulation}
+#expedition-steering:focus-visible {outline:3px solid #f4d781;outline-offset:2px}
+@media(max-width:400px){.expedition-steering {flex-wrap:wrap;gap:3px;font-size:11px}#expedition-steering {font-size:11px}}
 #expedition-crosshair {position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;border:1px solid #fff9;border-radius:50%;box-shadow:0 0 2px #14271f}
 #expedition-crosshair::before,#expedition-crosshair::after {content:'';position:absolute;left:8px;top:-5px;height:26px;width:1px;background:#fff9}
 #expedition-crosshair::after {transform:rotate(90deg)}

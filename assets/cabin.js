@@ -39,6 +39,7 @@ function drawMap(ctx,s,x,y,size){
  if(size>45){ctx.font='bold .09px system-ui';ctx.textAlign='center';ctx.fillStyle='#243628';ctx.fillText('JAGDHÜTTE',0,-.52);}
  ctx.restore();
 }
-function open(){const dialog=document.getElementById('cabin-dialog');if(!dialog||dialog.open)return;const host=document.fullscreenElement||document.webkitFullscreenElement||document.querySelector('#expedition[open]')||document.body;host.append(dialog);dialog.showModal();}
-root.RevierCabin={valid,canBuild,build,demolish,inside,blocks,hitMap,parts,drawMap,open};
+function open(){const dialog=document.getElementById('cabin-dialog');if(!dialog||dialog.open)return;const host=document.fullscreenElement||document.webkitFullscreenElement||document.querySelector('#expedition[open]')||document.body;if(dialog.parentElement!==host)host.append(dialog);dialog.showModal();}
+function learn(){const cabin=document.getElementById('cabin-dialog'),dialog=document.getElementById('cabin-learning'),frame=document.getElementById('cabin-learning-frame');if(!cabin?.open||!dialog||dialog.open)return;const host=document.fullscreenElement||document.webkitFullscreenElement||document.body;if(dialog.parentElement!==host)host.append(dialog);if(!frame.hasAttribute('src'))frame.src='jagdschein/index.html';dialog.showModal();}
+root.RevierCabin={learn,valid,canBuild,build,demolish,inside,blocks,hitMap,parts,drawMap,open};
 })(typeof window==='undefined'?globalThis:window);

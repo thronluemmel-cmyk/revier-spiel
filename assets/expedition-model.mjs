@@ -57,3 +57,10 @@ export function lookDirection(yaw, pitch) {
 export function zoomFov(zoom, base = 62) {
   return 2 * Math.atan(Math.tan(base * Math.PI / 360) / zoom) * 180 / Math.PI;
 }
+
+// One finger drives forward/back and turns; a small neutral zone prevents drift.
+export function joystickDrive(yaw, x, forward, seconds, zoom = 1, mode = 'turn') {
+  const axis = value => Math.abs(value) <= .12 ? 0 : Math.sign(value) * (Math.min(1, Math.abs(value)) - .12) / .88;
+  return {yaw: mode === 'strafe' ? yaw : yaw + axis(x) * 1.9 * seconds / zoom,
+    forward: axis(forward), strafe: mode === 'strafe' ? axis(x) : 0};
+}

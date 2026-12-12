@@ -1,4 +1,4 @@
-const VERSION='0.39';
+const VERSION='0.40';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "./",
@@ -10,6 +10,19 @@ const FILES=[
  "assets/habitat-tips.js",
  "assets/expedition.js",
  "assets/cabin.js",
+ "jagdschein/index.html",
+ "jagdschein/styles.css",
+ "jagdschein/app.js",
+ "jagdschein/core.js",
+ "jagdschein/knowledge.js",
+ "jagdschein/facts.js",
+ "jagdschein/annotations.js",
+ "jagdschein/data.js",
+ "jagdschein/credits.json",
+ "jagdschein/manifest.webmanifest",
+ "jagdschein/assets/icon.svg",
+ "jagdschein/assets/icon-192.png",
+ "jagdschein/assets/icon-512.png",
  "assets/art/revier-logo.webp",
  "assets/icons/revier-icon-192.png",
  "assets/icons/revier-icon-512.png",
@@ -63,6 +76,8 @@ const FILES=[
  "assets/icons/apple-touch-icon.png"
 ];
 const ROOT=new URL('./',self.location.href);
+const TRAINER=new URL('jagdschein/',ROOT),PICTURES='revier-pictures-v1';
+const trainerPhoto=url=>url.origin===ROOT.origin&&url.pathname.startsWith(TRAINER.pathname)&&/^fotos-[1-5]\/[a-zA-Z0-9._-]+\.webp$/.test(url.pathname.slice(TRAINER.pathname.length));
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{
   // A failed fetch fails installation; the working release stays active.
@@ -78,15 +93,29 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('message',event=>{
  if(event.data?.type==='SKIP_WAITING')self.skipWaiting();
  if(event.data?.type==='GET_VERSION')event.source?.postMessage({type:'VERSION',version:VERSION});
+ // The embedded V4 trainer uses the same worker, keeping updates manual.
+ const port=event.ports?.[0];if(!port||!['STATUS','CACHE_MEDIA'].includes(event.data?.type))return;
+ const urls=[...new Set((Array.isArray(event.data.urls)?event.data.urls:[]).filter(u=>typeof u==='string').map(u=>{try{return new URL(u,TRAINER).href;}catch{return null;}}).filter(u=>u&&trainerPhoto(new URL(u))))];
+ event.waitUntil((async()=>{try{
+  const pictures=await caches.open(PICTURES);let done=0;const pending=[];
+  for(const url of urls){if(await pictures.match(url))done++;else pending.push(url);}
+  if(event.data.type==='STATUS'){port.postMessage({type:'status',done,total:urls.length});return;}
+  port.postMessage({type:'progress',done,total:urls.length});let cursor=0;
+  await Promise.all(Array.from({length:Math.min(3,pending.length)},async()=>{while(cursor<pending.length){const url=pending[cursor++];try{const response=await fetch(url);if(!response.ok||!response.headers.get('content-type')?.startsWith('image/'))throw Error('Bild nicht verfügbar');await pictures.put(url,response);done++;}catch{}port.postMessage({type:'progress',done,total:urls.length});}}));
+  port.postMessage({type:'complete',done,total:urls.length});
+ }catch(error){port.postMessage({type:'error',message:error.name==='QuotaExceededError'?'Dein Gerätespeicher reicht nicht aus. Bitte etwas Platz freigeben und erneut versuchen.':'Lernpaket konnte nicht gespeichert werden. Bitte mit Internet erneut versuchen.'});}})());
 });
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url);
  if(event.request.method!=='GET'||url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
-  if(event.request.mode==='navigate')return (await cache.match(new URL('index.html',ROOT)))||fetch(event.request);
+  if(event.request.mode==='navigate'){
+   const path=url.pathname,page=[ROOT.pathname,ROOT.pathname+'index.html'].includes(path)?'index.html':[TRAINER.pathname,TRAINER.pathname+'index.html'].includes(path)?'jagdschein/index.html':null;
+   return (page&&await cache.match(new URL(page,ROOT)))||fetch(event.request);
+  }
   const shell=await cache.match(event.request,{ignoreSearch:true});if(shell)return shell;
-  const pictures=await caches.open('revier-pictures-v1');const image=await pictures.match(event.request);if(image)return image;
+  const pictures=await caches.open(PICTURES);const image=await pictures.match(event.request);if(image)return image;
   const response=await fetch(event.request);
   if(response.ok&&/\.(webp|png|jpg|jpeg)$/.test(url.pathname)){try{await pictures.put(event.request,response.clone());}catch{/* Storage pressure must not prevent a picture loading. */}}
   return response;

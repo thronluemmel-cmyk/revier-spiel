@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, lookDirection, zoomFov} from './expedition-model.mjs';
+import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, lookDirection, zoomFov, joystickDrive} from './expedition-model.mjs';
 
 import {rockFormation,bankDetails} from './water-rocks.mjs';
 import {groundDetails} from './ground-details.mjs';
@@ -17,13 +17,14 @@ dialog.innerHTML = `
  <canvas id="expedition-mini" width="212" height="212" aria-label="Dein Standort im Revier"></canvas>
  <div class="expedition-status">
  <div class="expedition-top-actions"><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
+ <label class="expedition-steering" for="expedition-steering">Steuerknüppel<select id="expedition-steering"><option value="turn">Einhändig · drehen</option><option value="strafe">Klassisch · seitwärts</option></select></label>
  <div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch · Ego</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div></div>
  </div>
  <div id="expedition-toast" role="status" aria-live="polite"></div>
  </div>
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
- <p class="expedition-help">Links laufen · rechts ziehen zum Umsehen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
- <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Touch-Joystick zum Laufen"><span></span></div>
+ <p class="expedition-help"><span id="expedition-stick-help"></span> · rechts ziehen zum Zielen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
+ <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Steuerknüppel: oben und unten laufen, links und rechts drehen"><span></span></div>
  <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button></div></div>`;
 document.body.append(dialog);
 const canvas = dialog.querySelector('.expedition-scene');
@@ -69,6 +70,18 @@ let collisionCells=new Map();const collisionProbe=new THREE.Mesh(boxGeometry);
 let staticHits = [], animalGroups = new Map(), personGroups = new Map();
 let toastUntil = 0, sessionState, oldFocus;
 const keys = new Set(), joystick = {x:0,z:0,pointer:null}, look = {pointer:null,x:0,y:0};
+let joystickMode='turn';
+try {if(localStorage.getItem('revier-joystick-mode')==='strafe')joystickMode='strafe';}catch{}
+function syncSteering() {
+ $('expedition-steering').value=joystickMode;
+ $('expedition-stick').setAttribute('aria-label',joystickMode==='turn'?'Steuerknüppel: oben und unten laufen, links und rechts drehen':'Steuerknüppel: oben und unten laufen, links und rechts seitwärts laufen');
+ $('expedition-stick-help').textContent=joystickMode==='turn'?'Steuerknüppel: laufen & 360° drehen':'Steuerknüppel: vor, zurück & seitwärts laufen';
+}
+syncSteering();
+$('expedition-steering').addEventListener('change',()=>{
+ clearInput();joystickMode=$('expedition-steering').value==='strafe'?'strafe':'turn';syncSteering();
+ try {localStorage.setItem('revier-joystick-mode',joystickMode);}catch{}
+});
 const matrix = new THREE.Matrix4(), dummy = new THREE.Object3D();
 const center = new THREE.Vector2();
 const rand = n => {const a=Math.sin(n*94.12+5.1)*47453.5;return a-Math.floor(a);};
@@ -298,8 +311,9 @@ function animate(time) {
  const dt=Math.min(.05,(time-(lastTime||time))/1000);lastTime=time;
  if(paused()){clearInput();return;}
  const s=api.getState();if(s!==sessionState){close();return;}
- let x=joystick.x+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
- let z=joystick.z+(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
+ const drive=joystickDrive(yaw,joystick.x,joystick.z,dt,ZOOMS[zoomLevel],joystickMode);yaw=drive.yaw;
+ let x=drive.strafe+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
+ let z=drive.forward+(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
  const norm=Math.max(1,Math.hypot(x,z));x/=norm;z/=norm;
  const hunter={...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),zoomed:aiming};
  const speed=movementSpeed(hunter);

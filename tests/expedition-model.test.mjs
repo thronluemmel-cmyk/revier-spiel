@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {walkable,move,spawn,personInLine,SIZE,changeLook,lookDirection,zoomFov,ZOOMS} from '../assets/expedition-model.mjs';
+import {walkable,move,spawn,personInLine,SIZE,changeLook,lookDirection,zoomFov,ZOOMS,joystickDrive} from '../assets/expedition-model.mjs';
 const world=()=>({tiles:Array(SIZE*SIZE).fill('meadow')});
 test('world edges, non-finite coordinates, water and rocks cannot be walked through',()=>{
  const s=world();s.tiles[10*SIZE+10]='water';s.tiles[10*SIZE+11]='mountain';
@@ -45,4 +45,25 @@ test('zoom magnifies around the same sight line by exactly two and four',()=>{
  for(const zoom of ZOOMS)assert(Math.abs(base/Math.tan(zoomFov(zoom)*Math.PI/360)-zoom)<1e-10);
  const d=lookDirection(.9,-.3);assert(Math.abs(Math.hypot(d.x,d.y,d.z)-1)<1e-10);
  assert(changeLook(0,0,0,-100000).pitch<Math.PI/2);
+});
+
+test('one-finger stick steering turns in place through a full circle without sidestepping',()=>{
+ let yaw=0;for(let i=0;i<80;i++){const d=joystickDrive(yaw,1,0,.05);assert.equal(d.forward,0);yaw=d.yaw;}
+ assert(yaw>2*Math.PI);assert(joystickDrive(0,-1,0,.05).yaw<0);
+ assert.deepEqual(joystickDrive(.7,.1,-.1,.05),{yaw:.7,forward:0,strafe:0});
+});
+test('diagonal stick drive walks an arc; reverse and zoom steering remain controlled',()=>{
+ let yaw=0,p={x:106,z:106};const s=world();
+ for(let i=0;i<30;i++){const d=joystickDrive(yaw,.6,.8,.05);yaw=d.yaw;p=move(s,p,Math.sin(yaw)*d.forward*.05,-Math.cos(yaw)*d.forward*.05);}
+ assert(p.x>106.1&&p.z<105.7&&yaw>1);assert(joystickDrive(0,0,-1,.05).forward<0);
+ assert.equal(joystickDrive(0,1,1,.05,4).yaw,joystickDrive(0,1,1,.05,1).yaw/4);
+});
+test('classic stick mode sidesteps without rotating, with forward/reverse at every zoom',()=>{
+ for(const zoom of ZOOMS)for(const x of [-1,1]){
+  const d=joystickDrive(.7,x,.8,.05,zoom,'strafe');
+  assert.equal(d.yaw,.7);assert.equal(d.strafe,x);assert(d.forward>0);
+  assert(joystickDrive(.7,x,-.8,.05,zoom,'strafe').forward<0);
+ }
+ assert.deepEqual(joystickDrive(.7,.1,-.1,.05,1,'strafe'),{yaw:.7,forward:0,strafe:0});
+ assert.equal(joystickDrive(0,1,0,.05).strafe,0);
 });

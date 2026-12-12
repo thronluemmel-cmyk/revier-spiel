@@ -1,8 +1,31 @@
-# REVIER – Deine Wildnis · Version 0.39
+# REVIER – Deine Wildnis · Version 0.40
 
 **Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
 Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
 Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
+
+## Einhändig steuern und Jagdschein lernen
+
+In der Jagdansicht kannst du unter **Steuerknüppel** jederzeit auswählen:
+
+- **Einhändig · drehen:** Links/Rechts dreht deine Blickrichtung um volle 360 Grad.
+  Oben/Unten bewegt dich vorwärts/rückwärts; schräg halten lässt dich in Kurven laufen.
+- **Klassisch · seitwärts:** Links/Rechts bewegt dich seitlich, ohne die Blickrichtung zu drehen.
+  Oben/Unten bewegt dich vorwärts/rückwärts. Umsehen geht durch Ziehen in der Szene.
+
+Die Auswahl bleibt auf dem Gerät gespeichert, auch nach erneutem Öffnen der App.
+Beim Wechsel stoppt die Bewegung. Eine kleine Neutralzone verhindert unbeabsichtigte Eingaben.
+Mit Zoom wird die Drehung feiner. Ziehen zum Zielen sowie WASD/Pfeiltasten bleiben erhalten.
+
+**Jagdhütte → Jagdschein lernen** öffnet den wiedergefundenen Reviertrainer Niedersachsen V4
+innerhalb des Spiels. Enthalten sind 176 Tierarten, 98 Pflanzenarten, 20 Tier- und 24 Pflanzengruppen,
+43 Zahnformeln, 176 Jahreslaufprofile und alle 404 Lernfotos samt Quellen und Bildnachweisen.
+Die Originalfunktionen umfassen Bildquiz, Wissenstraining, Zahnformeleingabe, Wildkalender,
+Vergleich und Fehlerwiederholung. **Zurück zur Jagdhütte** kehrt zum pausierten Spiel zurück.
+Der Lernstand bleibt lokal gespeichert; eine Sicherung aus der früheren eigenständigen App
+kann unter **App & Offline → Sicherung einlesen** übernommen werden.
+Das Offline-Fotopaket wird dort bei Bedarf heruntergeladen; Spielupdates laden nur die
+Programmdateien automatisch vor. Lern- und Revierstand bleiben getrennt gespeichert.
 
 ## Jagdansicht und Bauwerkzeug
 
@@ -23,7 +46,7 @@ Das Feld direkt unterhalb muss ebenfalls frei sein; dort liegt der Eingang.
 Pro Revier ist genau eine Hütte möglich. Nach dem Bau verschwindet das Bauwerkzeug.
 Unter Simulation kann die Hütte nach Bestätigung abgerissen und anschließend anderswo gebaut werden.
 Ein Kartentipp auf die Hütte oder das Hineinlaufen durch den Eingang in der Jagdansicht öffnet
-zurzeit ausschließlich ein leeres Hüttenfenster mit Schließen. Shop- und Lernfunktionen folgen später.
+das Hüttenfenster mit Jagdschein-Trainer. Weitere Hüttenfunktionen folgen später.
 Wände blockieren die Bewegung und Sicht; der Eingang bleibt begehbar.
 Hütte und Zugang bleiben beim Malen und beim natürlichen Baumwuchs geschützt.
 Speichern, Export/Import, Geräteübertragung und Sicherungen nehmen die Hütte mit;
@@ -161,7 +184,12 @@ npm install
 npm test
 npx playwright install chromium
 npm run test:browser
+npm run test:learning
 ```
+
+Die Lernprüfung kontrolliert beide Touch-Steuerungen einschließlich gespeicherter Auswahl und Wechsel,
+Zahnformeleingabe, Wildkalender, Lernstandsicherung, alle 404 Offline-Fotos sowie die Rückkehr
+vom Lernfenster zur Karte und zur 3D-Jagdhütte im Vollbild.
 
 Die Browserprüfungen decken Beispielkartenauswahl, Vorschau ohne Änderung, Bestandsinitialisierung,
 Medaille und Abzug, Sicherung und Wiederherstellung, Speicherfehler, Wertungsexport/-import sowie Schießen mit einem zweiten aufgelegten Finger, fortgesetztes Umsehen,

@@ -355,6 +355,8 @@ new ResizeObserver(fitScene).observe(mapWrap);window.addEventListener('resize',f
 
 function syncCabin(){const b=document.querySelector('[data-tool="cabin"]');if(b)b.hidden=!!state.cabin;$('cabin-demolish').hidden=!state.cabin;if(state.cabin&&tool==='cabin')setTool('meadow');}
 $('cabin-close').onclick=()=>$('cabin-dialog').close();
+$('cabin-learn').onclick=cabin.learn;
+$('cabin-learning-close').onclick=()=>$('cabin-learning').close();
 $('cabin-demolish').onclick=()=>{if(!state.cabin||!confirm('Die Jagdhütte abreißen? Danach kannst du sie an einer anderen Stelle neu bauen.'))return;cabin.demolish(state);persist();render();notify('Jagdhütte abgerissen. Der Bauknopf ist wieder verfügbar.');};
 function syncStarter(){
  $('starter-intro').hidden=!starter.isEmpty(state)||state.starterChoice==='empty';
