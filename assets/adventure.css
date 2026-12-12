@@ -1,30 +1,43 @@
 .adventure-wallet{display:inline-block;padding:6px 10px;margin:4px 0;color:#f3dda2;background:#16352b;border:1px solid #9a8b51;border-radius:20px;font:700 12px system-ui}
 #cabin-options #cabin-tracks,#cabin-options #cabin-eggs,#cabin-options #cabin-shop{margin-top:10px;min-height:48px;font-weight:700}
-#adventure-quiz,#adventure-shop{width:min(1100px,96vw);max-height:94dvh;padding:0;border:1px solid #839777;border-radius:16px;background:#f1f1e7;color:#233c2c;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
-#adventure-quiz::backdrop,#adventure-shop::backdrop{background:#071911c9}
+#adventure-quiz,#adventure-shop,#cabin-puzzles{width:min(1100px,96vw);max-height:94dvh;padding:0;border:1px solid #839777;border-radius:16px;background:#f1f1e7;color:#233c2c;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#adventure-quiz::backdrop,#adventure-shop::backdrop,#cabin-puzzles::backdrop{background:#071911c9}
 .adventure-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#183c2e;color:#f5edcd;z-index:2}
 .adventure-head h2{margin:0;font:700 22px Georgia,serif}.adventure-head [data-wallet]{font:700 13px system-ui;color:#f1d88f}
-#adventure-quiz button,#adventure-shop button{width:auto;min-height:44px;margin:0;padding:10px 15px;border:1px solid #899776;border-radius:9px;background:#294e36;color:#fff4d8;font:600 14px system-ui;cursor:pointer;touch-action:manipulation}
-#adventure-quiz button:disabled,#adventure-shop button:disabled{opacity:.55;cursor:default}
-#adventure-quiz-body,#adventure-shop-body{padding:18px}.adventure-quiz-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+#adventure-quiz button,#adventure-shop button,#cabin-puzzles button{width:auto;min-height:44px;margin:0;padding:10px 15px;border:1px solid #899776;border-radius:9px;background:#294e36;color:#fff4d8;font:600 14px system-ui;cursor:pointer;touch-action:manipulation}
+#adventure-quiz button:disabled,#adventure-shop button:disabled,#cabin-puzzles button:disabled{opacity:.55;cursor:default}
+#adventure-quiz-body,#adventure-shop-body,#cabin-puzzles-body{padding:18px}.adventure-quiz-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
 .adventure-scene{min-width:0}.adventure-scene>svg{display:block;width:100%;height:auto;border-radius:14px}.adventure-scene h3{margin:12px 0 5px;font-size:23px}.adventure-scene p,.adventure-scene li{font:14px/1.6 system-ui}.adventure-scene ul{padding-left:20px}.adventure-question{font-weight:750!important;font-size:17px!important;color:#16382b}
 .adventure-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
-#adventure-quiz .adventure-answer{padding:0;overflow:hidden;text-align:center;background:#fff;color:#213b2d;width:100%;height:100%;border:2px solid #bac6ad;min-height:70px}
+:is(#adventure-quiz,#cabin-puzzles) .adventure-answer{padding:0;overflow:hidden;text-align:center;background:#fff;color:#213b2d;width:100%;height:100%;border:2px solid #bac6ad;min-height:70px}
 .adventure-answer img{display:block;width:100%;height:125px;object-fit:cover}.adventure-answer strong{display:block;padding:10px 5px;font-size:14px}
-#adventure-quiz .adventure-answer.right{border-color:#477f38;background:#e4eedb;opacity:1}#adventure-quiz .adventure-answer.wrong{border-color:#b25543;background:#f4dfd6;opacity:1}
+:is(#adventure-quiz,#cabin-puzzles) .adventure-answer.right{border-color:#477f38;background:#e4eedb;opacity:1}:is(#adventure-quiz,#cabin-puzzles) .adventure-answer.wrong{border-color:#b25543;background:#f4dfd6;opacity:1}
 .adventure-feedback,#adventure-next{grid-column:1/-1}.adventure-feedback{padding:13px;border-radius:10px;background:#e2ebd5;font:14px/1.6 system-ui}.adventure-feedback.wrong{background:#f0dfcc}.adventure-feedback p{margin:6px 0}
 .adventure-rule,.adventure-safety,.adventure-caption{font:12px/1.6 system-ui;color:#61705d}.adventure-safety{background:#f3e7c9;border-left:3px solid #ad8b3c;padding:10px;color:#5e4d22}.adventure-sources{margin-top:12px;font:11px/1.5 system-ui;color:#5d6e5f}.adventure-sources a,.adventure-sources span{display:inline-block;margin:5px 12px 5px 0;color:#315b3c}.adventure-sources p{margin:4px 0}
-#adventure-status,#adventure-shop-status{margin:0;padding:0 18px;font:700 13px/1.5 system-ui;color:#9b382a}
+#adventure-status,#adventure-shop-status,#cabin-puzzles-status{margin:0;padding:0 18px;font:700 13px/1.5 system-ui;color:#9b382a}
 .adventure-shop-boat{display:grid;grid-template-columns:230px minmax(0,1fr);gap:22px}.adventure-shop-boat svg{width:100%;height:auto}.adventure-shop-boat h3{font-size:26px;margin:10px 0}.adventure-shop-boat p,#adventure-shop-body p{font:14px/1.6 system-ui}.adventure-owned{color:#38713a;font-weight:700!important}
 #map.boat-placement{outline:4px solid #e8c66c;cursor:crosshair}
 #expedition-wallet{font-size:11px;color:#edce82;margin-top:5px}
 #expedition .expedition-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:min(360px,calc(100vw - 176px));max-width:none}
 #expedition .expedition-bottom>#expedition-stick{flex-shrink:0}
-#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat{width:100%;min-width:0;min-height:46px;padding:8px 7px;font-size:12px;text-align:center;overflow-wrap:anywhere}
-#expedition #expedition-collect{background:#a7bb74;color:#193326}#expedition #expedition-boat{background:#a7d0cd;color:#173b39}#expedition button:disabled{opacity:.5;cursor:default}
+#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat,#expedition #expedition-quad{width:100%;min-width:0;min-height:46px;padding:8px 7px;font-size:12px;text-align:center;overflow-wrap:anywhere}
+#expedition #expedition-collect{background:#a7bb74;color:#193326}#expedition #expedition-boat,#expedition #expedition-quad{background:#a7d0cd;color:#173b39}#expedition button:disabled{opacity:.5;cursor:default}
 #expedition .expedition-help{bottom:155px;max-width:60%;width:max-content}
-@media(max-width:620px){.adventure-quiz-grid,.adventure-shop-boat{grid-template-columns:1fr;gap:15px}.adventure-scene>svg{max-height:260px}.adventure-head h2{font-size:19px}.adventure-answer img{height:105px}#adventure-quiz-body,#adventure-shop-body{padding:12px}.adventure-shop-boat svg{max-height:140px}.adventure-head{padding:9px 12px}}
-@media(max-width:360px){#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat{font-size:10px;padding:6px 4px}}
+@media(max-width:620px){.adventure-quiz-grid,.adventure-shop-boat{grid-template-columns:1fr;gap:15px}.adventure-scene>svg{max-height:260px}.adventure-head h2{font-size:19px}.adventure-answer img{height:105px}#adventure-quiz-body,#adventure-shop-body,#cabin-puzzles-body{padding:12px}.adventure-shop-boat svg{max-height:140px}.adventure-head{padding:9px 12px}}
+@media(max-width:360px){#expedition #expedition-shoot,#expedition #expedition-observe,#expedition #expedition-collect,#expedition #expedition-boat,#expedition #expedition-quad{font-size:10px;padding:6px 4px}}
 @media(max-height:520px){.adventure-scene>svg{max-height:210px}.adventure-head{padding:6px 10px}.adventure-head h2{font-size:18px}#expedition .expedition-help{display:none}}
 
-#adventure-quiz #update-banner,#adventure-shop #update-banner{position:static;transform:none;width:auto;margin:8px 12px;box-sizing:border-box}
+#adventure-quiz #update-banner,#adventure-shop #update-banner,#cabin-puzzles #update-banner{position:static;transform:none;width:auto;margin:8px 12px;box-sizing:border-box}
+
+#cabin-options #cabin-detective,#cabin-options #cabin-memory{margin-top:10px;min-height:48px;font-weight:700}
+.detective-track svg{width:100%;max-height:250px}.detective-clues{font:15px/1.6 system-ui;padding-left:22px}.detective-clues li{margin:8px 0}
+.memory-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:15px 0}.memory-toolbar label{display:grid;gap:5px;font:600 13px system-ui}.memory-toolbar select{max-width:100%;min-height:44px;padding:8px;background:#fff;color:#29452e;border:1px solid #849772;border-radius:8px}
+.memory-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+#cabin-puzzles .memory-card{display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;aspect-ratio:4/3;min-height:0;padding:0;overflow:hidden;background:#2c503a;color:#fff4d8;border:2px solid #879a70;border-radius:12px}
+#cabin-puzzles .memory-card:disabled{opacity:1}.memory-card img{width:100%;height:calc(100% - 29px);min-height:0;object-fit:cover}.memory-card svg{display:block;width:100%;height:100%}.memory-card strong{font:700 13px system-ui;padding:5px;line-height:1.2}.memory-back{font:48px Georgia}.memory-back small{display:block;font:700 10px system-ui;letter-spacing:3px}
+#cabin-puzzles .memory-card.flipped{background:#e7e8d2;color:#233c2c}#cabin-puzzles .memory-card.matched{border:3px solid #579047;background:#dfebcb}
+.memory-teeth{padding:7px;box-sizing:border-box;width:100%;font:11px system-ui}.memory-teeth table{border-collapse:collapse;width:100%;margin:5px 0}.memory-teeth th,.memory-teeth td{padding:3px 1px;text-align:center;border-bottom:1px solid #8a9b71}.memory-teeth strong{font-size:11px}
+#expedition #expedition-quad{background:#bed18a;color:#233c2c}.adventure-shop-boat+.adventure-shop-boat{border-top:1px solid #abb69d;margin-top:24px;padding-top:20px}
+@media(max-width:620px){.memory-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.memory-card strong{font-size:10px}.memory-teeth{font-size:9px;padding:3px}.memory-teeth strong{font-size:9px}.memory-teeth th,.memory-teeth td{padding:1px}.memory-back{font-size:32px}.memory-back small{font-size:8px;letter-spacing:1px}}
+
+#expedition.vehicle-controls .expedition-help{bottom:200px}

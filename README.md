@@ -1,4 +1,15 @@
-# REVIER – Deine Wildnis · Version 0.46
+# REVIER – Deine Wildnis · Version 0.47
+
+Neu in 0.47: **Revierdetektiv** (acht Fälle mit je drei Hinweisen, 3 Taler pro Lösung)
+und **Natur-Memory** (Blätter/Bäume, Federn/Vögel, Gebisse/Tiere, je sechs Paare).
+Memory gibt 1 Taler pro richtigem Paar und 3 Bonustaler für eine fehlerfreie Runde.
+Angefangene Runden, aufgedeckte Karten und Belohnungen bleiben gespeichert.
+Im Shop kostet das **Revier-Quad 150 Taler**. Einmal kaufen, auf freiem Land abstellen,
+in der Jagdansicht aufsteigen und mit Knüppel oder WASD fahren. Links/rechts lenkt;
+Wasser, Berge, Baumstämme, Hecken, Totholz und Hüttenwände stoppen das Fahrzeug.
+Absteigen setzt die Figur auf begehbares Land daneben. Beide Kameraperspektiven,
+Kartenmarkierungen, Offlinebetrieb und Spielstandübertragung sind eingebunden.
+Fachquellen und Fotolizenzen stehen direkt unter den Spielen.
 
 Die Jagdansicht zeigt Hecken als unregelmäßige Blattbüschel mit sichtbaren Zweigen,
 feineren Blättern aus der Nähe und jahreszeitlichen Farben. Die bestehende Deckung

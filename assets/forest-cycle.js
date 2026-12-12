@@ -17,7 +17,7 @@ function year(s,N=212){const d=data(s),report={died:0,grew:0,recycled:0};
  for(const [key,w]of Object.entries(d.wood)){const i=Number(key);if(s.tiles[i]!=='deadwood'){delete d.wood[i];continue;}if(s.month-w.since<192)continue;
   const id=w.species;delete d.wood[i];d.recycled++;report.recycled++;if(id){s.tiles[i]=RevierTrees.byId[id].type;s.trees[i]=id;RevierWorld.plant(s,i,id);report.grew++;}else{s.tiles[i]='meadow';s.trees[i]=null;RevierWorld.plant(s,i,null);}}
  const living=[];for(let i=0;i<s.trees.length;i++)if(s.trees[i])living.push(i);
- const old=living.filter(i=>age(s,i)>=lifespan(s.trees[i],i));old.sort((a,b)=>(age(s,b)/lifespan(s.trees[b],b)+rnd(b+s.month))-(age(s,a)/lifespan(s.trees[a],a)+rnd(a+s.month)));
+ const old=living.filter(i=>age(s,i)>=lifespan(s.trees[i],i)&&!window.RevierAdventure?.protectsTile(s,i,'deadwood'));old.sort((a,b)=>(age(s,b)/lifespan(s.trees[b],b)+rnd(b+s.month))-(age(s,a)/lifespan(s.trees[a],a)+rnd(a+s.month)));
  const limit=Math.min(3,Math.max(1,Math.floor(living.length*.002)));for(const i of old.slice(0,limit)){d.wood[i]={since:s.month,species:s.trees[i]};s.tiles[i]='deadwood';s.trees[i]=null;RevierWorld.plant(s,i,null);report.died++;d.deaths++;}
  report.grew+=RevierTrees.grow(s,N);d.births+=report.grew;RevierWorld.invalidate();RevierEcology.invalidate(s);return report;
 }

@@ -1,6 +1,21 @@
-const VERSION='0.46';
+const VERSION='0.47';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/cabin-puzzles-data.js",
+ "assets/cabin-puzzles-model.js",
+ "assets/cabin-puzzles-art.js",
+ "assets/cabin-puzzles.js",
+ "jagdschein/fotos-4/stieleiche-0.webp",
+ "jagdschein/fotos-3/rotbuche-0.webp",
+ "jagdschein/fotos-2/haengebirke-0.webp",
+ "jagdschein/fotos-1/bergahorn-0.webp",
+ "jagdschein/fotos-3/rosskastanie-0.webp",
+ "jagdschein/fotos-1/esche-0.webp",
+ "jagdschein/fotos-1/eichelhaeher-0.webp",
+ "jagdschein/fotos-1/buntspecht-0.webp",
+ "jagdschein/fotos-1/elster-0.webp",
+ "jagdschein/fotos-4/schwarzspecht-0.webp",
+
  "assets/shrub-pheasant.mjs",
  "jagdschein/revier-rewards.js",
  "assets/adventure-data.js",

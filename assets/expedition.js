@@ -27,11 +27,11 @@ dialog.innerHTML = `
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
  <p class="expedition-help"><span id="expedition-stick-help"></span> · rechts ziehen zum Zielen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
  <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Steuerknüppel: oben und unten laufen, links und rechts drehen"><span></span></div>
- <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-boat" type="button" hidden>Boot einsetzen</button></div></div>
+ <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-boat" type="button" hidden>Boot einsetzen</button><button id="expedition-quad" type="button" hidden>Quad abstellen</button></div></div>
  <dialog id="expedition-map-dialog" aria-labelledby="expedition-map-title">
   <div class="expedition-map-head"><h2 id="expedition-map-title">Deine Revierkarte</h2><span class="expedition-map-north" aria-label="Norden ist oben">N ↑</span><button id="expedition-map-close" type="button">Schließen ×</button></div>
   <div id="expedition-map-area"><canvas id="expedition-map" role="img" aria-label="Gesamtes Revier mit deinem Standort, Blickrichtung und Jagdhütte"></canvas></div>
-  <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#b88a51"></i>Boot</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span>Raster: 100 m</span></div></div>
+  <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#b88a51"></i>Boot</span><span><i style="background:#a5bd62"></i>Quad</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span>Raster: 100 m</span></div></div>
  </dialog>`;
 document.body.append(dialog);
 const canvas = dialog.querySelector('.expedition-scene');
@@ -72,7 +72,7 @@ function stoneMaterial(color){if(!stoneMaterials.has(color))stoneMaterials.set(c
 const material = new THREE.MeshLambertMaterial({vertexColors:true});
 const plainMaterials = new Map();
 const mat = color => {if(!plainMaterials.has(color)) plainMaterials.set(color,new THREE.MeshLambertMaterial({color}));return plainMaterials.get(color);};
-let renderer, scene, camera, terrain, player, sun, hemi, ray, miniature,boatModel,findsScene,findsKey='';
+let renderer, scene, camera, terrain, player, sun, hemi, ray, miniature,boatModel,quadModel,findsScene,findsKey='';
 let cabinInside=false;
 let active = false, position, yaw = 0, pitch = -.08, zoomLevel = 0, aiming = false, sneaking = false;
 let perspective='first',walkPhase=0;
@@ -85,9 +85,9 @@ const keys = new Set(), joystick = {x:0,z:0,pointer:null}, look = {pointer:null,
 let joystickMode='turn';
 try {if(localStorage.getItem('revier-joystick-mode')==='strafe')joystickMode='strafe';}catch{}
 function syncSteering() {
- $('expedition-steering').value=joystickMode;
- $('expedition-stick').setAttribute('aria-label',joystickMode==='turn'?'Steuerknüppel: oben und unten laufen, links und rechts drehen':'Steuerknüppel: oben und unten laufen, links und rechts seitwärts laufen');
- $('expedition-stick-help').textContent=joystickMode==='turn'?'Steuerknüppel: laufen & 360° drehen':'Steuerknüppel: vor, zurück & seitwärts laufen';
+ const riding=adventure.ensure(api.getState()).quad.aboard,mode=riding?'turn':joystickMode,control=$('expedition-steering');control.value=mode;control.disabled=riding;control.title=riding?'Das Quad lenkt immer nach links und rechts. Deine Laufsteuerung bleibt gespeichert.':'Steuerung zu Fuß auswählen';
+ $('expedition-stick').setAttribute('aria-label',riding?'Quad: oben und unten fahren, links und rechts lenken':mode==='turn'?'Steuerknüppel: oben und unten laufen, links und rechts drehen':'Steuerknüppel: oben und unten laufen, links und rechts seitwärts laufen');
+ $('expedition-stick-help').textContent=riding?'Quad: vor/zurück fahren · links/rechts lenken':mode==='turn'?'Steuerknüppel: laufen & 360° drehen':'Steuerknüppel: vor, zurück & seitwärts laufen';
 }
 syncSteering();
 $('expedition-steering').addEventListener('change',()=>{
@@ -175,7 +175,7 @@ function init() {
  camera=new THREE.PerspectiveCamera(zoomFov(1),1,.025,45);ray=new THREE.Raycaster();ray.far=30;
  hemi=new THREE.HemisphereLight(0xe4efda,0x4c5a36,2.1);scene.add(hemi);sun=new THREE.DirectionalLight(0xffedc9,2.4);sun.position.set(-7,16,-9);scene.add(sun);
  terrain=new THREE.Group();scene.add(terrain);player=human(true);scene.add(player);
- findsScene=new THREE.Group();scene.add(findsScene);boatModel=makeBoat();scene.add(boatModel);boatModel.visible=false;
+ findsScene=new THREE.Group();scene.add(findsScene);boatModel=makeBoat();scene.add(boatModel);boatModel.visible=false;quadModel=makeQuad();scene.add(quadModel);quadModel.visible=false;
  miniature=$('expedition-mini').getContext('2d');
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();close();api.notify('3D-Grafik wurde vom Gerät unterbrochen. Du kannst den Jagdmodus erneut öffnen.');});
  canvas.addEventListener('webglcontextrestored',()=>{chunkOrigin=null;});
@@ -192,6 +192,21 @@ function makeBoat(){
  block(group,-.23,.17,0,.045,.12,.8,0xc3a470);block(group,.23,.17,0,.045,.12,.8,0xc3a470);block(group,0,.17,.46,.34,.12,.04,0xc3a470);block(group,0,.18,.13,.43,.045,.12,0xd1ae73);
  for(const side of [-1,1]){const edge=block(group,side*.12,.17,-.43,.04,.12,.38,0xc3a470);edge.rotation.y=side*.58;}
  return group;
+}
+function makeQuad(){
+ const group=new THREE.Group();group.userData.wheels=[];
+ block(group,0,.20,0,.34,.12,.58,0x354637);block(group,0,.29,-.23,.43,.09,.22,0x819d4a);block(group,0,.29,.23,.43,.09,.19,0x819d4a);
+ block(group,0,.33,.06,.24,.08,.29,0x28362e);block(group,0,.29,-.06,.22,.13,.14,0x9ab157);
+ for(const x of [-.205,.205])for(const z of [-.23,.23]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.10,12).rotateZ(Math.PI/2),mat(0x252b28));wheel.position.set(x,.13,z);group.add(wheel);group.userData.wheels.push(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.105,8).rotateZ(Math.PI/2),mat(0x7d8981));hub.position.copy(wheel.position);group.add(hub);}
+ block(group,0,.44,-.13,.30,.027,.035,0x303b33);const stem=block(group,0,.38,-.13,.025,.13,.025,0x778477);stem.rotation.x=-.25;
+ for(const x of [-.15,.15])block(group,x,.30,-.345,.08,.05,.025,0xf7e5a2);
+ for(const z of [-.28,.27]){block(group,0,.37,z,.36,.025,.15,0x344735);for(const x of [-.16,.16])block(group,x,.40,z,.022,.035,.15,0x344735);}
+ return group;
+}
+function syncQuad(){const q=adventure.ensure(api.getState()).quad;quadModel.visible=q.x!==null&&Math.hypot(q.x-position.x,q.z-position.z)<35;if(quadModel.visible){quadModel.position.set(q.x,0,q.z);quadModel.rotation.y=-q.yaw;for(const wheel of quadModel.userData.wheels)wheel.rotation.x=walkPhase*.3;}}
+function quadAction(){if(!active||paused())return;const s=api.getState(),q=adventure.ensure(s).quad;
+ const r=adventureUI.transaction(state=>q.aboard?adventure.dismountQuad(state):q.x===null?(()=>{const p=adventure.nearbyQuadParking(state,position);return p?adventure.placeQuad(state,p.x,p.z):{ok:false,reason:'Gehe auf freies Land mit Platz zum Absteigen.'};})():adventure.mountQuad(state,position));
+ if(!r?.ok){toast(r?.reason||'Quadaktion nicht möglich.');return;}if(r.position&&r.yaw!==undefined){position=r.position;yaw=r.yaw;}clearInput();chunkOrigin=null;syncQuad();syncActions();updateCamera();if(adventure.ensure(s).quad.aboard)toast('Quad: Knüppel links/rechts lenkt, vor/zurück fährt. Mit „Absteigen“ hältst du an.',6000);
 }
 function syncFinds(){
  const list=adventure.mushrooms(api.getState()).filter(f=>Math.hypot(f.x-position.x,f.z-position.z)<24),key=list.map(f=>f.key+':'+f.id).join('|');
@@ -213,13 +228,16 @@ function syncFinds(){
 }
 function syncBoat(time=0){const b=adventure.ensure(api.getState()).boat;boatModel.visible=b.x!==null&&Math.hypot(b.x-position.x,b.z-position.z)<35;if(boatModel.visible){boatModel.position.set(b.x,Math.sin(time*.001)*.005,b.z);boatModel.rotation.y=-b.yaw;}}
 function syncActions(){
- const s=api.getState(),a=adventure.ensure(s),fund=!a.boat.aboard&&adventure.nearestMushroom(s,position),collect=$('expedition-collect'),button=$('expedition-boat');
+ const s=api.getState(),a=adventure.ensure(s),fund=!a.boat.aboard&&!a.quad.aboard&&adventure.nearestMushroom(s,position),collect=$('expedition-collect'),button=$('expedition-boat');
  collect.disabled=!fund;collect.title=fund?'Pilz ansehen, bestimmen und sammeln':'Gehe näher an einen Pilz. Die Arten wachsen je nach Jahreszeit und Lebensraum.';
  $('expedition-wallet').textContent=a.wallet.balance+' Reviertaler';
- button.hidden=!a.boat.owned||(a.boat.x!==null&&!a.boat.aboard&&(Math.hypot(a.boat.x-position.x,a.boat.z-position.z)>1.65||Math.abs(Math.floor(position.x)-Math.floor(a.boat.x))+Math.abs(Math.floor(position.z)-Math.floor(a.boat.z))!==1));
+ button.hidden=a.quad.aboard||!a.boat.owned||(a.boat.x!==null&&!a.boat.aboard&&(Math.hypot(a.boat.x-position.x,a.boat.z-position.z)>1.65||Math.abs(Math.floor(position.x)-Math.floor(a.boat.x))+Math.abs(Math.floor(position.z)-Math.floor(a.boat.z))!==1));
  button.textContent=a.boat.aboard?'Aussteigen':a.boat.x===null?'Boot einsetzen':'Einsteigen';
  button.disabled=a.boat.aboard?!adventure.landing(s,a.boat):a.boat.x===null?!adventure.nearbyDock(s,position):false;
  button.title=a.boat.aboard?'Aussteigen nur direkt an begehbarem Land':a.boat.x===null?'Boot auf ein Wasserfeld direkt am Ufer setzen':'Vom Ufer in dein Boot steigen';
+ const q=a.quad,qb=$('expedition-quad');qb.hidden=a.boat.aboard||!q.owned||(q.x!==null&&!q.aboard&&Math.hypot(q.x-position.x,q.z-position.z)>1.65);qb.textContent=q.aboard?'Vom Quad absteigen':q.x===null?'Quad abstellen':'Auf Quad steigen';qb.disabled=q.aboard?!adventure.quadExit(s,q):q.x===null?!adventure.nearbyQuadParking(s,position):false;qb.title=q.aboard?'Auf freies Land neben dem Quad absteigen':'Quad für Fahrten auf begehbarem Land';
+ $('expedition').classList.toggle('vehicle-controls',!qb.hidden&&!button.hidden);syncSteering();
+
 }
 function boatAction(){
  if(!active||paused())return;const s=api.getState(),b=adventure.ensure(s).boat;
@@ -366,7 +384,7 @@ function updateCamera() {
   }
   camera.position.copy(rigEye).addScaledVector(boom,distance);
  }
- const aboard=adventure.ensure(api.getState()).boat.aboard;player.position.set(position.x,aboard?.12:0,position.z);player.scale.y=aboard?.8:1;player.rotation.y=-yaw;
+ const vehicles=adventure.ensure(api.getState()),aboard=vehicles.boat.aboard,riding=vehicles.quad.aboard;player.position.set(position.x,riding?.28:aboard?.12:0,position.z);player.scale.y=aboard||riding?.8:1;player.rotation.y=-yaw;
  player.visible=perspective==='third'&&camera.position.distanceTo(rigEye)>.6;
  camera.lookAt(rig.target.x,rig.target.y,rig.target.z);
  const fov=zoomFov(ZOOMS[zoomLevel]);
@@ -414,6 +432,7 @@ function drawNavigationMap(ctx,size,large=false){
   else{ctx.fillStyle='#e7c370';ctx.fillRect(s.cabin.x-2,s.cabin.z-2,5,5);}
  }
  const boat=adventure.ensure(s).boat;if(boat.x!==null){const x=padding+boat.x*scale,z=padding+boat.z*scale;if(large)window.RevierAdventureArt.boat(ctx,x,z,19,boat.yaw);else{ctx.fillStyle='#b88a51';ctx.fillRect(x-2,z-2,4,4);}}
+ const quad=adventure.ensure(s).quad;if(quad.x!==null){const x=padding+quad.x*scale,z=padding+quad.z*scale;window.RevierCabinPuzzlesArt.quad(ctx,x,z,large?19:8,quad.yaw);}
  ctx.save();ctx.translate(padding+position.x*scale,padding+position.z*scale);
  if(large){ctx.fillStyle='#14271fe6';ctx.strokeStyle='#fff9';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.stroke();}
  ctx.rotate(yaw);ctx.fillStyle=large?'#7fd4ff':'#fff4c4';ctx.strokeStyle='#213e2b';ctx.lineWidth=large?2:1.5;
@@ -447,17 +466,17 @@ function animate(time) {
  const dt=Math.min(.05,(time-(lastTime||time))/1000);lastTime=time;
  if(paused()){clearInput();return;}
  const s=api.getState();if(s!==sessionState){close();return;}
- const drive=joystickDrive(yaw,joystick.x,joystick.z,dt,ZOOMS[zoomLevel],joystickMode);yaw=drive.yaw;
- let x=drive.strafe+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
+ const riding=adventure.ensure(s).quad.aboard;const drive=joystickDrive(yaw,joystick.x,joystick.z,dt,riding?1:ZOOMS[zoomLevel],riding?'turn':joystickMode);yaw=drive.yaw;
+ const steering=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);if(riding)yaw+=steering*dt*1.65;let x=riding?0:drive.strafe+steering;
  let z=drive.forward+(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
  const norm=Math.max(1,Math.hypot(x,z));x/=norm;z/=norm;
  const hunter={...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),zoomed:aiming};
- const aboard=adventure.ensure(s).boat.aboard,speed=aboard?.9:movementSpeed(hunter);
+ const aboard=adventure.ensure(s).boat.aboard,speed=riding?2.1:aboard?.9:movementSpeed(hunter);
  const previous=position;
  const dx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*dt*speed,dz=(Math.sin(yaw)*x-Math.cos(yaw)*z)*dt*speed;
- position=aboard?adventure.moveBoat(s,position,dx,dz,yaw):move(s,position,dx,dz);
+ position=riding?adventure.moveQuad(s,position,dx,dz,yaw):aboard?adventure.moveBoat(s,position,dx,dz,yaw):move(s,position,dx,dz);if(riding)yaw=adventure.ensure(s).quad.yaw;
  const travelled=Math.hypot(position.x-previous.x,position.z-previous.z);walkPhase+=travelled*12;
- player.userData.legs.forEach((leg,i)=>leg.rotation.x=aboard?-1:travelled>.00001?Math.sin(walkPhase)*(i?-.35:.35):0);
+ player.userData.legs.forEach((leg,i)=>leg.rotation.x=aboard||riding?-1:travelled>.00001?Math.sin(walkPhase)*(i?-.35:.35):0);
  const inCabin=window.RevierCabin.inside(s,position);if(inCabin&&!cabinInside){cabinInside=true;updateCamera();clearInput();window.RevierCabin.open();return;}cabinInside=inCabin;
  if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
  tick+=dt;if(tick>=.06){const startled=api.tick(tick,{...position,sneaking,running:!sneaking&&keys.has('ShiftLeft')});if(startled>0)toast('Wild hat dich bemerkt und flüchtet. Mit Schleichen kommst du vorsichtiger näher.');syncActors();tick=0;}
@@ -468,7 +487,7 @@ function animate(time) {
  if(time>toastUntil)$('expedition-toast').textContent='';
  const light=window.RevierWorld.time(s).light;hemi.intensity=.7+light*1.4;sun.intensity=.25+light*2.15;
  const sky=new THREE.Color(0xb6c9bf).multiplyScalar(.3+.7*light);scene.background.copy(sky);scene.fog.color.copy(sky);
- waterTime.value=time*.001;syncBoat(time);if(time-miniTime>500){syncFinds();syncActions();mini();miniTime=time;}renderer.render(scene,camera);
+ waterTime.value=time*.001;syncBoat(time);syncQuad();if(time-miniTime>500){syncFinds();syncActions();mini();miniTime=time;}renderer.render(scene,camera);
 }
 function save() {
  if(!position||!sessionState)return;
@@ -482,17 +501,17 @@ function close() {
 }
 function open() {
  if(active)return;
- const entry=api.origin();api.prepare();const s=api.getState(),boat=adventure.ensure(s).boat;position=boat.aboard?{x:boat.x,z:boat.z}:spawn(s,entry);
+ const entry=api.origin();api.prepare();const s=api.getState(),vehicles=adventure.ensure(s),boat=vehicles.boat,quad=vehicles.quad;position=quad.aboard?{x:quad.x,z:quad.z}:boat.aboard?{x:boat.x,z:boat.z}:spawn(s,entry);
  if(!position){api.notify('Dein Revier besteht hier vollständig aus Wasser und Bergen. Lege zuerst eine begehbare Fläche an.');return;}
  try {init();}catch(error){api.notify('Die 3D-Ansicht benötigt WebGL 2. Die Revierkarte bleibt nutzbar.');console.error(error);return;}
  for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
  for(const g of personGroups.values())disposeModel(g);personGroups.clear();
- yaw=boat.aboard?boat.yaw:0;pitch=-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
+ yaw=quad.aboard?quad.yaw:boat.aboard?boat.yaw:0;pitch=-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
  oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;target=null;lastTime=0;tick=0;clearInput();
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
  dialog.dataset.previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();active=true;
- resize();rebuild();syncActors();syncFinds();syncBoat();syncActions();updateCamera();mini();canvas.focus();
+ resize();rebuild();syncActors();syncFinds();syncBoat();syncQuad();syncActions();updateCamera();mini();canvas.focus();
  toast(s.animals.length?'Einstieg im aktuellen Kartenausschnitt. Erkunde dein Revier. Richte das Fadenkreuz auf ein Tier und wähle „Ansprechen“.':'Dein Revier hat noch keine Tiere. Gestalte auf der Karte Lebensräume und lasse Spielmonate vergehen.',7000);
  frame=requestAnimationFrame(animate);
 }
@@ -548,8 +567,8 @@ syncPerspective();
 bindPress($('expedition-zoom'),()=>setZoom(zoomLevel+1));
 bindPress($('expedition-sneak'),()=>setSneaking(!sneaking));
 bindPress($('expedition-armory'),()=>{clearInput();$('armory-open').click();});
-bindPress($('expedition-collect'),()=>{if(!active||paused()||adventure.ensure(api.getState()).boat.aboard)return;const fund=adventure.nearestMushroom(api.getState(),position);if(fund){clearInput();adventureUI.start('mushroom',fund);}});
-bindPress($('expedition-boat'),boatAction);
+bindPress($('expedition-collect'),()=>{if(!active||paused()||adventure.ensure(api.getState()).boat.aboard||adventure.ensure(api.getState()).quad.aboard)return;const fund=adventure.nearestMushroom(api.getState(),position);if(fund){clearInput();adventureUI.start('mushroom',fund);}});
+bindPress($('expedition-boat'),boatAction);bindPress($('expedition-quad'),quadAction);
 bindPress($('expedition-observe'),()=>toast(target?.id?api.observe(target.id):target?.treeName||'Richte das Fadenkreuz auf ein Tier oder einen Baum.',8500));
 bindPress($('expedition-shoot'),shoot);
 dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
