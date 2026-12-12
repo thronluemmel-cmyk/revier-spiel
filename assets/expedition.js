@@ -13,11 +13,15 @@ dialog.id = 'expedition';
 dialog.setAttribute('aria-label', 'Jagen gehen – dein Revier in 3D');
 dialog.innerHTML = `
  <canvas class="expedition-scene" tabindex="0" aria-label="First-Person-Revieransicht. WASD oder Pfeiltasten zum Laufen, Ziehen zum Umsehen."></canvas>
- <div class="expedition-top"><div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch · Ego</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div></div>
- <div class="expedition-top-actions"><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zur Karte</button></div></div>
+ <div class="expedition-top">
  <canvas id="expedition-mini" width="212" height="212" aria-label="Dein Standort im Revier"></canvas>
- <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
+ <div class="expedition-status">
+ <div class="expedition-top-actions"><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
+ <div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong>Auf der Pirsch · Ego</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div></div>
+ </div>
  <div id="expedition-toast" role="status" aria-live="polite"></div>
+ </div>
+ <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
  <p class="expedition-help">Links laufen · rechts ziehen zum Umsehen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
  <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Touch-Joystick zum Laufen"><span></span></div>
  <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button></div></div>`;

@@ -1,8 +1,16 @@
-# REVIER – Deine Wildnis · Version 0.38
+# REVIER – Deine Wildnis · Version 0.39
 
 **Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
 Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
 Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
+
+## Jagdansicht und Bauwerkzeug
+
+Die Jagdansicht zeigt die kleine Revierkarte links und die Spielinfos mit Datum, Uhrzeit
+und Tasten rechts. Beide Bereiche teilen sich ein responsives Raster; auch beim Umbruch
+im Hochformat und im Vollbild bleibt **Zurück zum Revier** sichtbar und bedienbar.
+Das Hütten-Bauwerkzeug hat ein eigenes Hüttenmotiv mit Dach, Tür und Fenstern,
+auch in der kompakten Vollbild-Werkzeugleiste.
 
 ## Jagdhütte und Logo
 
