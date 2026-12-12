@@ -203,7 +203,7 @@ function makeQuad(){
  for(const z of [-.28,.27]){block(group,0,.37,z,.36,.025,.15,0x344735);for(const x of [-.16,.16])block(group,x,.40,z,.022,.035,.15,0x344735);}
  return group;
 }
-function syncQuad(){const q=adventure.ensure(api.getState()).quad;quadModel.visible=q.x!==null&&Math.hypot(q.x-position.x,q.z-position.z)<35;if(quadModel.visible){quadModel.position.set(q.x,0,q.z);quadModel.rotation.y=-q.yaw;for(const wheel of quadModel.userData.wheels)wheel.rotation.x=walkPhase*.3;}}
+function syncQuad(){const q=adventure.ensure(api.getState()).quad;quadModel.visible=q.x!==null&&Math.hypot(q.x-position.x,q.z-position.z)<35;if(quadModel.visible){quadModel.position.set(q.x,window.RevierBridges.height(api.getState(),q.x,q.z),q.z);quadModel.rotation.y=-q.yaw;for(const wheel of quadModel.userData.wheels)wheel.rotation.x=walkPhase*.3;}}
 function quadAction(){if(!active||paused())return;const s=api.getState(),q=adventure.ensure(s).quad;
  const r=adventureUI.transaction(state=>q.aboard?adventure.dismountQuad(state):q.x===null?(()=>{const p=adventure.nearbyQuadParking(state,position);return p?adventure.placeQuad(state,p.x,p.z):{ok:false,reason:'Gehe auf freies Land mit Platz zum Absteigen.'};})():adventure.mountQuad(state,position));
  if(!r?.ok){toast(r?.reason||'Quadaktion nicht möglich.');return;}if(r.position&&r.yaw!==undefined){position=r.position;yaw=r.yaw;}clearInput();chunkOrigin=null;syncQuad();syncActions();updateCamera();if(adventure.ensure(s).quad.aboard)toast('Quad: Knüppel links/rechts lenkt, vor/zurück fährt. Mit „Absteigen“ hältst du an.',6000);
@@ -258,8 +258,10 @@ function rebuild() {
   let color=palette[type]||palette.meadow;if(season===3&&type!=='water'&&type!=='conifer')color=0xc4c7af;
   add(color,px,-.12,pz,1,.22,1);
   if(s.cabin&&s.cabin.x===x&&s.cabin.z===z)continue;
-  if(type==='water'){
-   const edges=[];for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=SIZE||nz>=SIZE||s.tiles[nz*SIZE+nx]!=='water')edges.push([dx,dz]);}
+  const bridge=window.RevierBridges.axis(s,x,z),bridgeParts=window.RevierBridges.parts(s,x,z);
+  for(const p of bridgeParts)add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,true,'box',0,null,0,bridge?'Brücke':'Brückenrampe');
+  if(type==='water'||bridge){
+   const edges=[];for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=SIZE||nz>=SIZE||!window.RevierBridges.water(s,nx,nz))edges.push([dx,dz]);}
    add(0x397f95,px,.012,pz,1,1,1,true,'water');
    for(const [dx,dz] of edges)for(const p of bankDetails(dx,dz))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,false,p.shape);
    continue;
@@ -303,13 +305,13 @@ function syncActors() {
   let g=animalGroups.get(a.id);if(!g){g=animal(a.kind,a);animalGroups.set(a.id,g);scene.add(g);}
   const x=a.flee?.x??a.x,z=a.flee?.y??a.y,dx=x-g.position.x,dz=z-g.position.z;
   if(g.userData.placed&&Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);
-  g.position.set(x,0,z);g.userData.placed=true;
+  g.position.set(x,window.RevierBridges.height(s,x,z),z);g.userData.placed=true;
   const stride=Math.hypot(dx,dz)>.0001?Math.sin(performance.now()*.008+a.phase)*.24:0;
   g.userData.legs.forEach((leg,i)=>leg.rotation.x=stride*(i%2?1:-1));
  }
  const people=window.RevierVisitors.positions(s),peopleIds=new Set(people.map(p=>p.id));
  for(const [id,g] of personGroups)if(!peopleIds.has(id)){disposeModel(g);personGroups.delete(id);}
- for(const p of people){let g=personGroups.get(p.id);if(!g){g=human();personGroups.set(p.id,g);scene.add(g);g.userData.person=true;}const dx=p.x-g.position.x,dz=p.y-g.position.z;if(Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);g.position.set(p.x,0,p.y);g.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.phase*8)*(i?-.3:.3));}
+ for(const p of people){let g=personGroups.get(p.id);if(!g){g=human();personGroups.set(p.id,g);scene.add(g);g.userData.person=true;}const dx=p.x-g.position.x,dz=p.y-g.position.z;if(Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);g.position.set(p.x,window.RevierBridges.height(s,p.x,p.y),p.y);g.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.phase*8)*(i?-.3:.3));}
 }
 // Traverse only the terrain cells touched by a sight ray. Detailed trees stay
 // in shared instanced render meshes, without ray-testing every tree in the forest.
@@ -369,7 +371,8 @@ function pick() {
  return direct;
 }
 function updateCamera() {
- const rig=cameraRig(position,yaw,pitch,perspective);rigEye.set(rig.eye.x,rig.eye.y,rig.eye.z);
+ const vehicles=adventure.ensure(api.getState()),ground=vehicles.boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z);
+ const rig=cameraRig(position,yaw,pitch,perspective,ground);rigEye.set(rig.eye.x,rig.eye.y,rig.eye.z);
  camera.position.set(rig.position.x,rig.position.y,rig.position.z);
  if(perspective==='third'){
   boom.subVectors(camera.position,rigEye);const length=boom.length();boom.normalize();
@@ -384,7 +387,7 @@ function updateCamera() {
   }
   camera.position.copy(rigEye).addScaledVector(boom,distance);
  }
- const vehicles=adventure.ensure(api.getState()),aboard=vehicles.boat.aboard,riding=vehicles.quad.aboard;player.position.set(position.x,riding?.28:aboard?.12:0,position.z);player.scale.y=aboard||riding?.8:1;player.rotation.y=-yaw;
+ const aboard=vehicles.boat.aboard,riding=vehicles.quad.aboard;player.position.set(position.x,ground+(riding?.28:aboard?.12:0),position.z);player.scale.y=aboard||riding?.8:1;player.rotation.y=-yaw;
  player.visible=perspective==='third'&&camera.position.distanceTo(rigEye)>.6;
  camera.lookAt(rig.target.x,rig.target.y,rig.target.z);
  const fov=zoomFov(ZOOMS[zoomLevel]);
@@ -417,7 +420,7 @@ function clearInput() {keys.clear();joystick.x=joystick.z=0;joystick.pointer=nul
 function paused() {return document.hidden||document.querySelector('dialog[open]:not(#expedition)')!==null;}
 function drawNavigationMap(ctx,size,large=false){
  const s=api.getState(),image=navigationContext.createImageData(SIZE,SIZE);
- for(let i=0;i<s.tiles.length;i++){const c=palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
+ for(let i=0;i<s.tiles.length;i++){const c=window.RevierBridges.axis(s,i%SIZE,Math.floor(i/SIZE))?0xbe955f:palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
  navigationContext.putImageData(image,0,0);
  const padding=large?18:0,inner=size-padding*2,scale=inner/SIZE;
  ctx.fillStyle='#14271f';ctx.fillRect(0,0,size,size);ctx.imageSmoothingEnabled=false;
@@ -523,7 +526,7 @@ function shoot() {
  // The shoulder camera can see over cover. The figure's sight line must be
  // clear too; seeing an animal from the camera never permits shooting through cover.
  if(perspective==='third'){
-  const origin=new THREE.Vector3(position.x,EYE_HEIGHT,position.z),direction=hit.point.clone().sub(origin),distance=direction.length();
+  const origin=new THREE.Vector3(position.x,EYE_HEIGHT+(adventure.ensure(s).boat.aboard?0:window.RevierBridges.height(s,position.x,position.z)),position.z),direction=hit.point.clone().sub(origin),distance=direction.length();
   if(distance>.025){ray.set(origin,direction.normalize());ray.far=distance-.025;const cover=terrainHit();ray.far=30;if(cover){toast('Hindernis vor deiner Figur. Suche eine freie Schusslinie.');return;}}
  }
  let fled=0;
@@ -583,6 +586,6 @@ stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)re
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
 document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='KeyC'&&!e.repeat){e.preventDefault();setSneaking(!sneaking);}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button'))shoot();}});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(active){save();api.persist();}}});
-window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,hunter:{x:position.x,y:EYE_HEIGHT,z:position.z,yaw,pitch},speed:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft')})};}};
+window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,hunter:{x:position.x,y:EYE_HEIGHT+(adventure.ensure(api.getState()).boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z)),z:position.z,yaw,pitch},speed:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft')})};}};
 
 window.RevierWildlifeAwareness={startleWildlife,detectionRadius};

@@ -1,4 +1,10 @@
-# REVIER – Deine Wildnis · Version 0.51
+# REVIER – Deine Wildnis · Version 0.52
+
+Neu in 0.52: Waldwege mit Wasser auf zwei gegenüberliegenden Seiten werden
+automatisch zu Holzbrücken. Zu Fuß, mit dem Quad und für Spaziergänger liegt
+der Weg oben; Boote können darunter hindurchfahren. Angrenzende Waldwegfelder
+bilden Rampen. Ein- und Aussteigen im Boot bleibt auf das Ufer beschränkt.
+Die Erkennung gilt auch für vorhandene Wege und importierte Spielstände.
 
 Neu in 0.51: Der Zoom-Knopf sitzt rechts unten direkt über dem Spielschuss.
 Die Vergrößerung wechselt weiterhin zwischen 1×, 2× und 4×.

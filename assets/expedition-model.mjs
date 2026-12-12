@@ -54,8 +54,8 @@ export function lookDirection(yaw, pitch) {
   const horizontal = Math.cos(pitch);
   return {x: Math.sin(yaw) * horizontal, y: Math.sin(pitch), z: -Math.cos(yaw) * horizontal};
 }
-export function cameraRig(position, yaw, pitch, perspective = 'first') {
-  const eye = {x: position.x, y: EYE_HEIGHT, z: position.z};
+export function cameraRig(position, yaw, pitch, perspective = 'first', groundHeight = 0) {
+  const eye = {x: position.x, y: EYE_HEIGHT + groundHeight, z: position.z};
   const direction = lookDirection(yaw, pitch), third = perspective === 'third';
   // The shoulder view keeps the figure below/left of the reticle.
   return {eye,

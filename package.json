@@ -1,6 +1,6 @@
 {
   "name": "revier-deine-wildnis",
-  "version": "0.51.0",
+  "version": "0.52.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -15,7 +15,8 @@
     "test:cabin-puzzles": "node tests/cabin-puzzles.cjs",
     "test:photos": "node tests/learning-photos.cjs",
     "test:hunt-talers": "node tests/hunt-talers.cjs",
-    "test:population": "node tests/population-balance.cjs"
+    "test:population": "node tests/population-balance.cjs",
+    "test:bridges": "node tests/bridges.cjs"
   },
   "devDependencies": {
     "playwright": "1.56.1"

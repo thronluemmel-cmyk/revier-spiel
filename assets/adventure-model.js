@@ -83,11 +83,11 @@ function land(s,x,z){
  const t=s.tiles[Math.floor(z)*N+Math.floor(x)];if(!t||t==='water'||t==='mountain')return false;
  return !['deciduous','conifer'].includes(t)||Math.hypot(x-Math.floor(x)-.5,z-Math.floor(z)-.5)>=.24;
 }
-function boatWater(s,x,z){return Array.isArray(s.tiles)&&Number.isFinite(x)&&Number.isFinite(z)&&x>=.2&&z>=.2&&x<N-.2&&z<N-.2&&[-.18,.18].every(dx=>[-.18,.18].every(dz=>s.tiles[Math.floor(z+dz)*N+Math.floor(x+dx)]==='water'));}
+function boatWater(s,x,z){return Array.isArray(s.tiles)&&Number.isFinite(x)&&Number.isFinite(z)&&x>=.2&&z>=.2&&x<N-.2&&z<N-.2&&[-.18,.18].every(dx=>[-.18,.18].every(dz=>(root.RevierBridges?.water(s,Math.floor(x+dx),Math.floor(z+dz))??s.tiles[Math.floor(z+dz)*N+Math.floor(x+dx)]==='water')));}
 function landing(s,p,walkable=land){
  if(!point(p))return null;const tx=Math.floor(p.x),tz=Math.floor(p.z),choices=[];
  for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
-  const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N||s.tiles[z*N+x]==='water')continue;
+  const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N||s.tiles[z*N+x]==='water'||(root.RevierBridges?.height(s,x+.5,z+.5)||0)>.05)continue;
   for(const ox of [.5,.25,.75])for(const oz of [.5,.25,.75]){const q={x:x+ox,z:z+oz};if(walkable(s,q.x,q.z)&&Math.hypot(q.x-p.x,q.z-p.z)<=1.4)choices.push(q);}
  }
  return choices.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]||null;
@@ -100,13 +100,13 @@ function placeBoat(s,x,z){
  b.x=p.x;b.z=p.z;b.yaw=Math.atan2(p.x-shore.x,-(p.z-shore.z));return {ok:true,position:p};
 }
 function nearbyDock(s,p){const choices=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=Math.floor(p.x)+dx,z=Math.floor(p.z)+dz;if(Math.hypot(x+.5-p.x,z+.5-p.z)<=1.9&&boatWater(s,x+.5,z+.5)&&landing(s,{x:x+.5,z:z+.5}))choices.push({x,z});}return choices.sort((a,b)=>Math.hypot(a.x+.5-p.x,a.z+.5-p.z)-Math.hypot(b.x+.5-p.x,b.z+.5-p.z))[0]||null;}
-function board(s,p){const b=ensure(s).boat;if(!b.owned||b.x===null||b.aboard||ensure(s).quad?.aboard||!land(s,p.x,p.z)||Math.abs(Math.floor(p.x)-Math.floor(b.x))+Math.abs(Math.floor(p.z)-Math.floor(b.z))!==1||Math.hypot(p.x-b.x,p.z-b.z)>1.65)return {ok:false,reason:'Steige vom Ufer direkt neben dem Boot ein.'};b.aboard=true;s.expeditionPosition={x:b.x,z:b.z,yaw:b.yaw};return {ok:true,position:{x:b.x,z:b.z},yaw:b.yaw};}
+function board(s,p){const b=ensure(s).boat;if(!b.owned||b.x===null||b.aboard||ensure(s).quad?.aboard||!land(s,p.x,p.z)||(root.RevierBridges?.height(s,p.x,p.z)||0)>.05||Math.abs(Math.floor(p.x)-Math.floor(b.x))+Math.abs(Math.floor(p.z)-Math.floor(b.z))!==1||Math.hypot(p.x-b.x,p.z-b.z)>1.65)return {ok:false,reason:'Steige vom Ufer direkt neben dem Boot ein.'};b.aboard=true;s.expeditionPosition={x:b.x,z:b.z,yaw:b.yaw};return {ok:true,position:{x:b.x,z:b.z},yaw:b.yaw};}
 function disembark(s,walkable=land){const b=ensure(s).boat;if(!b.aboard)return {ok:false,reason:'Du sitzt nicht im Boot.'};const shore=landing(s,b,walkable);if(!shore)return {ok:false,reason:'Aussteigen geht nur direkt an begehbarem Land.'};b.aboard=false;s.expeditionPosition={...shore,yaw:b.yaw};return {ok:true,position:shore,yaw:b.yaw};}
 function moveBoat(s,p,dx,dz,yaw){
  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));let {x,z}=p;
  for(let i=0;i<steps;i++){if(boatWater(s,x+dx/steps,z))x+=dx/steps;if(boatWater(s,x,z+dz/steps))z+=dz/steps;}
  const b=ensure(s).boat;b.x=x;b.z=z;b.yaw=yaw;return {x,z};
 }
-function protectsTile(s,index,type){if(root.RevierCabinPuzzles?.protectsTile(s,index,type))return true;const b=ensure(s).boat;return type!=='water'&&b.x!==null&&[-.18,.18].some(dx=>[-.18,.18].some(dz=>Math.floor(b.z+dz)*N+Math.floor(b.x+dx)===index));}
+function protectsTile(s,index,type){if(root.RevierCabinPuzzles?.protectsTile(s,index,type))return true;const b=ensure(s).boat;if(b.x===null)return false;const before=s.tiles[index];s.tiles[index]=type;try{return !boatWater(s,b.x,b.z);}finally{s.tiles[index]=before;}}
 root.RevierAdventure={empty,ensure,valid,positiveHunts,claimHunt,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
 })(typeof window==='undefined'?globalThis:window);

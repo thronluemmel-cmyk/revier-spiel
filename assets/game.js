@@ -103,11 +103,11 @@ function draw(){
  for(let y=sy;y<ey;y++)for(let x=sx;x<ex;x++){
  const i=y*N+x,type=state.tiles[i],px=(x-viewX)*size,py=(y-viewY)*size;
  ctx.fillStyle=colorFor(['hedge','flowers','deadwood','deciduous','conifer','mountain'].includes(type)?'meadow':type,season);ctx.fillRect(px,py,size+.7,size+.7);
- terrainDetail(type,px,py,size,i,season);if(type==='wetland')wetlandFloor(px,py,size,i,season);forest.floor(ctx,state,i,px,py,size,season);
+ terrainDetail(type,px,py,size,i,season);window.RevierBridges.draw(ctx,state,x,y,px,py,size);if(type==='wetland')wetlandFloor(px,py,size,i,season);forest.floor(ctx,state,i,px,py,size,season);
  // Quiet irregular ground shading; no visible tile outlines.
  ctx.fillStyle='rgba(26,50,28,'+(hash(i)*.045)+')';ctx.fillRect(px,py,size+.3,size+.3);
  if(type==='water'){
- for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N||state.tiles[ny*N+nx]==='water')continue;
+ for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N||window.RevierBridges.water(state,nx,ny))continue;
  ctx.fillStyle='rgba(208,211,155,.48)';ctx.fillRect(px+(dx===1?size*.87:0),py+(dy===1?size*.87:0),dx?size*.13:size,dy?size*.13:size)}
  }
  }

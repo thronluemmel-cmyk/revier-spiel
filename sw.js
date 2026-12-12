@@ -1,6 +1,7 @@
-const VERSION='0.51';
+const VERSION='0.52';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/bridges.js",
  "assets/learning-photos/bark-rotbuche.webp",
  "assets/learning-photos/bark-haengebirke.webp",
  "assets/learning-photos/sign-biber.webp",
