@@ -33,3 +33,5 @@
 #app-update-status {font-size:12px;line-height:1.5;color:#c5d1b7}
 @media (max-width:700px) { .expedition-title {padding:9px 12px}.expedition-title strong {font-size:16px}.expedition-top-actions {max-width:54%}#expedition button {padding:8px 10px;font-size:11px;min-height:44px}.expedition-help {bottom:155px;max-width:80%;width:max-content}#expedition-mini {width:86px;height:86px;top:150px;right:12px}#expedition-toast {top:95px;font-size:12px}.expedition-actions {gap:5px}#expedition #expedition-shoot {padding:12px 16px}#expedition-stick {width:112px;height:112px}#expedition-stick span {left:31px;top:31px} }
 @media (max-height:520px) {#expedition-mini {top:90px;width:85px;height:85px}.expedition-title {padding:7px 12px}.expedition-help {display:none}#expedition-stick {width:100px;height:100px}#expedition-stick span {left:25px;top:25px}.expedition-bottom {bottom:12px}}
+
+#expedition #expedition-sneak.active {background:#9aaa72;color:#15291c;border-color:#e6ecc1}

@@ -197,7 +197,7 @@ function stepAnimals(seconds){
  const originals=new Map(state.animals.map(a=>[a.id,a]));
  for(const a of actors){const original=originals.get(a.id);if(!original)continue;
   let m=locomotion.get(a.id);if(!m||m.original!==original){m={original,phase:a.phase,wait:hash(a.id+32)*1.4,dx:hash(a.id+8)>.5?1:-1,moving:false,target:null,turn:0};locomotion.set(a.id,m);}
-  if(a.flee){m.phase+=seconds*15;m.moving=true;m.behavior='flight';continue;}
+  if(original.flee){a.flee=original.flee;m.phase+=seconds*15;m.moving=true;m.behavior='flight';continue;}
   const terrain=state.tiles[Math.floor(a.y)*N+Math.floor(a.x)],person=visitors.positions(state).find(p=>Math.hypot(p.x-a.x,p.y-a.y)<6),isForest=t=>['deciduous','conifer','hedge'].includes(t);
   m.behavior=person?'cover':terrain==='water'&&['stockente','biber','fischotter'].includes(a.kind)?'swim':['deer','hare','damwild','rotwild'].includes(a.kind)&&['field','meadow','flowers','hedge'].includes(terrain)?'feed':a.kind==='boar'&&(a.sex==='f'||state.month-a.bornMonth<12)?'group':m.wait>0?'rest':'roam';
   if(person&&m.wait>0)m.wait=0;
@@ -261,6 +261,16 @@ function stepFlight(seconds){
   if(f.x<f.left-1.5||f.x>f.right+1.5||f.y<f.top-1.5||f.y>f.bottom+1.5)escaped.add(a.id);
  }
  if(!escaped.size)return;
+ for(const a of state.animals)if(escaped.has(a.id)&&a.flee?.reason==='proximity'){
+  const f=a.flee,locations=eco.locations(state,a.kind);
+  if(locations.length){
+   let best=locations[0],distance=-1;
+   for(const i of locations){const d=Math.hypot(i%N+.5-f.hunterX,Math.floor(i/N)+.5-f.hunterY);if(d>distance){distance=d;best=i;}}
+   a.x=best%N+.5;a.y=Math.floor(best/N)+.5;
+  }else{a.x=Math.max(.5,Math.min(N-.5,f.x));a.y=Math.max(.5,Math.min(N-.5,f.y));}
+  delete a.flee;escaped.delete(a.id);
+ }
+ if(!escaped.size){persist();render();return;}
  for(const a of state.animals)if(escaped.has(a.id))state.populations[a.kind]=Math.max(0,state.populations[a.kind]-1);
  state.animals=state.animals.filter(a=>!escaped.has(a.id));persist();render();notify(escaped.size+' Tier(e) haben den Kartenausschnitt verlassen. Keine Abschüsse gezählt.');
 }
@@ -342,7 +352,7 @@ $('tools').innerHTML=TYPES.map(t=>`<button type="button" data-tool="${t[0]}" tit
 $('next').onclick=()=>advance(1);$('year').onclick=()=>advance(12);$('save').onclick=()=>notify(persist()?'Spielstand auf diesem Gerät gespeichert.':'Speichern nicht möglich: Browserspeicher blockiert. Bitte exportieren.');$('load').onclick=()=>{try{let s=migrate(JSON.parse(localStorage.getItem(KEY)));if(!valid(s))throw Error();state=s;setHunting(false);render();notify('Spielstand geladen.'+(migrationRemoved?' '+migrationRemoved+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.':''));migrationRemoved=0}catch{notify('Kein gültiger Spielstand vorhanden.')}};$('reset').onclick=()=>{if(confirm('Die aktuelle Landschaft zurücksetzen?')){state=fresh();setHunting(false);persist();render();notify('Neue Landschaft erstellt.')}};$('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='revier-spielstand.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('import').onchange=async ev=>{let file=ev.target.files[0];if(!file)return;if(file.size>8000000){notify('Datei ist zu groß.');return}try{let s=migrate(JSON.parse(await file.text()));if(!valid(s))throw Error();state=s;setHunting(false);eco.reconcile(state);persist();render();notify('Spielstand importiert.'+(migrationRemoved?' '+migrationRemoved+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.':''));migrationRemoved=0}catch{notify('Ungültiger Spielstand.')}ev.target.value=''};RevierTransfer.init({snapshot:()=>{if(!persist())throw Error('Speichern fehlgeschlagen');return JSON.stringify(state);},prepare:raw=>{const next=migrate(JSON.parse(raw));if(!valid(next))throw Error('Ungültiger Spielstand');world.ensure(next);forest.ensure(next);armory.ensure(next);study.ensure(next);return next;},summary:s=>{const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];return months[s.month%12]+' · Jahr '+(1+Math.floor(s.month/12))+' · '+Object.values(s.populations).reduce((a,b)=>a+b,0)+' Tiere · '+s.tiles.filter(t=>t!=='meadow').length+' gestaltete Felder';},apply:next=>{const previous=JSON.stringify(state);localStorage.setItem('revier-before-transfer-v1',previous);localStorage.setItem(KEY,JSON.stringify(next));state=next;setHunting(false);render();},restore:()=>{const raw=localStorage.getItem('revier-before-transfer-v1'),next=migrate(JSON.parse(raw));if(!valid(next))throw Error('Sicherung ungültig');world.ensure(next);forest.ensure(next);armory.ensure(next);localStorage.setItem(KEY,JSON.stringify(next));state=next;setHunting(false);render();}});armory.init({getState:()=>state,persist});window.RevierLearning.init({isLearning:()=>learning,notify});study.init({getState:()=>state,isLearning:()=>learning,persist,notify,startSearch:()=>{if(!inspect)$('inspect').click();notify('Spurensuche aktiv: Markierte Spuren auf der Karte antippen oder im Feldnotizbuch öffnen.');},focusTrace:t=>{viewX=t.x-V/(S*zoom)/2;viewY=t.y-V/(S*zoom)/2;clampView();draw();updateView();}});window.RevierGame={
  getState:()=>state, origin:()=>({x:viewX+V/(S*zoom)/2,z:viewY+V/(S*zoom)/2}),
  persist, notify, render,
- tick:seconds=>{world.step(state,seconds);life.step(state);visitors.step(state,seconds);stepAnimals(seconds);stepFlight(seconds);},
+ tick:(seconds,hunter)=>{const startled=window.RevierWildlifeAwareness?.startleWildlife(state,hunter)||[];if(startled.length)notify(startled.length+' Tier(e) haben dich bemerkt und flüchten.');world.step(state,seconds);life.step(state);visitors.step(state,seconds);stepAnimals(seconds);stepFlight(seconds);return startled.length;},
  shoot:(id,x,z,onMiss)=>{const a=state.animals.find(a=>a.id===id);resolveShot(a?{actor:a,kind:a.kind,wx:a.x,wy:a.y}:null,x,z,onMiss);},
  observe:id=>{const a=state.animals.find(a=>a.id===id);if(!a)return 'Kein Tier anvisiert.';const spec=eco.byKind[a.kind];if(!learning)return spec.name+' · Jagdschein-Lernmodus ausgeschaltet.';study.observe(a,locomotion.get(id)?.behavior||'rest');const r=hunt.check(a,state.month);return spec.name+' · '+r.label+' · '+(r.open?'Jagdzeit im Spielkalender':'Keine offene Jagdzeit')+' · '+r.period;},
  focus:(x,z)=>{viewX=x-V/(S*zoom)/2;viewY=z-V/(S*zoom)/2;clampView();render();updateView();},

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..');let release='0.33',broken=false;
+const ROOT=path.resolve(__dirname,'..');let release='0.34',broken=false;
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(!pathname.startsWith('/revier-spiel/')){res.statusCode=404;res.end();return;}
@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
  if(broken&&relative==='assets/expedition-model.mjs'){res.statusCode=503;res.end();return;}
  try {
   let content=fs.readFileSync(file);const ext=path.extname(file);
-  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.33',release));
+  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.34',release));
   const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
   res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(content);
  } catch {res.statusCode=404;res.end();}
@@ -32,7 +32,7 @@ function fixture(){
  s.expeditionPosition={x:40.3,z:40.3,yaw:1};api.focus(106.3,106.3);
  const prepare=api.prepare;api.prepare=()=>{prepare();const deer=s.animals.find(a=>a.kind==='deer');deer.x=106.3;deer.y=102.3;};
  // Freeze ecology so raycast checks have a repeatable, stationary target.
- api.tick=()=>{};
+ api.originalTick=api.tick;api.tick=()=>{};
 }
 (async()=>{
  let browser;
@@ -115,6 +115,11 @@ function fixture(){
   const tablet=await touch.newPage();tablet.on('pageerror',e=>errors.push(e.message));
   await tablet.goto(URL);await tablet.waitForFunction(()=>window.RevierExpedition);await tablet.evaluate(fixture);
   await tablet.locator('#expedition-open').tap();await tablet.waitForFunction(()=>window.RevierExpedition.active);
+  const walkSpeed=await tablet.evaluate(()=>window.RevierExpedition.view.speed);
+  await tablet.locator('#expedition-sneak').tap();
+  assert.equal(await tablet.locator('#expedition-sneak').getAttribute('aria-pressed'),'true');
+  assert((await tablet.evaluate(()=>window.RevierExpedition.view.speed))<walkSpeed);
+  await tablet.locator('#expedition-sneak').tap();
   const stick=await tablet.locator('#expedition-stick').boundingBox();const cdp=await touch.newCDPSession(tablet);
   const a={x:stick.x+stick.width/2,y:stick.y+stick.height/2,id:1},b={x:760,y:350,id:2};
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
@@ -143,26 +148,64 @@ function fixture(){
   assert.equal(await tablet.evaluate(()=>window.RevierGame.getState().expeditionPosition.z),reopenedEntry.z);
   await tablet.locator('#expedition-exit').tap();assert.deepEqual(errors,[]);await touch.close();
   console.log('PASS tablet right/left swipes, zoom sensitivity, stable fullscreen and map-based re-entry');
+  const concurrent=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'});
+  const fingers=await concurrent.newPage();fingers.on('pageerror',e=>errors.push(e.message));
+  await fingers.goto(URL);await fingers.waitForFunction(()=>window.RevierExpedition);await fingers.evaluate(fixture);
+  await fingers.locator('#expedition-open').tap();
+  await fingers.waitForFunction(()=>document.querySelector('#expedition-target').textContent.includes('Reh'));
+  const input=await concurrent.newCDPSession(fingers),lookFinger={x:780,y:380,id:21};
+  const fire=await fingers.locator('#expedition-shoot').boundingBox(),fireFinger={x:fire.x+fire.width/2,y:fire.y+fire.height/2,id:22};
+  const harvested=await fingers.evaluate(()=>window.RevierGame.getState().harvest.deer);
+  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[lookFinger]});
+  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[lookFinger,fireFinger]});
+  // The target must be hit before either touch is released.
+  await fingers.waitForFunction(()=>document.querySelector('#hunt-result').open);
+  assert.equal(await fingers.evaluate(()=>window.RevierGame.getState().harvest.deer),harvested+1);
+  await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await fingers.locator('#hunt-result-close').tap();await fingers.waitForFunction(()=>!document.querySelector('#hunt-result').open);
+  // A non-modal shot must keep the original look gesture alive and fire once.
+  await fingers.evaluate(()=>{window.RevierGame.shoot=()=>window.touchShots=(window.touchShots||0)+1;});
+  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[lookFinger]});
+  await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[lookFinger,fireFinger]});
+  await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[fireFinger]});
+  await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...lookFinger,x:lookFinger.x+40}]});
+  await fingers.waitForFunction(()=>{window.RevierExpedition.save();return window.RevierGame.getState().expeditionPosition.yaw>.1;});
+  assert.equal(await fingers.evaluate(()=>window.touchShots),1);
+  assert((await fingers.evaluate(()=>window.RevierGame.getState().expeditionPosition.yaw))>.1);
+  await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await fingers.locator('#expedition-exit').tap();
+  console.log('PASS secondary finger fires before releasing aim; non-modal shot preserves the look gesture');
+  await fingers.reload();await fingers.waitForFunction(()=>window.RevierExpedition);await fingers.evaluate(fixture);
+  const aware=await fingers.evaluate(()=>{
+   const api=window.RevierGame,s=api.getState();const a=s.animals.find(a=>a.kind==='deer');a.x=106.3;a.y=102.3;
+   const before=s.populations.deer,harvest=s.harvest.deer;
+   api.originalTick(.01,{x:106.3,z:106.3,sneaking:true});const quiet=!a.flee;
+   api.originalTick(.1,{x:106.3,z:106.3,sneaking:false});const fled=!!a.flee,moved=a.flee?.y<102.3;
+   a.flee.x=214;api.originalTick(.01);return {quiet,fled,moved,settled:!a.flee,before,after:s.populations.deer,harvest,harvestAfter:s.harvest.deer};
+  });
+  assert(aware.quiet&&aware.fled&&aware.moved&&aware.settled);assert.equal(aware.before,aware.after);assert.equal(aware.harvest,aware.harvestAfter);
+  await concurrent.close();assert.deepEqual(errors,[]);
+  console.log('PASS real simulation: sneaking allows closer approach, walking startles, escape preserves population and harvest');
   const pwa=await browser.newContext({viewport:{width:800,height:600}}),app=await pwa.newPage();app.on('pageerror',e=>errors.push(e.message));
   await app.goto(URL);await app.waitForFunction(()=>window.RevierExpedition);
   await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierGame.persist();});
   await app.evaluate(()=>navigator.serviceWorker.ready);await app.waitForFunction(()=>!!navigator.serviceWorker.controller);
   assert.equal(await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new URL(r.scope).pathname;}),'/revier-spiel/');
-  release='0.34';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+  release='0.35';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.33/);
+  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.34/);
   await app.evaluate(()=>{window.savedUpdate=window.RevierBeforeUpdate;window.RevierBeforeUpdate=()=>false;});
   await app.locator('#update-install').click();assert.match(await app.locator('#update-message').textContent(),/konnte nicht gespeichert/);
-  assert.match(await app.locator('header .edition').textContent(),/0\.33/);
+  assert.match(await app.locator('header .edition').textContent(),/0\.34/);
   await app.evaluate(()=>{window.RevierBeforeUpdate=window.savedUpdate;});
   await Promise.all([app.waitForEvent('load'),app.locator('#update-install').click()]);
-  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.34'));
+  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.35'));
   assert.equal(await app.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition.yaw),.4);
   console.log('PASS GitHub subpath, waiting update, blocked save, explicit activation and preserved save');
-  release='0.35';broken=true;
+  release='0.36';broken=true;
   await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting;});
-  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.34/);broken=false;
+  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.35/);broken=false;
   console.log('PASS incomplete release keeps the previous offline shell');
   await pwa.setOffline(true);await app.reload();await app.waitForFunction(()=>window.RevierExpedition);
   await app.locator('#expedition-open').click();await app.waitForFunction(()=>window.RevierExpedition.active);
