@@ -42,3 +42,17 @@ export function distanceToSegment(p, a, b) {
 export function personInLine(people, origin, target) {
   return people.some(p => distanceToSegment({x: p.x, z: p.y}, origin, target) <= 10);
 }
+
+// Dragging follows the finger; zoom reduces angular motion for precise aiming.
+export const ZOOMS = [1, 2, 4];
+export const EYE_HEIGHT = .75;
+export function changeLook(yaw, pitch, dx, dy, zoom = 1) {
+  return {yaw: yaw + dx * .0045 / zoom, pitch: clamp(pitch - dy * .0035 / zoom, -1.25, 1.25)};
+}
+export function lookDirection(yaw, pitch) {
+  const horizontal = Math.cos(pitch);
+  return {x: Math.sin(yaw) * horizontal, y: Math.sin(pitch), z: -Math.cos(yaw) * horizontal};
+}
+export function zoomFov(zoom, base = 62) {
+  return 2 * Math.atan(Math.tan(base * Math.PI / 360) / zoom) * 180 / Math.PI;
+}

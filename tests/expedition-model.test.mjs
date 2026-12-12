@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {walkable,move,spawn,personInLine,SIZE} from '../assets/expedition-model.mjs';
+import {walkable,move,spawn,personInLine,SIZE,changeLook,lookDirection,zoomFov,ZOOMS} from '../assets/expedition-model.mjs';
 const world=()=>({tiles:Array(SIZE*SIZE).fill('meadow')});
 test('world edges, non-finite coordinates, water and rocks cannot be walked through',()=>{
  const s=world();s.tiles[10*SIZE+10]='water';s.tiles[10*SIZE+11]='mountain';
@@ -29,4 +29,20 @@ test('people near the shooter, target or intervening line block the shot',()=>{
  for(const p of [{x:0,y:8},{x:30,y:8},{x:15,y:9.99}])assert(personInLine([p],a,b));
  assert.equal(personInLine([{x:15,y:10.1}],a,b),false);
  assert(personInLine([{x:2,y:2}],a,a));
+});
+
+test('left and right swipes turn the eye in the same direction, at every zoom',()=>{
+ for(const zoom of ZOOMS){
+  const left=changeLook(0,0,-40,0,zoom),right=changeLook(0,0,40,0,zoom);
+  assert(lookDirection(left.yaw,left.pitch).x<0);
+  assert(lookDirection(right.yaw,right.pitch).x>0);
+  assert(lookDirection(...Object.values(changeLook(0,0,0,-40,zoom))).y>0);
+ }
+ assert.equal(changeLook(0,0,40,0,4).yaw,changeLook(0,0,40,0,1).yaw/4);
+});
+test('zoom magnifies around the same sight line by exactly two and four',()=>{
+ const base=Math.tan(zoomFov(1)*Math.PI/360);
+ for(const zoom of ZOOMS)assert(Math.abs(base/Math.tan(zoomFov(zoom)*Math.PI/360)-zoom)<1e-10);
+ const d=lookDirection(.9,-.3);assert(Math.abs(Math.hypot(d.x,d.y,d.z)-1)<1e-10);
+ assert(changeLook(0,0,0,-100000).pitch<Math.PI/2);
 });

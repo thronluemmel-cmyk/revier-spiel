@@ -1,19 +1,25 @@
-# REVIER – Deine Wildnis · Version 0.31
+# REVIER – Deine Wildnis · Version 0.32
 
-Im vorhandenen Revier zu Fuß jagen und erkunden: Minecraft-inspirierte Blockgrafik,
-Third-Person-Kamera, Touch-Joystick und freie Kameradrehung. Landschaft, Tiere,
-Ausrüstung, Jagdzeit-Lernhinweise und Abschussliste bleiben mit der Karte verbunden.
+**Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
+Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
+Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
 
-## Neu: Jagen gehen
+## Einstieg und Zielen
 
-- **Jagen gehen · 3D** öffnet die Landschaft am gespeicherten Standort oder im aktuellen Kartenausschnitt.
-- iPad/iPhone: links mit dem Joystick laufen; mit einem zweiten Finger auf der Landschaft die Kamera drehen.
-- Computer: WASD/Pfeiltasten laufen, Ziehen dreht die Kamera, Mausrad verändert den Kameraabstand, Umschalt läuft schneller.
-- Fadenkreuz auf ein Tier richten: **Ansprechen** zeigt Art und Lernhinweis, **Spielschuss** nutzt die bestehende Jagdauswertung. **Zielen** rückt die Kamera näher an die Schulter.
+- Der Einstieg liegt bei jedem Öffnen in der **Mitte des gerade sichtbaren Kartenausschnitts**.
+  Eine frühere Jagdposition hat keinen Vorrang. Verschiebe zuerst die Karte zum gewünschten Bereich.
+- Ist der Mittelpunkt Wasser, Fels oder ein Baumstamm, wird der nächste begehbare Punkt gewählt.
+- Beim Verlassen bleibt die Karte auf deiner zuletzt erreichten Position zentriert.
+- iPad/iPhone: links mit dem Joystick laufen; rechts auf der Landschaft wischen, um dich umzusehen.
+  Links wischen dreht nach links, rechts wischen nach rechts. Beide Finger können gleichzeitig arbeiten.
+- **Zoom 1× / 2× / 4×** schaltet die Vergrößerung durch. Beim Zoomen bewegt sich der Blick feiner.
+  Der Zoom vergrößert um dasselbe Fadenkreuz und versetzt die Kamera nicht.
+- **Zielen** schaltet direkt auf 2× bzw. zurück auf 1×. Am Computer ändert auch das Mausrad den Zoom.
+- Computer: WASD/Pfeiltasten laufen, Ziehen dreht den Blick, Umschalt läuft schneller.
+- **Ansprechen** zeigt Art und Lernhinweis. **Spielschuss** oder Leertaste nutzt die bisherige Jagdauswertung.
+  **Ausrüstung** öffnet die Waffen-/Munitionsauswahl. **Zurück zur Karte** oder Escape beendet den Jagdmodus.
 - Wasser, Berge und Baumstämme begrenzen das Laufen. Bäume und Hügel verdecken Tiere.
 - Spaziergänger an der Figur, am Ziel und entlang der Schusslinie blockieren den Spielschuss.
-- **Ausrüstung** öffnet die bisherige Waffen-/Munitionsauswahl. **Zurück zur Karte** oder Escape speichert den Standort.
-- Die Kamera bleibt hinter der Figur. Es werden keine neuen Tiere oder Landschaften als Ersatz für den Spielstand erzeugt.
 
 Das ist eine stilisierte Spielansicht: Größen, Laufgeschwindigkeit und sichtbare Entfernungen sind vereinfacht.
 Bis zu 80 nahe Tiere werden gleichzeitig in 3D dargestellt; die Revierbestände gelten weiterhin für die ganze Karte.
@@ -55,8 +61,9 @@ npm run test:browser
 ```
 
 Die Browserprüfungen decken den GitHub-Pages-Unterpfad, einen 3D-Treffer mit Speicherung,
-Spaziergängerschutz, gleichzeitiges Touch-Laufen und Drehen, Wiederherstellung des Standorts,
-Update 0.31 → 0.32 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
+Spaziergängerschutz, First-Person-Augenposition, 1×/2×/4×-Zoom, Wischrichtung,
+gleichzeitiges Touch-Laufen und Drehen, Einstieg nach Verschieben der echten Karte,
+Update 0.32 → 0.33 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
 und Offline-Start ab. Touch wird in Chromium emuliert; ein echter iPad-/Safari-Test steht aus.
 
 Für ein Release müssen die Versionsnummern in `sw.js`, `assets/app-update.js`, `index.html`
