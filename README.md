@@ -1,8 +1,20 @@
-# REVIER – Deine Wildnis · Version 0.36
+# REVIER – Deine Wildnis · Version 0.37
 
 **Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
 Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
 Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
+
+## Wasser und Felsen
+
+Gewässer haben eine zusammenhängende blaue Oberfläche mit langsam bewegten Wellen und
+Lichtreflexen. Helle Sandkanten, Schaumlinien und kleine Steine
+markieren den Übergang zum Land. Unregelmäßige, gedrehte Felsbrocken ersetzen die Würfel,
+mit mehreren Größen, Schattierungen und einzelnen Moospolstern.
+Die sichtbare Felsgeometrie wird auch für die Sicht- und Trefferprüfung verwendet.
+Die bisherigen Wasser-/Bergfelder bleiben für Bewegung gesperrt.
+`npm run test:graphics` prüft Wasserbewegung bei eingefrorener Spielzeit, Shader-Kompilierung
+und erneuten Eintritt in die Jagdansicht. Die bisherigen Browserprüfungen prüfen weiterhin
+verdeckte Ziele hinter Felsen.
 
 ## Waldgrafik, Uhr und Nachtjagd
 
@@ -131,7 +143,7 @@ Medaille und Abzug, Sicherung und Wiederherstellung, Speicherfehler, Wertungsexp
 Schleichen und Flucht ohne Bestandsverlust sowie den GitHub-Pages-Unterpfad und einen 3D-Treffer mit Speicherung,
 Spaziergängerschutz, First-Person-Augenposition, 1×/2×/4×-Zoom, Wischrichtung,
 gleichzeitiges Touch-Laufen und Drehen, Einstieg nach Verschieben der echten Karte,
-Update 0.36 → 0.37 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
+Update 0.37 → 0.38 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
 und Offline-Start ab. Touch wird in Chromium emuliert; ein echter iPad-/Safari-Test steht aus.
 
 Für ein Release müssen die Versionsnummern in `sw.js`, `assets/app-update.js`, `index.html`

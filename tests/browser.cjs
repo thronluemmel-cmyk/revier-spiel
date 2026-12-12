@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..');let release='0.36',broken=false;
+const ROOT=path.resolve(__dirname,'..');let release='0.37',broken=false;
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(!pathname.startsWith('/revier-spiel/')){res.statusCode=404;res.end();return;}
@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
  if(broken&&relative==='assets/expedition-model.mjs'){res.statusCode=503;res.end();return;}
  try {
   let content=fs.readFileSync(file);const ext=path.extname(file);
-  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.36',release));
+  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.37',release));
   const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
   res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(content);
  } catch {res.statusCode=404;res.end();}
@@ -264,21 +264,21 @@ function fixture(){
   await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierGame.persist();});
   await app.evaluate(()=>navigator.serviceWorker.ready);await app.waitForFunction(()=>!!navigator.serviceWorker.controller);
   assert.equal(await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new URL(r.scope).pathname;}),'/revier-spiel/');
-  release='0.37';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+  release='0.38';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.36/);
+  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.37/);
   await app.evaluate(()=>{window.savedUpdate=window.RevierBeforeUpdate;window.RevierBeforeUpdate=()=>false;});
   await app.locator('#update-install').click();assert.match(await app.locator('#update-message').textContent(),/konnte nicht gespeichert/);
-  assert.match(await app.locator('header .edition').textContent(),/0\.36/);
+  assert.match(await app.locator('header .edition').textContent(),/0\.37/);
   await app.evaluate(()=>{window.RevierBeforeUpdate=window.savedUpdate;});
   await Promise.all([app.waitForEvent('load'),app.locator('#update-install').click()]);
-  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.37'));
+  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.38'));
   assert.equal(await app.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition.yaw),.4);
   console.log('PASS GitHub subpath, waiting update, blocked save, explicit activation and preserved save');
-  release='0.38';broken=true;
+  release='0.39';broken=true;
   await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting;});
-  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.37/);broken=false;
+  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.38/);broken=false;
   console.log('PASS incomplete release keeps the previous offline shell');
   await pwa.setOffline(true);await app.reload();await app.waitForFunction(()=>window.RevierExpedition);
   await app.locator('#expedition-open').click();await app.waitForFunction(()=>window.RevierExpedition.active);
