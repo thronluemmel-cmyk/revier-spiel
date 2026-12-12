@@ -1,8 +1,26 @@
-# REVIER – Deine Wildnis · Version 0.34
+# REVIER – Deine Wildnis · Version 0.35
 
 **Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
 Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
 Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
+
+## Medaillen und Beispielkarte
+
+- Je bejagbarer Wildart: **Bronze ab 5**, **Silber ab 15**, **Gold ab 30** Wertungspunkten.
+- Ein tatsächlicher Abschuss in der im Spiel geprüften Jagdzeit zählt **+1**, außerhalb **−1**.
+  Die Prüfung berücksichtigt dieselbe Art, Altersklasse, Geschlecht und denselben Spielmonat wie die bisherige Jagdauswertung.
+- Abzüge können Punkte unter null und eine Medaille wieder unter ihre Grenze bringen.
+  Arten ohne reguläre Jagdzeit geben keine Medaillen, ihre Fehlabschüsse zählen als Abzug in der Gesamtwertung.
+- Die Abschussliste bleibt die tatsächliche Zahl entnommener Tiere. Medaillen beruhen auf einer separaten Nettowertung.
+  Die Wertung beginnt mit diesem Update: ältere Abschüsse haben keine gespeicherten Jagdzeitdaten und werden nicht rückwirkend angerechnet.
+- Wertung und Medaillen gehören zum jeweiligen Spielstand und bleiben bei Speichern, Export/Import und Geräteübertragung erhalten.
+- Auf einer leeren Karte erscheint die Wahl **Beispielkarte auswählen** / **Leer beginnen**.
+  Später ist die Beispielkarte unter **Simulation** erreichbar.
+- Das **Mischrevier am Waldsee** gestaltet exakt **6.742 von 44.944 Feldern** (gerundet 15 %).
+  Wald, See, Uferzone, Wege, Hecken, Blumenwiesen und Acker bilden ein direkt nutzbares Revier.
+  Es beginnt im September mit durch das vorhandene Habitatmodell begrenzten Tierbeständen und leerer Wertung.
+- Vor dem Ersetzen wird der aktuelle Spielstand lokal gesichert. Ohne erfolgreiche Sicherung wird nichts ersetzt.
+  **Vorheriges Revier wiederherstellen** bringt Landschaft und Wertung zurück. Beim Ersetzen eines gestalteten Reviers erscheint eine Bestätigung.
 
 ## Pirsch und Bedienung
 
@@ -79,11 +97,12 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Die Browserprüfungen decken Schießen mit einem zweiten aufgelegten Finger, fortgesetztes Umsehen,
+Die Browserprüfungen decken Beispielkartenauswahl, Vorschau ohne Änderung, Bestandsinitialisierung,
+Medaille und Abzug, Sicherung und Wiederherstellung, Speicherfehler, Wertungsexport/-import sowie Schießen mit einem zweiten aufgelegten Finger, fortgesetztes Umsehen,
 Schleichen und Flucht ohne Bestandsverlust sowie den GitHub-Pages-Unterpfad und einen 3D-Treffer mit Speicherung,
 Spaziergängerschutz, First-Person-Augenposition, 1×/2×/4×-Zoom, Wischrichtung,
 gleichzeitiges Touch-Laufen und Drehen, Einstieg nach Verschieben der echten Karte,
-Update 0.34 → 0.35 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
+Update 0.35 → 0.36 mit manueller Freigabe, fehlgeschlagenes Speichern, unvollständiges Update
 und Offline-Start ab. Touch wird in Chromium emuliert; ein echter iPad-/Safari-Test steht aus.
 
 Für ein Release müssen die Versionsnummern in `sw.js`, `assets/app-update.js`, `index.html`

@@ -1,0 +1,18 @@
+.rewards-panel,.starter-intro {margin:16px 0;padding:16px;border:1px solid #536a49;border-radius:12px;background:#20372a;color:#ecf0dd}
+.rewards-panel h2,.starter-intro h2 {margin-top:0}
+#reward-summary {font-weight:700;color:#e1d59d}
+#reward-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.reward-card {display:flex;align-items:center;gap:12px;background:#172b23;border:1px solid #4b6147;border-radius:10px;padding:12px;min-width:0}
+.reward-card h3 {margin:0 0 3px;font-size:15px}.reward-card p {margin:4px 0;font-size:12px}.reward-card small {font-size:11px;color:#c5d0b9}
+.reward-card>div {min-width:0;flex:1}.reward-medal {width:52px;min-width:42px;height:68px;flex-shrink:0}.reward-card.unearned .reward-medal {opacity:.55}
+.reward-card progress {display:block;width:100%;height:8px;margin:6px 0;accent-color:#cdbb78}.reward-card.bronze {border-color:#9c724c}.reward-card.silver {border-color:#b7c1bf}.reward-card.gold {border-color:#d6b44b}
+#reward-shot {padding:12px;border:1px solid #66805a;border-radius:9px;background:#e8efd9;color:#20382a;font-weight:600;line-height:1.6}
+#reward-shot[hidden],.starter-intro[hidden] {display:none}
+.starter-intro .starter-actions {display:flex;gap:8px;flex-wrap:wrap}.starter-intro button {width:auto;min-height:44px;margin:0}
+#starter-dialog {width:min(760px,94vw);max-height:92dvh;background:#20372a;color:#ecf0dd;border:1px solid #8da376;border-radius:14px;padding:20px}
+.starter-layout {display:grid;grid-template-columns:minmax(180px,1fr) 1.15fr;gap:20px;align-items:center}
+#starter-preview {width:100%;height:auto;max-width:330px;image-rendering:pixelated;border:1px solid #aeb995;border-radius:8px}
+#starter-apply {background:#d7c58b;color:#213b2a;font-weight:700;min-height:46px}
+#starter-status {line-height:1.5;color:#e4d59e;min-height:1.5em}
+#starter-restore[hidden] {display:none}
+@media (max-width:700px){#reward-cards {grid-template-columns:1fr}.starter-layout {grid-template-columns:1fr}#starter-preview {max-width:260px;justify-self:center}.reward-card {padding:10px}.rewards-panel,.starter-intro {padding:12px}}
