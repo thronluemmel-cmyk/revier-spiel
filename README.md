@@ -1,4 +1,4 @@
-# REVIER – Deine Wildnis · Version 0.41
+# REVIER – Deine Wildnis · Version 0.42
 
 **Jagen gehen** öffnet dein vorhandenes Revier. In der Jagdansicht kannst du jederzeit
 mit **Zu Third Person** und **Zu First Person** zwischen beiden Perspektiven wechseln.
@@ -12,6 +12,17 @@ bei sehr wenig Platz wird die eigene Figur ausgeblendet. In Third Person wird di
 zusätzlich von der Figur zum anvisierten Punkt geprüft. Ein Blick der Kamera über ein Hindernis
 ermöglicht dadurch keinen Spielschuss durch die Deckung.
 Beide Joystick-Modi, 1×/2×/4×-Zoom und die Jagdhütte mit Lerntrainer funktionieren in beiden Ansichten.
+
+## Revierkarte beim Jagen
+
+Die Mini-Map links oben antippen oder anklicken, um die gesamte Revierkarte groß zu öffnen.
+Der blaue Pfeil zeigt deinen tatsächlichen Standort und die Blickrichtung in beiden Perspektiven.
+Die Jagdhütte ist mit einem Hüttensymbol markiert. Norden bleibt oben; Legende, Feldkoordinaten
+und ein 100-Meter-Raster helfen bei der Orientierung. Die Karte passt sich an Hochformat,
+Querformat und den Vollbildmodus an und funktioniert auch offline.
+Mit **Schließen ×** oder Escape kehrst du zur Mini-Map und derselben Jagdansicht zurück.
+Während die große Karte geöffnet ist, pausieren Bewegung und Spielzeit.
+Position, Perspektive, Zoom und Joystick-Modus bleiben erhalten; die Karte bearbeitet das Revier nicht.
 
 ## Einhändig steuern und Jagdschein lernen
 
@@ -195,6 +206,7 @@ npx playwright install chromium
 npm run test:browser
 npm run test:learning
 npm run test:perspective
+npm run test:map
 ```
 
 Die Lernprüfung kontrolliert beide Touch-Steuerungen einschließlich gespeicherter Auswahl und Wechsel,

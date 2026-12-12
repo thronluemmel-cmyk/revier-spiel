@@ -14,7 +14,7 @@ dialog.setAttribute('aria-label', 'Jagen gehen – dein Revier in 3D');
 dialog.innerHTML = `
  <canvas class="expedition-scene" tabindex="0" aria-label="First-Person-Revieransicht. WASD oder Pfeiltasten zum Laufen, Ziehen zum Umsehen."></canvas>
  <div class="expedition-top">
- <canvas id="expedition-mini" width="212" height="212" aria-label="Dein Standort im Revier"></canvas>
+ <button id="expedition-map-open" type="button" title="Revierkarte vergrößern" aria-label="Revierkarte vergrößern" aria-haspopup="dialog" aria-controls="expedition-map-dialog"><canvas id="expedition-mini" width="212" height="212" aria-hidden="true"></canvas><span class="expedition-map-expand" aria-hidden="true">⛶</span></button>
  <div class="expedition-status">
  <div class="expedition-top-actions"><button id="expedition-perspective" type="button">Zu Third Person</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
  <label class="expedition-steering" for="expedition-steering">Steuerknüppel<select id="expedition-steering"><option value="turn">Einhändig · drehen</option><option value="strafe">Klassisch · seitwärts</option></select></label>
@@ -25,9 +25,17 @@ dialog.innerHTML = `
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
  <p class="expedition-help"><span id="expedition-stick-help"></span> · rechts ziehen zum Zielen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
  <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Steuerknüppel: oben und unten laufen, links und rechts drehen"><span></span></div>
- <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button></div></div>`;
+ <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-shoot" type="button">Spielschuss</button></div></div>
+ <dialog id="expedition-map-dialog" aria-labelledby="expedition-map-title">
+  <div class="expedition-map-head"><h2 id="expedition-map-title">Deine Revierkarte</h2><span class="expedition-map-north" aria-label="Norden ist oben">N ↑</span><button id="expedition-map-close" type="button">Schließen ×</button></div>
+  <div id="expedition-map-area"><canvas id="expedition-map" role="img" aria-label="Gesamtes Revier mit deinem Standort, Blickrichtung und Jagdhütte"></canvas></div>
+  <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span>Raster: 100 m</span></div></div>
+ </dialog>`;
 document.body.append(dialog);
 const canvas = dialog.querySelector('.expedition-scene');
+const mapDialog=$('expedition-map-dialog'),largeMap=$('expedition-map'),mapArea=$('expedition-map-area');
+const navigationBase=document.createElement('canvas');navigationBase.width=navigationBase.height=SIZE;
+const navigationContext=navigationBase.getContext('2d');
 const palette = {meadow:0x8eaa64,deciduous:0x617445,conifer:0x50684a,water:0x4a98b0,field:0xc2aa63,mountain:0x8c9289,hedge:0x6d8b50,wetland:0x7d8960,path:0xbfa77d,deadwood:0x7c825b,flowers:0x9caf69};
 const boxGeometry = new THREE.BoxGeometry(1,1,1);
 const shapes={box:boxGeometry,trunk:new THREE.CylinderGeometry(.5,.6,1,7),branch:new THREE.CylinderGeometry(.4,.5,1,6),cone:new THREE.ConeGeometry(.5,1,9),round:new THREE.SphereGeometry(.5,9,7),rock:new THREE.IcosahedronGeometry(.5,1),water:new THREE.PlaneGeometry(1,1,6,6).rotateX(-Math.PI/2)};
@@ -331,10 +339,46 @@ function setZoom(level) {
 function toast(text,ms=5500) {$('expedition-toast').textContent=text;toastUntil=performance.now()+ms;}
 function clearInput() {keys.clear();joystick.x=joystick.z=0;joystick.pointer=null;look.pointer=null;document.querySelector('#expedition-stick span').style.transform='';}
 function paused() {return document.hidden||document.querySelector('dialog[open]:not(#expedition)')!==null;}
-function mini() {
- const s=api.getState(),image=miniature.createImageData(SIZE,SIZE);
+function drawNavigationMap(ctx,size,large=false){
+ const s=api.getState(),image=navigationContext.createImageData(SIZE,SIZE);
  for(let i=0;i<s.tiles.length;i++){const c=palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
- miniature.putImageData(image,0,0);if(s.cabin){miniature.fillStyle='#e7c370';miniature.fillRect(s.cabin.x-2,s.cabin.z-2,5,5);}miniature.save();miniature.translate(position.x,position.z);miniature.rotate(yaw);miniature.fillStyle='#fff4c4';miniature.strokeStyle='#213e2b';miniature.lineWidth=1.5;miniature.beginPath();miniature.moveTo(0,-6);miniature.lineTo(-4,5);miniature.lineTo(4,5);miniature.closePath();miniature.fill();miniature.stroke();miniature.restore();
+ navigationContext.putImageData(image,0,0);
+ const padding=large?18:0,inner=size-padding*2,scale=inner/SIZE;
+ ctx.fillStyle='#14271f';ctx.fillRect(0,0,size,size);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(navigationBase,padding,padding,inner,inner);
+ if(large){
+  ctx.strokeStyle='#ffffff24';ctx.lineWidth=.5;ctx.beginPath();
+  for(let n=10;n<SIZE;n+=10){const point=padding+n*scale;ctx.moveTo(point,padding);ctx.lineTo(point,size-padding);ctx.moveTo(padding,point);ctx.lineTo(size-padding,point);}ctx.stroke();
+ }
+ if(s.cabin){
+  const x=padding+(s.cabin.x+.5)*scale,z=padding+(s.cabin.z+.5)*scale;
+  if(large){ctx.fillStyle='#f0ce7d';ctx.beginPath();ctx.arc(x,z,11,0,Math.PI*2);ctx.fill();window.RevierCabin.drawMap(ctx,s,x,z+5,16);}
+  else{ctx.fillStyle='#e7c370';ctx.fillRect(s.cabin.x-2,s.cabin.z-2,5,5);}
+ }
+ ctx.save();ctx.translate(padding+position.x*scale,padding+position.z*scale);
+ if(large){ctx.fillStyle='#14271fe6';ctx.strokeStyle='#fff9';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.stroke();}
+ ctx.rotate(yaw);ctx.fillStyle=large?'#7fd4ff':'#fff4c4';ctx.strokeStyle='#213e2b';ctx.lineWidth=large?2:1.5;
+ const radius=large?10:6;ctx.beginPath();ctx.moveTo(0,-radius);ctx.lineTo(-radius*.67,radius*.83);ctx.lineTo(radius*.67,radius*.83);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+function drawLargeMap(){
+ if(!mapDialog.open||!position)return;
+ const size=Math.floor(Math.min(mapArea.clientWidth,mapArea.clientHeight));if(size<80)return;
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ largeMap.style.width=largeMap.style.height=size+'px';largeMap.width=largeMap.height=Math.round(size*ratio);
+ const ctx=largeMap.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);drawNavigationMap(ctx,size,true);
+ const directions=['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'];
+ const direction=directions[(Math.round(yaw/(Math.PI/4))%8+8)%8];
+ $('expedition-map-location').textContent=`Du bist hier: Feld ${Math.floor(position.x)+1} / ${Math.floor(position.z)+1} · Blick nach ${direction}`;
+}
+function openMap(){
+ if(!active||paused())return;clearInput();mapDialog.showModal();drawLargeMap();
+}
+function closeMap(){if(mapDialog.open)mapDialog.close();}
+mapDialog.addEventListener('cancel',event=>{event.preventDefault();closeMap();});
+mapDialog.addEventListener('close',()=>{clearInput();if(active)$('expedition-map-open').focus({preventScroll:true});});
+new ResizeObserver(drawLargeMap).observe(mapArea);
+function mini() {
+ const s=api.getState();drawNavigationMap(miniature,SIZE);
  const clock=window.RevierHuntingClock.current(s);$('expedition-date').textContent=clock.text;
  $('expedition-night-info').textContent=(clock.night?'Gesetzliche Nachtzeit':'Außerhalb der Nachtzeit')+' · '+clock.nightText;
  $('expedition-position').textContent=`Feld ${Math.floor(position.x)+1} / ${Math.floor(position.z)+1} · ${s.animals.length} Tiere im Revier`;
@@ -371,7 +415,7 @@ function save() {
  sessionState.expeditionPosition={x:position.x,z:position.z,yaw};
 }
 function close() {
- if(!active)return;active=false;cancelAnimationFrame(frame);clearInput();save();
+ if(!active)return;active=false;closeMap();cancelAnimationFrame(frame);clearInput();save();
  const saved=api.persist();if(dialog.open)dialog.close();document.body.style.overflow=dialog.dataset.previousOverflow||'';
  api.focus(position.x,position.z);oldFocus?.focus({preventScroll:true});
  api.notify(saved?'Zurück im Revier. Position und Spielstand gespeichert.':'Zurück im Revier. Speichern nicht möglich; bitte Spielstand exportieren.');
@@ -415,16 +459,30 @@ function setSneaking(on) {
 }
 // Secondary touch points do not reliably synthesize click on iOS. Handle each
 // touch press directly, suppress its later click, and keep the look finger captured.
-function bindPress(button,action) {
- let lastTouch=-Infinity;
+function bindPress(button,action,onRelease=false) {
+ let lastTouch=-Infinity,pointer=null;
  button.addEventListener('pointerdown',event=>{
   if(!['touch','pen'].includes(event.pointerType))return;
-  event.preventDefault();event.stopPropagation();lastTouch=performance.now();action();
+  // Finish the primary finger's click before dismissing an overlay, so the
+  // browser cannot send that click to a hunting button underneath it.
+  if(onRelease&&event.isPrimary){lastTouch=-Infinity;return;}
+  event.preventDefault();event.stopPropagation();lastTouch=performance.now();
+  if(onRelease){pointer=event.pointerId;button.setPointerCapture(pointer);}else action();
  });
+ // Secondary fingers need an explicit release action on iOS.
+ if(onRelease){
+  button.addEventListener('pointerup',event=>{
+   if(event.pointerId!==pointer)return;pointer=null;lastTouch=performance.now();event.preventDefault();event.stopPropagation();
+   const r=button.getBoundingClientRect();if(event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom)action();
+  });
+  for(const name of ['pointercancel','lostpointercapture'])button.addEventListener(name,event=>{if(event.pointerId===pointer)pointer=null;});
+ }
  button.addEventListener('click',()=>{if(performance.now()-lastTouch>750)action();});
 }
 bindPress($('expedition-open'),open);
 bindPress($('expedition-exit'),close);
+bindPress($('expedition-map-open'),openMap);
+bindPress($('expedition-map-close'),closeMap,true);
 bindPress($('expedition-perspective'),switchPerspective);
 syncPerspective();
 bindPress($('expedition-zoom'),()=>setZoom(zoomLevel+1));

@@ -1,4 +1,4 @@
-const VERSION='0.41';
+const VERSION='0.42';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "./",
