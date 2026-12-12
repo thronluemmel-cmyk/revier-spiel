@@ -1,6 +1,25 @@
-const VERSION='0.42';
+const VERSION='0.43';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/adventure-data.js",
+ "assets/adventure-model.js",
+ "assets/adventure-art.js",
+ "assets/adventure.js",
+ "assets/adventure.css",
+ "jagdschein/fotos-3/reh-0.webp",
+ "jagdschein/fotos-5/wildschwein-0.webp",
+ "jagdschein/fotos-3/rotfuchs-0.webp",
+ "jagdschein/fotos-1/feldhase-0.webp",
+ "jagdschein/fotos-1/dachs-0.webp",
+ "jagdschein/fotos-5/waschbaer-0.webp",
+ "jagdschein/fotos-1/eichhoernchen-0.webp",
+ "jagdschein/fotos-4/stockente-0.webp",
+ "jagdschein/fotos-2/graugans-0.webp",
+ "jagdschein/fotos-1/fasan-0.webp",
+ "jagdschein/fotos-3/rebhuhn-0.webp",
+ "jagdschein/fotos-3/ringeltaube-0.webp",
+ "jagdschein/fotos-5/waldschnepfe-0.webp",
+
  "./",
  "index.html",
  "manifest.webmanifest",

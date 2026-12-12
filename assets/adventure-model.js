@@ -1,0 +1,89 @@
+/* Persistent learning rewards, seasonal mushroom finds and shoreline-only boats. */
+(root=>{'use strict';
+const D=root.RevierAdventureData,N=212,LIMIT=1000000000,cache=new WeakMap();
+const fungi=Object.fromEntries(D.mushrooms.map(x=>[x.id,x])),tracks=Object.fromEntries(D.tracks.map(x=>[x.id,x])),birds=Object.fromEntries(D.birds.map(x=>[x.id,x]));
+const integer=n=>Number.isSafeInteger(n)&&n>=0&&n<=LIMIT,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
+function empty(){return {version:1,wallet:{balance:0,earned:0,spent:0},stats:{tracks:{answered:0,correct:0},eggs:{answered:0,correct:0},mushroom:{answered:0,correct:0}},nextQuestion:1,question:null,collected:[],finds:{},boat:{owned:false,x:null,z:null,yaw:0,aboard:false}};}
+function ensure(s){if(s.adventure===undefined)s.adventure=empty();return s.adventure;}
+function valid(s){
+ const a=s.adventure;if(a===undefined)return true;if(!a||a.version!==1||!a.wallet||!['balance','earned','spent'].every(k=>integer(a.wallet[k]))||a.wallet.balance+a.wallet.spent!==a.wallet.earned)return false;
+ if(!a.stats||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)!==a.wallet.earned)return false;
+ if(!Number.isSafeInteger(a.nextQuestion)||a.nextQuestion<1||a.nextQuestion>LIMIT||!Array.isArray(a.collected)||a.collected.length>8192||new Set(a.collected).size!==a.collected.length||!a.collected.every(k=>typeof k==='string'&&/^\d+:\d+$/.test(k)&&+k.split(':')[0]<=s.month&&+k.split(':')[1]<N*N))return false;
+ if(!a.finds||typeof a.finds!=='object'||Array.isArray(a.finds)||!Object.entries(a.finds).every(([k,v])=>fungi[k]&&integer(v)))return false;
+ const b=a.boat;if(!b||typeof b.owned!=='boolean'||typeof b.aboard!=='boolean'||!Number.isFinite(b.yaw)||Math.abs(b.yaw)>LIMIT||a.wallet.spent!==(b.owned?50:0))return false;
+ if(b.x===null||b.z===null){if(b.x!==null||b.z!==null||b.aboard)return false;}else if(!b.owned||!boatWater(s,b.x,b.z))return false;
+ const q=a.question;if(q===null)return true;
+ if(!q||!Number.isSafeInteger(q.token)||q.token<1||q.token>=a.nextQuestion||typeof q.answered!=='boolean'||!['tracks','eggs','mushroom'].includes(q.kind)||!Array.isArray(q.options))return false;
+ if(q.kind==='mushroom')return !!fungi[q.id]&&q.options.length===0&&typeof q.fundKey==='string'&&/^\d+:\d+$/.test(q.fundKey)&&(!q.answered||typeof q.choice==='boolean');
+ const pool=q.kind==='tracks'?tracks:birds;return !!pool[q.id]&&q.options.length===4&&new Set(q.options).size===4&&q.options.includes(q.id)&&q.options.every(id=>pool[id])&&(!q.answered||q.options.includes(q.choice));
+}
+function hash(n){let x=(n^0x9e3779b9)>>>0;x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return ((x^(x>>>15))>>>0)/4294967296;}
+function invalidate(s){cache.delete(s);}
+function mushrooms(s){
+ let entry=cache.get(s);if(!entry||entry.month!==s.month||entry.tiles!==s.tiles){
+  const month=s.month%12+1,list=[];
+  for(let i=0;i<s.tiles.length;i++){
+   const type=s.tiles[i],eligible=D.mushrooms.filter(f=>f.months.includes(month)&&f.habitats.includes(type));if(!eligible.length||hash(i*79+s.month*103)>.035)continue;
+   if(s.cabin&&Math.abs(i%N-s.cabin.x)<2&&Math.abs(Math.floor(i/N)-s.cabin.z)<2)continue;
+   const f=eligible[Math.floor(hash(i*17+s.month*13)*eligible.length)],x=i%N+.18+hash(i+37)*.14,z=Math.floor(i/N)+.18+hash(i+71)*.14;
+   list.push({key:s.month+':'+i,id:f.id,x,z,rank:hash(i*7+s.month),tile:i});
+  }
+  list.sort((a,b)=>a.rank-b.rank);entry={month:s.month,tiles:s.tiles,list:list.slice(0,512)};cache.set(s,entry);
+ }
+ const taken=new Set(ensure(s).collected);return entry.list.filter(f=>!taken.has(f.key));
+}
+function nearestMushroom(s,p,radius=1.35){return mushrooms(s).filter(f=>Math.hypot(f.x-p.x,f.z-p.z)<=radius).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]||null;}
+function shuffle(items,random){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function question(s,kind,fund=null,random=Math.random){
+ const a=ensure(s);if(!['tracks','eggs','mushroom'].includes(kind)||a.nextQuestion>=LIMIT)return null;
+ let id,options=[];
+ if(kind==='mushroom'){const current=fund&&mushrooms(s).find(f=>f.key===fund.key&&f.id===fund.id);if(!current)return null;id=current.id;}
+ else {const pool=kind==='tracks'?D.tracks:D.birds,available=pool.filter(x=>x.id!==a.question?.id);id=available[Math.floor(random()*available.length)].id;options=kind==='eggs'?birds[id].options.slice():[id,...shuffle(pool.filter(x=>x.id!==id).map(x=>x.id),random).slice(0,3)];options=shuffle(options,random);}
+ const q={token:a.nextQuestion++,kind,id,options,answered:false};if(fund)q.fundKey=fund.key;a.question=q;return q;
+}
+function answer(s,token,choice){
+ const a=ensure(s),q=a.question;if(!q||q.token!==token||q.answered)return {ok:false,reason:'Diese Aufgabe wurde bereits beantwortet.'};
+ if(q.kind==='mushroom'?(typeof choice!=='boolean'):!q.options.includes(choice))return {ok:false,reason:'Ungültige Antwort.'};
+ if(a.stats[q.kind].answered>=LIMIT||a.wallet.earned>=LIMIT)return {ok:false,reason:'Der Lernzähler ist voll.'};
+ if(q.kind==='mushroom'){
+  if(!mushrooms(s).some(f=>f.key===q.fundKey&&f.id===q.id))return {ok:false,reason:'Dieser Pilzfund ist nicht mehr verfügbar.'};
+  a.collected=a.collected.filter(k=>+k.split(':')[0]>=s.month-11);if(a.collected.length>=8192)return {ok:false,reason:'Das Fundbuch ist für diesen Zeitraum voll.'};
+  a.collected.push(q.fundKey);a.finds[q.id]=(a.finds[q.id]||0)+1;
+ }
+ const correct=q.kind==='mushroom'?choice===fungi[q.id].edible:choice===q.id;
+ q.choice=choice;q.answered=true;a.stats[q.kind].answered++;
+ if(correct){a.stats[q.kind].correct++;a.wallet.balance++;a.wallet.earned++;}
+ return {ok:true,correct,reward:correct?1:0};
+}
+function land(s,x,z){
+ if(!Array.isArray(s.tiles)||!Number.isFinite(x)||!Number.isFinite(z)||x<.2||z<.2||x>=N-.2||z>=N-.2||root.RevierCabin?.blocks(s,x,z))return false;
+ const t=s.tiles[Math.floor(z)*N+Math.floor(x)];if(!t||t==='water'||t==='mountain')return false;
+ return !['deciduous','conifer'].includes(t)||Math.hypot(x-Math.floor(x)-.5,z-Math.floor(z)-.5)>=.24;
+}
+function boatWater(s,x,z){return Array.isArray(s.tiles)&&Number.isFinite(x)&&Number.isFinite(z)&&x>=.2&&z>=.2&&x<N-.2&&z<N-.2&&[-.18,.18].every(dx=>[-.18,.18].every(dz=>s.tiles[Math.floor(z+dz)*N+Math.floor(x+dx)]==='water'));}
+function landing(s,p,walkable=land){
+ if(!point(p))return null;const tx=Math.floor(p.x),tz=Math.floor(p.z),choices=[];
+ for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+  const x=tx+dx,z=tz+dz;if(x<0||z<0||x>=N||z>=N||s.tiles[z*N+x]==='water')continue;
+  for(const ox of [.5,.25,.75])for(const oz of [.5,.25,.75]){const q={x:x+ox,z:z+oz};if(walkable(s,q.x,q.z)&&Math.hypot(q.x-p.x,q.z-p.z)<=1.4)choices.push(q);}
+ }
+ return choices.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]||null;
+}
+function buyBoat(s){const a=ensure(s);if(a.boat.owned)return {ok:false,reason:'Du besitzt bereits ein Boot.'};if(a.wallet.balance<50)return {ok:false,reason:'Für das Boot brauchst du 50 Reviertaler.'};a.wallet.balance-=50;a.wallet.spent+=50;a.boat.owned=true;return {ok:true};}
+function placeBoat(s,x,z){
+ const b=ensure(s).boat;if(!b.owned||b.x!==null)return {ok:false,reason:b.owned?'Das Boot ist bereits eingesetzt.':'Kaufe zuerst ein Boot in der Jagdhütte.'};
+ if(!Number.isInteger(x)||!Number.isInteger(z)||!boatWater(s,x+.5,z+.5))return {ok:false,reason:'Wähle ein freies Wasserfeld am Ufer.'};
+ const p={x:x+.5,z:z+.5},shore=landing(s,p);if(!shore)return {ok:false,reason:'Das Wasserfeld muss direkt an begehbares Land grenzen.'};
+ b.x=p.x;b.z=p.z;b.yaw=Math.atan2(p.x-shore.x,-(p.z-shore.z));return {ok:true,position:p};
+}
+function nearbyDock(s,p){const choices=[];for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=Math.floor(p.x)+dx,z=Math.floor(p.z)+dz;if(Math.hypot(x+.5-p.x,z+.5-p.z)<=1.9&&boatWater(s,x+.5,z+.5)&&landing(s,{x:x+.5,z:z+.5}))choices.push({x,z});}return choices.sort((a,b)=>Math.hypot(a.x+.5-p.x,a.z+.5-p.z)-Math.hypot(b.x+.5-p.x,b.z+.5-p.z))[0]||null;}
+function board(s,p){const b=ensure(s).boat;if(!b.owned||b.x===null||b.aboard||!land(s,p.x,p.z)||Math.abs(Math.floor(p.x)-Math.floor(b.x))+Math.abs(Math.floor(p.z)-Math.floor(b.z))!==1||Math.hypot(p.x-b.x,p.z-b.z)>1.65)return {ok:false,reason:'Steige vom Ufer direkt neben dem Boot ein.'};b.aboard=true;s.expeditionPosition={x:b.x,z:b.z,yaw:b.yaw};return {ok:true,position:{x:b.x,z:b.z},yaw:b.yaw};}
+function disembark(s,walkable=land){const b=ensure(s).boat;if(!b.aboard)return {ok:false,reason:'Du sitzt nicht im Boot.'};const shore=landing(s,b,walkable);if(!shore)return {ok:false,reason:'Aussteigen geht nur direkt an begehbarem Land.'};b.aboard=false;s.expeditionPosition={...shore,yaw:b.yaw};return {ok:true,position:shore,yaw:b.yaw};}
+function moveBoat(s,p,dx,dz,yaw){
+ const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));let {x,z}=p;
+ for(let i=0;i<steps;i++){if(boatWater(s,x+dx/steps,z))x+=dx/steps;if(boatWater(s,x,z+dz/steps))z+=dz/steps;}
+ const b=ensure(s).boat;b.x=x;b.z=z;b.yaw=yaw;return {x,z};
+}
+function protectsTile(s,index,type){const b=ensure(s).boat;return type!=='water'&&b.x!==null&&[-.18,.18].some(dx=>[-.18,.18].some(dz=>Math.floor(b.z+dz)*N+Math.floor(b.x+dx)===index));}
+root.RevierAdventure={empty,ensure,valid,hash,invalidate,mushrooms,nearestMushroom,question,answer,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
+})(typeof window==='undefined'?globalThis:window);

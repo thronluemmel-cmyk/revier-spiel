@@ -1,4 +1,34 @@
-# REVIER – Deine Wildnis · Version 0.42
+# REVIER – Deine Wildnis · Version 0.43
+
+In der **Jagdhütte** findest du jetzt neben dem vollständigen Jagdscheintrainer:
+
+- **Spurensuche**: acht Arten mit schematischen Trittbildern und vier Tierfotos mit Namen zur Auswahl.
+- **Nester & Eier**: sechs Vogelarten mit Beispielgelegen, Eierfarbe, Eierzahl und Nestumgebung. Die Inhalte orientieren sich an Fachgebiet 1 der niedersächsischen Jägerprüfung; Beispielzahlen sind keine unveränderlichen Artmerkmale.
+- **Reviershop** und **Geldbörse**: Jede richtig beantwortete Aufgabe zahlt genau einmal einen Reviertaler. Falsche Antworten kosten keine Taler. Ein Boot kostet **50 Reviertaler** und lässt sich nur einmal kaufen.
+
+Acht Pilzarten wachsen automatisch in passenden Lebensräumen und Spielmonaten:
+Steinpilz, Pfifferling, Maronen-Röhrling, Austern-Seitling, Fliegenpilz,
+Grüner Knollenblätterpilz, Gifthäubling und Kahler Krempling.
+In der Jagdansicht nahe an einen Pilz gehen und **Sammeln** antippen.
+Die Lernkarte zeigt Namen und Merkmale und fragt nach der Einstufung als Speisepilz.
+Auch hier gibt eine richtige Antwort einen Taler. Ein beantworteter Fund wird ins Pilzfundbuch
+aufgenommen und verschwindet für diesen Spielmonat; neue Funde erscheinen saisonal.
+Die Karten sind Lernmaterial, keine Bestimmungshilfe zur Freigabe echter Pilzmahlzeiten.
+Fachquellen und Lizenzen der bereits vorhandenen Tierfotos stehen in jeder Lernkarte.
+Die Spur-, Nest- und Pilzzeichnungen sind eigene, ausdrücklich schematische Illustrationen.
+
+Nach dem Kauf kannst du das Boot auf der Revierkarte auf ein Wasserfeld direkt neben
+begehbarem Land setzen. Alternativ in der Jagdansicht direkt am Ufer **Boot einsetzen** wählen.
+Vom Land neben dem Boot **Einsteigen** antippen und mit derselben Steuerung über das Wasser fahren.
+**Aussteigen** wird nur bei angrenzendem begehbarem Land aktiv; mitten auf dem Wasser bleibt
+es gesperrt. Die Bootshülle kollidiert mit Land. Unter dem Boot lässt sich kein Wasserfeld
+übermalen. Das Boot ist auch auf der großen Revierkarte markiert.
+
+Taler, Lernstatistik, Pilzfundbuch, Boot und ein belegtes Boot bleiben im Spielstand erhalten.
+Sie werden auch mit dem normalen JSON-Export/-Import und der Geräteübertragung mitgenommen.
+Die neuen Lernspiele inklusive ihrer 13 Tierbilder funktionieren nach vollständiger
+App-Vorbereitung offline. Dialoge pausieren Bewegung und Spielzeit.
+Das Update wird wie bisher erst mit **Update installieren** aktiviert.
 
 **Jagen gehen** öffnet dein vorhandenes Revier. In der Jagdansicht kannst du jederzeit
 mit **Zu Third Person** und **Zu First Person** zwischen beiden Perspektiven wechseln.
@@ -207,6 +237,7 @@ npm run test:browser
 npm run test:learning
 npm run test:perspective
 npm run test:map
+npm run test:adventure
 ```
 
 Die Lernprüfung kontrolliert beide Touch-Steuerungen einschließlich gespeicherter Auswahl und Wechsel,
