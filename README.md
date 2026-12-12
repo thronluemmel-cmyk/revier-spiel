@@ -1,8 +1,25 @@
-# REVIER – Deine Wildnis · Version 0.37
+# REVIER – Deine Wildnis · Version 0.38
 
 **Jagen gehen** öffnet dein vorhandenes Revier in First-Person-Ansicht.
 Du blickst direkt aus Augenhöhe; deine eigene Spielfigur steht nicht vor der Kamera.
 Landschaft, Bäume, Gewässer und Tiere stammen aus demselben Spielstand wie die Karte.
+
+## Jagdhütte und Logo
+
+Das freigegebene Hirschlogo steht im Spiel und dient als App-Symbol (iOS, Android und PWA).
+Behält iOS bei einer bestehenden Verknüpfung das alte Symbol, die Verknüpfung erneut über Safari
+zum Home-Bildschirm hinzufügen. Keine Website-Daten löschen: darin liegt der Spielstand.
+
+Unter den Bauwerkzeugen **Jagdhütte bauen** wählen und auf freies Land tippen.
+Das Feld direkt unterhalb muss ebenfalls frei sein; dort liegt der Eingang.
+Pro Revier ist genau eine Hütte möglich. Nach dem Bau verschwindet das Bauwerkzeug.
+Unter Simulation kann die Hütte nach Bestätigung abgerissen und anschließend anderswo gebaut werden.
+Ein Kartentipp auf die Hütte oder das Hineinlaufen durch den Eingang in der Jagdansicht öffnet
+zurzeit ausschließlich ein leeres Hüttenfenster mit Schließen. Shop- und Lernfunktionen folgen später.
+Wände blockieren die Bewegung und Sicht; der Eingang bleibt begehbar.
+Hütte und Zugang bleiben beim Malen und beim natürlichen Baumwuchs geschützt.
+Speichern, Export/Import, Geräteübertragung und Sicherungen nehmen die Hütte mit;
+alte Spielstände ohne Hütte bleiben kompatibel.
 
 ## Wasser und Felsen
 

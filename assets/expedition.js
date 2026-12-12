@@ -58,6 +58,7 @@ const material = new THREE.MeshLambertMaterial({vertexColors:true});
 const plainMaterials = new Map();
 const mat = color => {if(!plainMaterials.has(color)) plainMaterials.set(color,new THREE.MeshLambertMaterial({color}));return plainMaterials.get(color);};
 let renderer, scene, camera, terrain, sun, hemi, ray, miniature;
+let cabinInside=false;
 let active = false, position, yaw = 0, pitch = -.08, zoomLevel = 0, aiming = false, sneaking = false;
 let frame = 0, lastTime = 0, tick = 0, chunkOrigin = null, target = null, miniTime = 0;
 let collisionCells=new Map();const collisionProbe=new THREE.Mesh(boxGeometry);
@@ -149,12 +150,13 @@ function rebuild() {
  for(const child of [...terrain.children]){child.dispose();terrain.remove(child);}
  staticHits=[];collisionCells=new Map();
  const groups=new Map();
- const add=(color,x,y,z,w,h,d,solid=true,shape='box',rz=0,treeIndex=null,ry=0)=>{const key=[color,solid,shape].join(':');if(!groups.has(key))groups.set(key,{color,solid,shape,items:[]});groups.get(key).items.push([x,y,z,w,h,d,rz,treeIndex,ry]);};
+ const add=(color,x,y,z,w,h,d,solid=true,shape='box',rz=0,treeIndex=null,ry=0,label='')=>{const key=[color,solid,shape,label].join(':');if(!groups.has(key))groups.set(key,{color,solid,shape,label,items:[]});groups.get(key).items.push([x,y,z,w,h,d,rz,treeIndex,ry]);};
  const season=[3,3,0,0,0,1,1,1,2,2,2,3][s.month%12];
  for(let z=Math.max(0,Math.floor(position.z)-23);z<Math.min(SIZE,Math.floor(position.z)+24);z++)for(let x=Math.max(0,Math.floor(position.x)-23);x<Math.min(SIZE,Math.floor(position.x)+24);x++) {
   const i=z*SIZE+x,type=s.tiles[i],r=rand(i),px=x+.5,pz=z+.5;
   let color=palette[type]||palette.meadow;if(season===3&&type!=='water'&&type!=='conifer')color=0xc4c7af;
   add(color,px,-.12,pz,1,.22,1);
+  if(s.cabin&&s.cabin.x===x&&s.cabin.z===z)continue;
   if(type==='water'){
    const edges=[];for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=SIZE||nz>=SIZE||s.tiles[nz*SIZE+nx]!=='water')edges.push([dx,dz]);}
    add(0x397f95,px,.012,pz,1,1,1,true,'water');
@@ -169,9 +171,10 @@ function rebuild() {
 
   if(['deadwood','flowers','wetland','field'].includes(type)||(['meadow','deciduous','conifer'].includes(type)&&r>.7))for(const p of groundDetails(type,season,r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz);
  }
- for(const {color,solid,shape,items} of groups.values()) {
+ if(s.cabin)for(const p of window.RevierCabin.parts())add(p.color,s.cabin.x+.5+p.x,p.y,s.cabin.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,'Jagdhütte');
+ for(const {color,solid,shape,label,items} of groups.values()) {
   const mesh=new THREE.InstancedMesh(shapes[shape],shape==='water'?waterMaterial(color):shape==='rock'?stoneMaterial(color):mat(color),items.length);
-  mesh.userData.treeIndices=items.map(item=>item[7]);mesh.userData.surfaceLabel=shape==='water'?'Gewässer':shape==='rock'&&solid?'Felsen':'';
+  mesh.userData.treeIndices=items.map(item=>item[7]);mesh.userData.surfaceLabel=label|| (shape==='water'?'Gewässer':shape==='rock'&&solid?'Felsen':'');
   items.forEach(([x,y,z,w,h,d,rz,treeIndex,ry],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,ry,rz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});
   mesh.computeBoundingSphere();terrain.add(mesh);if(solid){
    staticHits.push(mesh);
@@ -281,7 +284,7 @@ function paused() {return document.hidden||document.querySelector('dialog[open]:
 function mini() {
  const s=api.getState(),image=miniature.createImageData(SIZE,SIZE);
  for(let i=0;i<s.tiles.length;i++){const c=palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
- miniature.putImageData(image,0,0);miniature.save();miniature.translate(position.x,position.z);miniature.rotate(yaw);miniature.fillStyle='#fff4c4';miniature.strokeStyle='#213e2b';miniature.lineWidth=1.5;miniature.beginPath();miniature.moveTo(0,-6);miniature.lineTo(-4,5);miniature.lineTo(4,5);miniature.closePath();miniature.fill();miniature.stroke();miniature.restore();
+ miniature.putImageData(image,0,0);if(s.cabin){miniature.fillStyle='#e7c370';miniature.fillRect(s.cabin.x-2,s.cabin.z-2,5,5);}miniature.save();miniature.translate(position.x,position.z);miniature.rotate(yaw);miniature.fillStyle='#fff4c4';miniature.strokeStyle='#213e2b';miniature.lineWidth=1.5;miniature.beginPath();miniature.moveTo(0,-6);miniature.lineTo(-4,5);miniature.lineTo(4,5);miniature.closePath();miniature.fill();miniature.stroke();miniature.restore();
  const clock=window.RevierHuntingClock.current(s);$('expedition-date').textContent=clock.text;
  $('expedition-night-info').textContent=(clock.night?'Gesetzliche Nachtzeit':'Außerhalb der Nachtzeit')+' · '+clock.nightText;
  $('expedition-position').textContent=`Feld ${Math.floor(position.x)+1} / ${Math.floor(position.z)+1} · ${s.animals.length} Tiere im Revier`;
@@ -297,6 +300,7 @@ function animate(time) {
  const hunter={...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),zoomed:aiming};
  const speed=movementSpeed(hunter);
  position=move(s,position,(Math.cos(yaw)*x+Math.sin(yaw)*z)*dt*speed,(Math.sin(yaw)*x-Math.cos(yaw)*z)*dt*speed);
+ const inCabin=window.RevierCabin.inside(s,position);if(inCabin&&!cabinInside){cabinInside=true;updateCamera();clearInput();window.RevierCabin.open();return;}cabinInside=inCabin;
  if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
  tick+=dt;if(tick>=.06){const startled=api.tick(tick,{...position,sneaking,running:!sneaking&&keys.has('ShiftLeft')});if(startled>0)toast('Wild hat dich bemerkt und flüchtet. Mit Schleichen kommst du vorsichtiger näher.');syncActors();tick=0;}
  updateCamera();target=pick();
@@ -325,7 +329,7 @@ function open() {
  try {init();}catch(error){api.notify('Die 3D-Ansicht benötigt WebGL 2. Die Revierkarte bleibt nutzbar.');console.error(error);return;}
  for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
  for(const g of personGroups.values())disposeModel(g);personGroups.clear();
- yaw=0;pitch=-.08;setZoom(0);setSneaking(false);
+ yaw=0;pitch=-.08;setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
  oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;target=null;lastTime=0;tick=0;clearInput();
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);

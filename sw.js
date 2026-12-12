@@ -1,4 +1,4 @@
-const VERSION='0.37';
+const VERSION='0.38';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "./",
@@ -9,6 +9,12 @@ const FILES=[
  "assets/fieldlife.js",
  "assets/habitat-tips.js",
  "assets/expedition.js",
+ "assets/cabin.js",
+ "assets/art/revier-logo.webp",
+ "assets/icons/revier-icon-192.png",
+ "assets/icons/revier-icon-512.png",
+ "assets/icons/revier-maskable-512.png",
+ "assets/icons/revier-apple-touch.png",
  "assets/water-rocks.mjs",
  "assets/hunting-clock.js",
  "assets/ground-details.mjs",

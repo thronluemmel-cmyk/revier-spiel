@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..');let release='0.37',broken=false;
+const ROOT=path.resolve(__dirname,'..');let release='0.38',broken=false;
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(!pathname.startsWith('/revier-spiel/')){res.statusCode=404;res.end();return;}
@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
  if(broken&&relative==='assets/expedition-model.mjs'){res.statusCode=503;res.end();return;}
  try {
   let content=fs.readFileSync(file);const ext=path.extname(file);
-  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.37',release));
+  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.38',release));
   const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
   res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(content);
  } catch {res.statusCode=404;res.end();}
@@ -39,7 +39,7 @@ function fixture(){
  try {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const URL=`http://127.0.0.1:${server.address().port}/revier-spiel/`;
-  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const errors=[];
   const newPlayer=await browser.newContext({viewport:{width:1100,height:800},serviceWorkers:'block'});
   const start=await newPlayer.newPage();start.on('pageerror',e=>errors.push(e.message));
@@ -59,6 +59,31 @@ function fixture(){
   assert.equal(await start.evaluate(()=>window.RevierExpedition.view.x),106.3);
   await start.locator('#expedition-exit').click();
   console.log('PASS empty start choice, safe preview, exact 15% example, real wildlife and 3D entry');
+  const hutContext=await browser.newContext({viewport:{width:1100,height:800},serviceWorkers:'block'}),hut=await hutContext.newPage();hut.on('pageerror',e=>errors.push(e.message));
+  await hut.goto(URL);await hut.waitForFunction(()=>window.RevierExpedition);
+  await hut.evaluate(()=>{window.RevierGame.focus(106.5,104.5);});
+  const mapTap=async(dx=0,dz=0)=>{await hut.locator('#map').scrollIntoViewIfNeeded();const r=await hut.locator('#map').boundingBox();await hut.mouse.click(r.x+r.width*(.5+dx/7.5),r.y+r.height*(.5+dz/7.5));};
+  await hut.locator('[data-tool="cabin"]').click();await mapTap();
+  assert.deepEqual(await hut.evaluate(()=>window.RevierGame.getState().cabin),{x:106,z:104});
+  assert.equal(await hut.locator('[data-tool="cabin"]').isVisible(),false);assert(await hut.locator('#cabin-demolish').isVisible());
+  await hut.locator('#pan').click();await mapTap();assert(await hut.locator('#cabin-dialog').evaluate(d=>d.open));assert.equal(await hut.locator('#cabin-options').textContent(),'');await hut.locator('#cabin-close').click();
+  await hut.locator('[data-tool="water"]').click();await mapTap(0,1);assert.equal(await hut.evaluate(()=>window.RevierGame.getState().tiles[105*212+106]),'meadow');
+  await hut.reload();await hut.waitForFunction(()=>window.RevierExpedition);assert.deepEqual(await hut.evaluate(()=>window.RevierGame.getState().cabin),{x:106,z:104});
+  const hutDownload=hut.waitForEvent('download');await hut.locator('#export').click();const hutSave=JSON.parse(fs.readFileSync(await (await hutDownload).path(),'utf8'));assert.deepEqual(hutSave.cabin,{x:106,z:104});
+  hut.once('dialog',d=>d.accept());await hut.locator('#cabin-demolish').click();assert(await hut.locator('[data-tool="cabin"]').isVisible());
+  await hut.locator('[data-tool="cabin"]').click();await hut.evaluate(()=>window.RevierGame.focus(110.5,110.5));await mapTap();assert.deepEqual(await hut.evaluate(()=>window.RevierGame.getState().cabin),{x:110,z:110});
+  await hut.locator('#import').setInputFiles({name:'hut.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(hutSave))});await hut.waitForFunction(()=>document.querySelector('#notice').textContent.includes('importiert'));
+  const badHut={...hutSave,cabin:[hutSave.cabin,hutSave.cabin]};await hut.locator('#import').setInputFiles({name:'two-huts.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(badHut))});await hut.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Ungültiger'));assert.deepEqual(await hut.evaluate(()=>window.RevierGame.getState().cabin),{x:106,z:104});
+  assert(await hut.locator('.brand-logo').evaluate(i=>i.complete&&i.naturalWidth>0));
+  const iconSizes=await hut.evaluate(async()=>{const m=await (await fetch('manifest.webmanifest')).json();return Promise.all(m.icons.map(icon=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve([i.naturalWidth,i.naturalHeight,icon.sizes]);i.onerror=reject;i.src=icon.src;})));});assert.deepEqual(iconSizes,[[192,192,'192x192'],[512,512,'512x512'],[512,512,'512x512']]);
+  await hut.evaluate(()=>{const api=window.RevierGame;api.focus(106.5,106);api.tick=()=>{};api.getState().skyHours=12;});await hut.locator('#expedition-open').click();
+  if(process.env.REVIER_PREVIEW_DIR)await hut.screenshot({path:path.join(process.env.REVIER_PREVIEW_DIR,'revier-cabin-3d.png')});
+  await hut.keyboard.down('w');await hut.waitForFunction(()=>document.querySelector('#cabin-dialog').open,{},{timeout:45000});await hut.keyboard.up('w');
+  assert(await hut.evaluate(()=>window.RevierCabin.inside(window.RevierGame.getState(),window.RevierExpedition.view)));
+  await hut.locator('#cabin-close').click();await hut.waitForTimeout(500);assert.equal(await hut.locator('#cabin-dialog').evaluate(d=>d.open),false);
+  await hut.keyboard.down('s');await hut.waitForFunction(()=>window.RevierExpedition.view.z>105.2,{},{timeout:30000});await hut.keyboard.up('s');
+  await hut.keyboard.down('w');await hut.waitForFunction(()=>document.querySelector('#cabin-dialog').open,{},{timeout:30000});await hut.keyboard.up('w');await hut.locator('#cabin-close').click();await hut.locator('#expedition-exit').click();
+  await hutContext.close();assert.deepEqual(errors,[]);console.log('PASS cabin singleton, map click, protected entrance, save/export/import, demolition/relocation, 3D automatic entry/reentry and logo icons');
   const seasonShot=async closed=>{
    await start.evaluate(closed=>{const api=window.RevierGame,s=api.getState();s.month=closed?14:8;s.skyHours=12;s.populations.deer=Math.max(1,s.populations.deer);api.render();const a=s.animals.find(a=>a.kind==='deer');a.sex='m';a.bornMonth=s.month-36;s.walkers=[];api.shoot(a.id,a.x,a.y,()=>0);},closed);
    await start.waitForFunction(()=>document.querySelector('#hunt-result').open);
@@ -261,26 +286,26 @@ function fixture(){
   console.log('PASS real simulation: sneaking allows closer approach, walking startles, escape preserves population and harvest');
   const pwa=await browser.newContext({viewport:{width:800,height:600}}),app=await pwa.newPage();app.on('pageerror',e=>errors.push(e.message));
   await app.goto(URL);await app.waitForFunction(()=>window.RevierExpedition);
-  await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierGame.persist();});
+  await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierCabin.build(window.RevierGame.getState(),50,60);window.RevierGame.persist();});
   await app.evaluate(()=>navigator.serviceWorker.ready);await app.waitForFunction(()=>!!navigator.serviceWorker.controller);
   assert.equal(await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new URL(r.scope).pathname;}),'/revier-spiel/');
-  release='0.38';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
+  release='0.39';await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);
-  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.37/);
+  await app.locator('#update-banner').waitFor({state:'visible'});assert.match(await app.locator('header .edition').textContent(),/0\.38/);
   await app.evaluate(()=>{window.savedUpdate=window.RevierBeforeUpdate;window.RevierBeforeUpdate=()=>false;});
   await app.locator('#update-install').click();assert.match(await app.locator('#update-message').textContent(),/konnte nicht gespeichert/);
-  assert.match(await app.locator('header .edition').textContent(),/0\.37/);
+  assert.match(await app.locator('header .edition').textContent(),/0\.38/);
   await app.evaluate(()=>{window.RevierBeforeUpdate=window.savedUpdate;});
   await Promise.all([app.waitForEvent('load'),app.locator('#update-install').click()]);
-  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.38'));
-  assert.equal(await app.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition.yaw),.4);
+  await app.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.39'));
+  assert.equal(await app.evaluate(()=>JSON.parse(localStorage.getItem('revier-wildnis-v02')).expeditionPosition.yaw),.4);assert.deepEqual(await app.evaluate(()=>window.RevierGame.getState().cabin),{x:50,z:60});
   console.log('PASS GitHub subpath, waiting update, blocked save, explicit activation and preserved save');
-  release='0.39';broken=true;
+  release='0.40';broken=true;
   await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});
   await app.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting;});
-  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.38/);broken=false;
+  await app.reload();assert.match(await app.locator('header .edition').textContent(),/0\.39/);broken=false;
   console.log('PASS incomplete release keeps the previous offline shell');
-  await pwa.setOffline(true);await app.reload();await app.waitForFunction(()=>window.RevierExpedition);
+  await pwa.setOffline(true);await app.reload();await app.waitForFunction(()=>window.RevierExpedition);assert(await app.locator('.brand-logo').evaluate(i=>i.complete&&i.naturalWidth>0));assert(await app.evaluate(async()=>!!await caches.match(new URL('assets/icons/revier-icon-512.png',location.href))));await app.evaluate(()=>window.RevierCabin.open());assert(await app.locator('#cabin-dialog').evaluate(d=>d.open));await app.locator('#cabin-close').click();
   await app.locator('#expedition-open').click();await app.waitForFunction(()=>window.RevierExpedition.active);
   await app.locator('#expedition-exit').click();assert.deepEqual(errors,[]);await pwa.close();
   console.log('PASS offline load and 3D launch with no uncaught browser errors');
