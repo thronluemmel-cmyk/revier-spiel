@@ -1,4 +1,4 @@
-const VERSION='0.60';
+const VERSION='0.61';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/device-settings.js",

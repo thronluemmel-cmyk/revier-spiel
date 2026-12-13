@@ -1,3 +1,9 @@
+# REVIER – Deine Wildnis · Version 0.61
+
+Waldwege bleiben im Winter als braune Wege auf der Baukarte und in der
+3D-Ansicht sichtbar. Wiese, Wasser und Waldweg haben eigene Vektorsymbole
+im Baumenü, auch im Vollbild und offline.
+
 # REVIER – Deine Wildnis · Version 0.59
 
 Neu in 0.59: Android-WebView-App für Fire Tablets, gemeinsame Spielupdates,

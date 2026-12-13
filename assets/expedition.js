@@ -269,7 +269,9 @@ function rebuild() {
  const season=[3,3,0,0,0,1,1,1,2,2,2,3][s.month%12];
  for(let z=Math.max(0,Math.floor(position.z)-23);z<Math.min(SIZE,Math.floor(position.z)+24);z++)for(let x=Math.max(0,Math.floor(position.x)-23);x<Math.min(SIZE,Math.floor(position.x)+24);x++) {
   const i=z*SIZE+x,type=s.tiles[i],r=rand(i),px=x+.5,pz=z+.5;
-  let color=palette[type]||palette.meadow;if(season===3&&type!=='water'&&type!=='conifer')color=0xc4c7af;
+  let color=palette[type]||palette.meadow;
+  // Keep the compacted earth visible where snow covers the surrounding ground.
+  if(season===3&&type!=='water'&&type!=='conifer')color=type==='path'?0x927c62:0xc4c7af;
   add(color,px,-.12,pz,1,.22,1);
   if(s.cabin&&s.cabin.x===x&&s.cabin.z===z)continue;
   const bridge=window.RevierBridges.axis(s,x,z),bridgeParts=window.RevierBridges.parts(s,x,z);
