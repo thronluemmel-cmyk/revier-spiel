@@ -1,10 +1,12 @@
+import '../assets/exam-questions.js';
+const EXAM_IDS=new Set(globalThis.RevierExamData.questions.map(q=>q.id));
 import {TOPICS} from './facts.js';
 export const STORAGE_KEY = 'reviertrainer-v1';
 export const DAY = 86400000;
 export function dayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 }
-export function emptyState() { return {version:1,reviews:{},knowledgeReviews:{},days:{},favorites:[],goal:10}; }
+export function emptyState() { return {version:1,reviews:{},knowledgeReviews:{},examReviews:{},days:{},favorites:[],goal:10}; }
 export function sanitizeState(input, validIds) {
   const state=emptyState();
   if (!input || input.version!==1 || typeof input.reviews!=='object' || Array.isArray(input.reviews)) throw new Error('Das ist keine gültige Reviertrainer-Sicherung.');
@@ -22,6 +24,7 @@ export function sanitizeState(input, validIds) {
       if(clean)state.knowledgeReviews[key]=clean;
     }
   }
+  for(const [id,r] of Object.entries(input.examReviews||{})){if(!EXAM_IDS.has(id))continue;const clean=sanitizeState({version:1,reviews:{[id]:r}},[id]).reviews[id];if(clean)state.examReviews[id]=clean;}
   for (const [d,v] of Object.entries(input.days||{})) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v && typeof v==='object') state.days[d]={attempts:Math.max(0,Math.min(100000,Number(v.attempts)||0)),correct:Math.max(0,Math.min(100000,Number(v.correct)||0))};
   }
@@ -32,6 +35,7 @@ export function sanitizeState(input, validIds) {
 export function mergeStates(current,incoming) {
   const result=structuredClone(current);
   for (const [id,r] of Object.entries(incoming.reviews)) if (!result.reviews[id] || r.last>result.reviews[id].last) result.reviews[id]=r;
+  result.examReviews||={};for(const [id,r] of Object.entries(incoming.examReviews||{}))if(!result.examReviews[id]||r.last>result.examReviews[id].last)result.examReviews[id]=r;
   result.knowledgeReviews||={};
   for(const [id,r] of Object.entries(incoming.knowledgeReviews||{}))if(!result.knowledgeReviews[id]||r.last>result.knowledgeReviews[id].last)result.knowledgeReviews[id]=r;
   for (const [d,v] of Object.entries(incoming.days)) { const a=result.days[d]||{attempts:0,correct:0}; result.days[d]={attempts:Math.max(a.attempts,v.attempts),correct:Math.max(a.correct,v.correct)}; }

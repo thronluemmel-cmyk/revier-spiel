@@ -5,7 +5,7 @@ const fungi=Object.fromEntries(D.mushrooms.map(x=>[x.id,x])),tracks=Object.fromE
 const trainerAnimals=new Set(D.trainerAnimals||[]),requestId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(id);
 const integer=n=>Number.isSafeInteger(n)&&n>=0&&n<=LIMIT,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 function empty(){return {version:1,wallet:{balance:0,earned:0,spent:0},stats:{tracks:{answered:0,correct:0},eggs:{answered:0,correct:0},mushroom:{answered:0,correct:0},trainer:{answered:0,correct:0}},trainer:{nextQuestion:1,question:null},nextQuestion:1,question:null,collected:[],finds:{},boat:{owned:false,x:null,z:null,yaw:0,aboard:false}};}
-function ensure(s){if(s.adventure===undefined)s.adventure=empty();const a=s.adventure;if(a.stats.trainer===undefined)a.stats.trainer={answered:0,correct:0};if(a.trainer===undefined)a.trainer={nextQuestion:1,question:null};if(a.trainer.dailyBonus===undefined)a.trainer.dailyBonus={awards:0,lastDay:null};root.RevierCabinPuzzles?.defaults(a);root.RevierWardrobe?.ensure(a);root.RevierHighseat?.defaults(a);root.RevierWorkshop?.defaults(a);root.RevierDogs?.defaults(a);root.RevierFishing?.defaults(a);if(a.hunt===undefined)a.hunt={baseline:positiveHunts(s),credited:0};return a;}
+function ensure(s){if(s.adventure===undefined)s.adventure=empty();const a=s.adventure;if(a.stats.exam===undefined)a.stats.exam={answered:0,correct:0};if(a.exam===undefined)a.exam={nextQuestion:1,question:null};if(a.stats.trainer===undefined)a.stats.trainer={answered:0,correct:0};if(a.trainer===undefined)a.trainer={nextQuestion:1,question:null};if(a.trainer.dailyBonus===undefined)a.trainer.dailyBonus={awards:0,lastDay:null};root.RevierCabinPuzzles?.defaults(a);root.RevierWardrobe?.ensure(a);root.RevierHighseat?.defaults(a);root.RevierWorkshop?.defaults(a);root.RevierDogs?.defaults(a);root.RevierFishing?.defaults(a);if(a.hunt===undefined)a.hunt={baseline:positiveHunts(s),credited:0};return a;}
 function validTrainer(a){
  const t=a.trainer,r=a.stats?.trainer;if(t===undefined&&r===undefined)return true;
  if(!t||!r||!integer(r.answered)||!integer(r.correct)||r.correct>r.answered||!Number.isSafeInteger(t.nextQuestion)||t.nextQuestion<1||t.nextQuestion>LIMIT)return false;
@@ -13,11 +13,26 @@ function validTrainer(a){
  const q=t.question;return q===null||!!(q&&requestId(q.requestId)&&Number.isSafeInteger(q.token)&&q.token>0&&q.token<t.nextQuestion&&trainerAnimals.has(q.id)&&Array.isArray(q.options)&&q.options.length===4&&new Set(q.options).size===4&&q.options.includes(q.id)&&q.options.every(id=>trainerAnimals.has(id))&&typeof q.answered==='boolean'&&(!q.answered||q.choice==='unknown'||q.options.includes(q.choice)));
 }
 function validDay(day){return typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day+'T12:00:00Z'))&&new Date(day+'T12:00:00Z').toISOString().slice(0,10)===day;}
-function claimTrainerDaily(s,day,attempts){
- if(!validDay(day)||!Number.isSafeInteger(attempts)||attempts<0||attempts>100000)return {ok:false,reason:'Kein gültiger Lernfortschritt.'};
- const a=ensure(s),b=a.trainer.dailyBonus;if(attempts<10)return {ok:true,reward:0,remaining:10-attempts};
+function claimTrainerDaily(s,day,correct){
+ if(!validDay(day)||!Number.isSafeInteger(correct)||correct<0||correct>100000)return {ok:false,reason:'Kein gültiger Lernfortschritt.'};
+ const a=ensure(s),b=a.trainer.dailyBonus;if(correct<10)return {ok:true,reward:0,remaining:10-correct};
  if(b.lastDay!==null&&day<=b.lastDay)return {ok:true,reward:0,duplicate:true};
  if(a.wallet.earned>LIMIT-10)return {ok:false,reason:'Der Talerzähler ist voll.'};b.lastDay=day;b.awards++;a.wallet.balance+=10;a.wallet.earned+=10;return {ok:true,reward:10};
+}
+const examItem=id=>root.RevierExamData?.questions.find(q=>q.id===id);
+function validExam(a){
+ const e=a.exam,r=a.stats?.exam;if(e===undefined&&r===undefined)return true;if(!e||!r||!integer(r.answered)||!integer(r.correct)||r.correct>r.answered||!Number.isSafeInteger(e.nextQuestion)||e.nextQuestion<1||e.nextQuestion>LIMIT)return false;
+ const q=e.question;if(q===null)return true;const item=q&&examItem(q.id);return !!(item&&requestId(q.requestId)&&Number.isSafeInteger(q.token)&&q.token>0&&q.token<e.nextQuestion&&typeof q.answered==='boolean'&&(!q.answered||validExamChoice(item,q.choice)));
+}
+function validExamChoice(item,choice){return Array.isArray(choice)&&choice.length>0&&choice.length<=item.options.length&&new Set(choice).size===choice.length&&choice.every(k=>typeof k==='string'&&item.options.some(o=>o.id===k));}
+function examQuestion(s,card){
+ if(!card||!requestId(card.requestId)||!examItem(card.id))return {ok:false,reason:'Keine gültige Prüfungsaufgabe.'};const e=ensure(s).exam,q=e.question;
+ if(q?.requestId===card.requestId)return q.id===card.id?{ok:true,token:q.token,answered:q.answered}:{ok:false,reason:'Diese Aufgabe wurde verändert.'};if(e.nextQuestion>=LIMIT)return {ok:false,reason:'Der Lernzähler ist voll.'};
+ e.question={token:e.nextQuestion++,requestId:card.requestId,id:card.id,answered:false};return {ok:true,token:e.question.token,answered:false};
+}
+function examAnswer(s,token,id,choice){
+ const a=ensure(s),q=a.exam.question;if(!q||q.token!==token||q.requestId!==id)return {ok:false,reason:'Starte eine neue Prüfungsfrage.'};const item=examItem(q.id);if(!item||!validExamChoice(item,choice))return {ok:false,reason:'Wähle mindestens eine gültige Antwort aus.'};const key=[...choice].sort().join(','),correct=key===[...item.correct].sort().join(',');
+ if(q.answered)return key===[...q.choice].sort().join(',')?{ok:true,correct,reward:0,duplicate:true}:{ok:false,reason:'Diese Aufgabe wurde bereits beantwortet.'};const stats=a.stats.exam;if(stats.answered>=LIMIT||correct&&a.wallet.earned>=LIMIT)return {ok:false,reason:'Der Lernzähler ist voll.'};q.answered=true;q.choice=choice.slice();stats.answered++;if(correct){stats.correct++;a.wallet.balance++;a.wallet.earned++;}return {ok:true,correct,reward:correct?1:0};
 }
 function positiveHunts(s){return Object.values(s.rewards?.byKind||{}).reduce((n,r)=>n+(Number.isSafeInteger(r?.inSeason)?r.inSeason:0),0);}
 function validHunt(s,a){const h=a.hunt;return h===undefined||!!(h&&Number.isSafeInteger(h.baseline)&&h.baseline>=0&&h.baseline<=14*LIMIT&&integer(h.credited)&&h.baseline+h.credited<=positiveHunts(s));}
@@ -29,7 +44,7 @@ function valid(s){
  if(!(root.RevierWorkshop?root.RevierWorkshop.valid(s):a.workshop===undefined))return false;
  if(!(root.RevierHighseat?root.RevierHighseat.valid(s):a.highseat===undefined))return false;
  if(!(root.RevierWardrobe?root.RevierWardrobe.valid(s):a.wardrobe===undefined))return false;
- if(!a.stats||!validTrainer(a)||!validHunt(s,a)||root.RevierCabinPuzzles&&!root.RevierCabinPuzzles.valid(s)||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)+(a.stats.trainer?.correct||0)+3*(a.stats.detective?.correct||0)+(a.stats.memory?.correct||0)+3*(a.stats.memory?.bonuses||0)+5*(a.hunt?.credited||0)+10*(a.trainer?.dailyBonus?.awards||0)!==a.wallet.earned)return false;
+ if(!a.stats||!validTrainer(a)||!validExam(a)||!validHunt(s,a)||root.RevierCabinPuzzles&&!root.RevierCabinPuzzles.valid(s)||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)+(a.stats.trainer?.correct||0)+(a.stats.exam?.correct||0)+3*(a.stats.detective?.correct||0)+(a.stats.memory?.correct||0)+3*(a.stats.memory?.bonuses||0)+5*(a.hunt?.credited||0)+10*(a.trainer?.dailyBonus?.awards||0)!==a.wallet.earned)return false;
  if(!Number.isSafeInteger(a.nextQuestion)||a.nextQuestion<1||a.nextQuestion>LIMIT||!Array.isArray(a.collected)||a.collected.length>8192||new Set(a.collected).size!==a.collected.length||!a.collected.every(k=>typeof k==='string'&&/^\d+:\d+$/.test(k)&&+k.split(':')[0]<=s.month&&+k.split(':')[1]<N*N))return false;
  if(!a.finds||typeof a.finds!=='object'||Array.isArray(a.finds)||!Object.entries(a.finds).every(([k,v])=>fungi[k]&&integer(v)))return false;
  const b=a.boat;if(!b||typeof b.owned!=='boolean'||typeof b.aboard!=='boolean'||!Number.isFinite(b.yaw)||Math.abs(b.yaw)>LIMIT||a.wallet.spent!==(b.owned?50:0)+(a.quad?.owned?150:0)+(root.RevierWardrobe?.cost(s)||0)+(a.highseat?.owned?100:0)+(root.RevierWorkshop?.cost(s)||0)+(root.RevierDogs?.cost(s)||0)+(root.RevierFishing?.cost(s)||0))return false;
@@ -121,5 +136,5 @@ function moveBoat(s,p,dx,dz,yaw){
  const b=ensure(s).boat;b.x=x;b.z=z;b.yaw=yaw;return {x,z};
 }
 function protectsTile(s,index,type){if(!Number.isInteger(index)||index<0||index>=s.tiles.length)return false;if(root.RevierDogs?.protectsTile(s,index,type))return true;if(root.RevierWorkshop?.protectsTile(s,index,type))return true;if(root.RevierHighseat?.protectsTile(s,index,type))return true;if(root.RevierCabinPuzzles?.protectsTile(s,index,type))return true;const b=ensure(s).boat;if(b.x===null)return false;const before=s.tiles[index];s.tiles[index]=type;try{return !boatWater(s,b.x,b.z);}finally{s.tiles[index]=before;}}
-root.RevierAdventure={empty,ensure,valid,positiveHunts,claimHunt,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,claimTrainerDaily,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
+root.RevierAdventure={empty,ensure,valid,positiveHunts,claimHunt,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,examQuestion,examAnswer,claimTrainerDaily,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
 })(typeof window==='undefined'?globalThis:window);

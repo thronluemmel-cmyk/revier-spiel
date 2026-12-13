@@ -46,7 +46,9 @@ function placeAt(x,z){const kind=placing,r=transaction(s=>kind==='kennel'?root.R
 function init(options){
  const trainerFrame=$('cabin-learning-frame'),trainerDialog=$('cabin-learning'),trusted=caller=>caller===trainerFrame.contentWindow&&trainerDialog.open;
  root.RevierTrainerRewards={
-  daily(caller){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};try{const now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),learning=JSON.parse(localStorage.getItem('reviertrainer-v1')),attempts=learning?.days?.[day]?.attempts||0;return transaction(s=>M.claimTrainerDaily(s,day,attempts));}catch{return {ok:false,reason:'Der Lernfortschritt konnte nicht gelesen werden.'};}},
+  daily(caller){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};try{const now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),learning=JSON.parse(localStorage.getItem('reviertrainer-v1')),correct=learning?.days?.[day]?.correct||0;return transaction(s=>M.claimTrainerDaily(s,day,correct));}catch{return {ok:false,reason:'Der Lernfortschritt konnte nicht gelesen werden.'};}},
+  prepareExam(caller,card){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};return transaction(s=>M.examQuestion(s,card));},
+  answerExam(caller,token,id,choice){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};const r=transaction(s=>M.examAnswer(s,token,id,choice));return {...r,balance:M.ensure(api.getState()).wallet.balance};},
   prepare(caller,card){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};return transaction(s=>M.trainerQuestion(s,card));},
   answer(caller,token,id,choice){if(!trusted(caller))return {ok:false,reason:'Öffne den Reviertrainer in der Jagdhütte.'};const r=transaction(s=>M.trainerAnswer(s,token,id,choice));return {...r,balance:M.ensure(api.getState()).wallet.balance};}
  };

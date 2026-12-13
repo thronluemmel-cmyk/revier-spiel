@@ -24,7 +24,7 @@ test('trainer earnings combine with existing games and buy the same 50-coin boat
  const s=world();for(let i=0;i<49;i++){const c=card('question_'+String(i).padStart(4,'0')),q=M.trainerQuestion(s,c);M.trainerAnswer(s,q.token,c.requestId,c.id);}const q=M.question(s,'eggs');M.answer(s,q.token,q.id);assert.equal(s.adventure.wallet.balance,50);assert(M.buyBoat(s).ok);assert.equal(s.adventure.wallet.balance,0);assert.equal(s.adventure.stats.trainer.correct,49);assert.equal(s.adventure.wallet.spent,50);assert(M.valid(JSON.parse(JSON.stringify(s))));
 });
 
-test('ten daily trainer attempts award ten extra coins once per calendar day with preserved and validated ledgers',()=>{
+test('ten correct daily trainer answers award ten extra coins once per calendar day with preserved and validated ledgers',()=>{
  const s=world();for(let i=0;i<10;i++){const c=card('daily_question_'+i),q=M.trainerQuestion(s,c);M.trainerAnswer(s,q.token,c.requestId,c.id);}
  assert.equal(M.claimTrainerDaily(s,'2026-12-13',9).reward,0);assert.equal(M.claimTrainerDaily(s,'2026-12-13',10).reward,10);assert.equal(s.adventure.wallet.balance,20);assert(M.valid(s));
  const copy=JSON.parse(JSON.stringify(s));assert.equal(M.claimTrainerDaily(copy,'2026-12-13',20).reward,0);assert.equal(M.claimTrainerDaily(copy,'2026-12-12',10).reward,0);assert.equal(copy.adventure.wallet.balance,20);assert.equal(M.claimTrainerDaily(copy,'2026-12-14',10).reward,10);assert.equal(copy.adventure.wallet.balance,30);assert(M.valid(copy));

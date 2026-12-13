@@ -1,6 +1,8 @@
-# REVIER – Deine Wildnis · Version 0.65
+# REVIER – Deine Wildnis · Version 0.66
 
-Nach zehn beantworteten Fragen im Reviertrainer gibt es einmal pro echtem Kalendertag 10 zusätzliche Taler. Tierbild-Antworten geben weiterhin je 1 Taler, wenn sie richtig sind.
+Die neue Kategorie **Prüfungsfragen** enthält zunächst 100 selbst formulierte Übungsfragen, gleichmäßig auf fünf Themenbereiche verteilt. Sie sind ausdrücklich keine amtlichen Originalfragen; der Originalkatalog wird verlinkt. Mehrfachauswahl, Erklärungen und Fehlertraining sind enthalten. Vollständig richtige Prüfungsantworten zahlen in der Jagdhütte jeweils einen Taler. Für den Tagesbonus zählen nun zehn **richtige** Antworten über alle Lernformen hinweg. Fragenbestand und IDs sind für spätere Erweiterungen vorbereitet.
+
+Nach zehn richtigen Antworten im Reviertrainer gibt es einmal pro echtem Kalendertag 10 zusätzliche Taler. Tierbild-Antworten geben weiterhin je 1 Taler, wenn sie richtig sind.
 
 Jeder Hund benötigt eine eigene, für 100 Taler gekaufte und nahe der Jagdhütte aufgestellte Hundehütte. Jede der fünf Rassen ist nur einmal kaufbar. Ein Hund begleitet die Spielfigur, die anderen laufen draußen bei ihren eigenen Hütten. Bestehende Mehrhund-Spielstände behalten ihre Hunde und erhalten die zusätzlich benötigten Hütten ohne erneute Kosten zum Aufstellen.
 

@@ -1,6 +1,8 @@
-const VERSION='0.65';
+const VERSION='0.66';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/exam-questions.js",
+ "jagdschein/exam.js",
  "assets/mushroom-photos/steinpilz.webp",
  "assets/mushroom-photos/pfifferling.webp",
  "assets/mushroom-photos/marone.webp",
