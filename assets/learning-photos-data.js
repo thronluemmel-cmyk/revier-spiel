@@ -1,6 +1,6 @@
 /* Source-identified photographs and their individual reuse licenses. */
 window.RevierLearningPhotos = {
-  "checked": "12.12.2026",
+  "checked": "13.12.2026",
   "tracks": {
     "reh": "track-reh",
     "wildschwein": "track-wildschwein",
@@ -637,6 +637,294 @@ window.RevierLearningPhotos = {
       "image": "assets/learning-photos/bark-haengebirke.webp",
       "changes": "Auf höchstens 960 Pixel verkleinert und als WebP gespeichert; Motiv unverändert.",
       "caption": "Rinde am lebenden Stamm"
+    },
+    "mushroom-steinpilz": {
+      "image": "assets/mushroom-photos/steinpilz.webp",
+      "caption": "Fichten-Steinpilz · Boletus edulis · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "ReddishClover",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Boletus_edulis_IT.jpg"
+      },
+      "taxon": "Boletus edulis"
+    },
+    "mushroom-pfifferling": {
+      "image": "assets/mushroom-photos/pfifferling.webp",
+      "caption": "Echter Pfifferling · Cantharellus cibarius · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Holger Krisp",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Pfifferling_Cantharellus_cibarius.jpg"
+      },
+      "taxon": "Cantharellus cibarius"
+    },
+    "mushroom-marone": {
+      "image": "assets/mushroom-photos/marone.webp",
+      "caption": "Maronen-Röhrling · Imleria badia · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Jean-Pol GRANDMONT",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Boletus_badius_JPG1.jpg"
+      },
+      "taxon": "Imleria badia"
+    },
+    "mushroom-auster": {
+      "image": "assets/mushroom-photos/auster.webp",
+      "caption": "Austern-Seitling · Pleurotus ostreatus · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Jean-Pol GRANDMONT",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Pleurotus_ostreatus_JPG7.jpg"
+      },
+      "taxon": "Pleurotus ostreatus"
+    },
+    "mushroom-fliegenpilz": {
+      "image": "assets/mushroom-photos/fliegenpilz.webp",
+      "caption": "Fliegenpilz · Amanita muscaria · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Kieran Roy Powell",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Amanita_muscaria_Aberystwyth_2023.jpg"
+      },
+      "taxon": "Amanita muscaria"
+    },
+    "mushroom-knollenblaetterpilz": {
+      "image": "assets/mushroom-photos/knollenblaetterpilz.webp",
+      "caption": "Grüner Knollenblätterpilz · Amanita phalloides · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Archenzo",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Amanita_phalloides_1.JPG"
+      },
+      "taxon": "Amanita phalloides"
+    },
+    "mushroom-gifthaeubling": {
+      "image": "assets/mushroom-photos/gifthaeubling.webp",
+      "caption": "Gifthäubling · Galerina marginata · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Alan Rockefeller",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Galerina_marginata_Point_Reyes.jpg"
+      },
+      "taxon": "Galerina marginata"
+    },
+    "mushroom-krempling": {
+      "image": "assets/mushroom-photos/krempling.webp",
+      "caption": "Kahler Krempling · Paxillus involutus · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Petar Milošević",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Navadne_podvihanke_(Paxillus_involutus).jpg"
+      },
+      "taxon": "Paxillus involutus"
+    },
+    "mushroom-birkenpilz": {
+      "image": "assets/mushroom-photos/birkenpilz.webp",
+      "caption": "Gemeiner Birkenpilz · Leccinum scabrum · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Jörg Hempel",
+        "license": "CC BY-SA 2.0 de",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+        "url": "https://commons.wikimedia.org/wiki/File:Leccinum_scabrum_LC0108.jpg"
+      },
+      "taxon": "Leccinum scabrum"
+    },
+    "mushroom-parasol": {
+      "image": "assets/mushroom-photos/parasol.webp",
+      "caption": "Parasol · Macrolepiota procera · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Holger Krisp",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Parasol-Macrolepiota-procera.jpg"
+      },
+      "taxon": "Macrolepiota procera"
+    },
+    "mushroom-krauseglucke": {
+      "image": "assets/mushroom-photos/krauseglucke.webp",
+      "caption": "Krause Glucke · Sparassis crispa · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Dominicus Johannes Bergsma",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "url": "https://commons.wikimedia.org/wiki/File:Grote_sponszwam_(Sparassis_crispa)._09-11-2023._(d.j.b).jpg"
+      },
+      "taxon": "Sparassis crispa"
+    },
+    "mushroom-schopftintling": {
+      "image": "assets/mushroom-photos/schopftintling.webp",
+      "caption": "Schopf-Tintling · Coprinus comatus · Fotobeispiel (beginnende Zerfließphase)",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Bigredwine1",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Coprinus_comatus,_the_shaggy_ink_cap,_lawyer%27s_wig,_or_shaggy_mane_mushroom.jpg"
+      },
+      "taxon": "Coprinus comatus"
+    },
+    "mushroom-semmelstoppelpilz": {
+      "image": "assets/mushroom-photos/semmelstoppelpilz.webp",
+      "caption": "Semmel-Stoppelpilz · Hydnum repandum · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "D J Kelly",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Hedgehog_fungi2.jpg"
+      },
+      "taxon": "Hydnum repandum"
+    },
+    "mushroom-rotfussroehrling": {
+      "image": "assets/mushroom-photos/rotfussroehrling.webp",
+      "caption": "Echter Rotfußröhrling · Xerocomellus chrysenteron · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "DavidCiurea28",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Xerocomellus_chrysenteron28.jpg"
+      },
+      "taxon": "Xerocomellus chrysenteron"
+    },
+    "mushroom-ziegenlippe": {
+      "image": "assets/mushroom-photos/ziegenlippe.webp",
+      "caption": "Ziegenlippe · Xerocomus subtomentosus · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Holger Krisp",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Ziegenlippe_Xerocomus_subtomentosus.jpg"
+      },
+      "taxon": "Xerocomus subtomentosus"
+    },
+    "mushroom-pantherpilz": {
+      "image": "assets/mushroom-photos/pantherpilz.webp",
+      "caption": "Pantherpilz · Amanita pantherina · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "George Chernilevsky",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Amanita_pantherina_2013_G1.jpg"
+      },
+      "taxon": "Amanita pantherina"
+    },
+    "mushroom-karbolchampignon": {
+      "image": "assets/mushroom-photos/karbolchampignon.webp",
+      "caption": "Karbol-Champignon · Agaricus xanthodermus · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Velella",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Agaricus_xanthodermus_section.jpg"
+      },
+      "taxon": "Agaricus xanthodermus"
+    },
+    "mushroom-gruenschwefelkopf": {
+      "image": "assets/mushroom-photos/gruenschwefelkopf.webp",
+      "caption": "Grünblättriger Schwefelkopf · Hypholoma fasciculare · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Alan Rockefeller",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Hypholoma_fasciculare_Queteraro.jpg"
+      },
+      "taxon": "Hypholoma fasciculare"
+    },
+    "mushroom-raukopf": {
+      "image": "assets/mushroom-photos/raukopf.webp",
+      "caption": "Orangefuchsiger Raukopf · Cortinarius orellanus · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Andreas Kunze",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:2013-10-16_Cortinarius_orellanus_1b.jpg"
+      },
+      "taxon": "Cortinarius orellanus"
+    },
+    "mushroom-gallenroehrling": {
+      "image": "assets/mushroom-photos/gallenroehrling.webp",
+      "caption": "Gemeiner Gallenröhrling · Tylopilus felleus · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Tylopilus_felleus_060914c.jpg: bernd gliwa\nderivative work: Ak ccm",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "url": "https://commons.wikimedia.org/wiki/File:2006-09-14_Tylopilus_felleus_crop.jpg"
+      },
+      "taxon": "Tylopilus felleus"
+    },
+    "mushroom-zunderschwamm": {
+      "image": "assets/mushroom-photos/zunderschwamm.webp",
+      "caption": "Echter Zunderschwamm · Fomes fomentarius · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "George Chernilevsky",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Fomes_fomentarius_2010_G2.jpg"
+      },
+      "taxon": "Fomes fomentarius"
+    },
+    "mushroom-rotrandigerbaumschwamm": {
+      "image": "assets/mushroom-photos/rotrandigerbaumschwamm.webp",
+      "caption": "Rotrandiger Baumschwamm · Fomitopsis pinicola · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "George Chernilevsky",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "url": "https://commons.wikimedia.org/wiki/File:Fomitopsis_pinicola_2009_G1.jpg"
+      },
+      "taxon": "Fomitopsis pinicola"
+    },
+    "mushroom-striegeligetramete": {
+      "image": "assets/mushroom-photos/striegeligetramete.webp",
+      "caption": "Striegelige Tramete · Trametes hirsuta · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Jerzy Opioła",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Trametes_hirsuta_BS14.2.jpg"
+      },
+      "taxon": "Trametes hirsuta"
+    },
+    "mushroom-espenrotkappe": {
+      "image": "assets/mushroom-photos/espenrotkappe.webp",
+      "caption": "Espen-Rotkappe · Leccinum leucopodium · Fotobeispiel",
+      "changes": "Verkleinert und in WebP umgewandelt; nicht zugeschnitten.",
+      "credit": {
+        "author": "Holger Krisp",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Espen-Rotkappe_Leccinum_leucopodium.JPG"
+      },
+      "taxon": "Leccinum leucopodium"
     }
   },
   "signs": {
@@ -647,5 +935,31 @@ window.RevierLearningPhotos = {
     "stockente": "track-stockente",
     "biber": "sign-biber",
     "droppings": "sign-reh"
+  },
+  "mushrooms": {
+    "steinpilz": "mushroom-steinpilz",
+    "pfifferling": "mushroom-pfifferling",
+    "marone": "mushroom-marone",
+    "auster": "mushroom-auster",
+    "fliegenpilz": "mushroom-fliegenpilz",
+    "knollenblaetterpilz": "mushroom-knollenblaetterpilz",
+    "gifthaeubling": "mushroom-gifthaeubling",
+    "krempling": "mushroom-krempling",
+    "birkenpilz": "mushroom-birkenpilz",
+    "parasol": "mushroom-parasol",
+    "krauseglucke": "mushroom-krauseglucke",
+    "schopftintling": "mushroom-schopftintling",
+    "semmelstoppelpilz": "mushroom-semmelstoppelpilz",
+    "rotfussroehrling": "mushroom-rotfussroehrling",
+    "ziegenlippe": "mushroom-ziegenlippe",
+    "pantherpilz": "mushroom-pantherpilz",
+    "karbolchampignon": "mushroom-karbolchampignon",
+    "gruenschwefelkopf": "mushroom-gruenschwefelkopf",
+    "raukopf": "mushroom-raukopf",
+    "gallenroehrling": "mushroom-gallenroehrling",
+    "zunderschwamm": "mushroom-zunderschwamm",
+    "rotrandigerbaumschwamm": "mushroom-rotrandigerbaumschwamm",
+    "striegeligetramete": "mushroom-striegeligetramete",
+    "espenrotkappe": "mushroom-espenrotkappe"
   }
 };

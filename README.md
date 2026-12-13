@@ -1,4 +1,6 @@
-# REVIER – Deine Wildnis · Version 0.63
+# REVIER – Deine Wildnis · Version 0.64
+
+Alle 24 Pilz-Lernkarten zeigen echte, lokal gespeicherte Pilzfotos mit Vergrößerung und Bildnachweisen. Die Fotos sind im Offline-Paket enthalten. Quellen und Lizenzen: [Pilzfotos](docs/PILZFOTO-NACHWEISE.md).
 
 Die klassische Musik, ihr Generator und alle Musikregler sind entfernt.
 Waldgeräusche, Gesamtlautstärke und Waldlautstärke bleiben erhalten; bestehende

@@ -1,6 +1,31 @@
-const VERSION='0.63';
+const VERSION='0.64';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/mushroom-photos/steinpilz.webp",
+ "assets/mushroom-photos/pfifferling.webp",
+ "assets/mushroom-photos/marone.webp",
+ "assets/mushroom-photos/auster.webp",
+ "assets/mushroom-photos/fliegenpilz.webp",
+ "assets/mushroom-photos/knollenblaetterpilz.webp",
+ "assets/mushroom-photos/gifthaeubling.webp",
+ "assets/mushroom-photos/krempling.webp",
+ "assets/mushroom-photos/birkenpilz.webp",
+ "assets/mushroom-photos/parasol.webp",
+ "assets/mushroom-photos/krauseglucke.webp",
+ "assets/mushroom-photos/schopftintling.webp",
+ "assets/mushroom-photos/semmelstoppelpilz.webp",
+ "assets/mushroom-photos/rotfussroehrling.webp",
+ "assets/mushroom-photos/ziegenlippe.webp",
+ "assets/mushroom-photos/pantherpilz.webp",
+ "assets/mushroom-photos/karbolchampignon.webp",
+ "assets/mushroom-photos/gruenschwefelkopf.webp",
+ "assets/mushroom-photos/raukopf.webp",
+ "assets/mushroom-photos/gallenroehrling.webp",
+ "assets/mushroom-photos/zunderschwamm.webp",
+ "assets/mushroom-photos/rotrandigerbaumschwamm.webp",
+ "assets/mushroom-photos/striegeligetramete.webp",
+ "assets/mushroom-photos/espenrotkappe.webp",
+
  "assets/fishing.js",
  "assets/fishing-ui.js",
  "assets/fishing.css",
