@@ -29,10 +29,10 @@ enthaltene JavaScript unter `android/app/src/main/res/raw/runtime.js`.
 ## Noch nicht als Gerätetest bestätigt
 
 Ein Android-11-Tablet-Emulator wurde eingerichtet. In dieser Umgebung steht kein
-KVM-Hardwarebeschleuniger zur Verfügung. Software-Emulation wurde versucht;
-eine erfolgreiche Installation und vollständige Ausführung der APK wird hier
-erst nach vorliegendem Testergebnis als bestanden gewertet. Die Build-/Signatur-
-und Webtests ersetzen diese Prüfung nicht.
+KVM-Hardwarebeschleuniger zur Verfügung. Software-Emulation wurde versucht, aber der Start wurde innerhalb von sieben
+Minuten nicht abgeschlossen. **Installation und native Ausführung wurden deshalb
+nicht erfolgreich getestet.** Die Build-/Signatur- und Webtests ersetzen diese
+Prüfung nicht.
 
 Insbesondere noch praktisch zu prüfen:
 
