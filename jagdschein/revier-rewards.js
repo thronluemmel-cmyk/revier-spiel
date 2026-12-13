@@ -12,3 +12,9 @@ export function answerReward(card,species,choice){
  try{const result=bridge().answer(window,reward.token,reward.id,choice);reward.result=result;reward.pending=!result.ok;reward.error=result.ok?'':result.reason;}
  catch{reward.pending=true;reward.error='Die Talerverbindung ist gerade nicht verfügbar.';}return reward;
 }
+
+export function dailyReward(card){
+ const host=bridge();if(!host?.daily)return null;const r=card.revierDaily||={result:null,pending:false};if(r.result?.reward===10)return r;
+ try{r.result=host.daily(window);r.pending=!r.result.ok;r.error=r.result.reason||'';}catch{r.pending=true;r.error='Der Tagesbonus konnte noch nicht gespeichert werden.';}return r;
+}
+export function dailyRule(){return bridge()?.daily?'<p class="revier-reward-rule">10 beantwortete Fragen am Tag: einmalig +10 Taler Tagesbonus. Bilder, Pflanzen und Wissenskarten zählen gemeinsam.</p>':'';}

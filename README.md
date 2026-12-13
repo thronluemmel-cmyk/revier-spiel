@@ -1,4 +1,8 @@
-# REVIER – Deine Wildnis · Version 0.64
+# REVIER – Deine Wildnis · Version 0.65
+
+Nach zehn beantworteten Fragen im Reviertrainer gibt es einmal pro echtem Kalendertag 10 zusätzliche Taler. Tierbild-Antworten geben weiterhin je 1 Taler, wenn sie richtig sind.
+
+Jeder Hund benötigt eine eigene, für 100 Taler gekaufte und nahe der Jagdhütte aufgestellte Hundehütte. Jede der fünf Rassen ist nur einmal kaufbar. Ein Hund begleitet die Spielfigur, die anderen laufen draußen bei ihren eigenen Hütten. Bestehende Mehrhund-Spielstände behalten ihre Hunde und erhalten die zusätzlich benötigten Hütten ohne erneute Kosten zum Aufstellen.
 
 Alle 24 Pilz-Lernkarten zeigen echte, lokal gespeicherte Pilzfotos mit Vergrößerung und Bildnachweisen. Die Fotos sind im Offline-Paket enthalten. Quellen und Lizenzen: [Pilzfotos](docs/PILZFOTO-NACHWEISE.md).
 

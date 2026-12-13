@@ -77,7 +77,7 @@ const plainMaterials = new Map();
 const mat = color => {if(!plainMaterials.has(color)) plainMaterials.set(color,new THREE.MeshLambertMaterial({color}));return plainMaterials.get(color);};
 let renderer, scene, camera, terrain, player, sun, hemi, ray, miniature,boatModel,quadModel,findsScene,findsKey='';
 let fishingVisual=null,fishingCamera=null,fishingRetryAt=0;
-let cabinInside=false,companion=null,dogAgent=null,dogTime=0;
+let cabinInside=false,companion=null,dogAgent=null,dogTime=0;const residentDogs=new Map();
 let active = false, position, yaw = 0, pitch = -.08, zoomLevel = 0, aiming = false, sneaking = false;
 let perspective='first',walkPhase=0;
 try {if(localStorage.getItem('revier-perspective')==='third')perspective='third';}catch{}
@@ -219,14 +219,24 @@ function syncFishing(){
  camera.updateMatrixWorld();const head=new THREE.Vector3(position.x,.96+groundHeight(),position.z).project(camera),feet=new THREE.Vector3(position.x,.01+groundHeight(),position.z).project(camera),width=dialog.clientWidth,height=dialog.clientHeight,h=Math.max(44,Math.abs(head.y-feet.y)*height/2),w=Math.max(44,h*.48),hit=$('fishing-angler');
  hit.hidden=!player.visible;hit.dataset.bite=String(bite);hit.style.left=((feet.x+1)*width/2-w/2)+'px';hit.style.top=((1-head.y)*height/2)+'px';hit.style.width=w+'px';hit.style.height=h+'px';
 }
+function syncResidents(seconds=0){
+ const s=api.getState(),D=window.RevierDogs,list=D.residents(s),ids=new Set(list.map(d=>d.id));
+ for(const [id,p] of residentDogs)if(!ids.has(id)){disposeModel(p.model);residentDogs.delete(id);}
+ for(const {id,home} of list){let p=residentDogs.get(id);const key=home.x+','+home.z;
+  if(!p||p.agent?.homeKey!==key){if(p)disposeModel(p.model);const model=makeDog(id);model.userData.role='resident';scene.add(model);p={model,agent:D.createResident(s,id)};residentDogs.set(id,p);}
+  if(p.agent&&seconds>0)D.stepResident(s,p.agent,id,seconds);const f=p.agent;p.model.visible=!!f;if(!f)continue;p.model.position.set(f.x,window.RevierBridges.height(s,f.x,f.z),f.z);p.model.rotation.y=f.yaw;
+  for(const leg of p.model.userData.legs)leg.rotation.x=f.moving?Math.sin(f.phase)*.48*leg.userData.strideSign:0;p.model.userData.tail.rotation.z=Math.sin(dogTime*4+id.length)*.2;
+ }
+}
 function syncDog(seconds=0){
+ dogTime+=seconds;syncResidents(seconds);
  const s=api.getState(),dog=window.RevierDogs.active(s),status=$('expedition-dog-status');
  if(!dog){if(companion)disposeModel(companion);companion=null;dogAgent=null;status.hidden=true;return;}
- if(companion?.userData.pet!==dog.id){if(companion)disposeModel(companion);companion=makeDog(dog.id);scene.add(companion);dogAgent=null;}
+ if(companion?.userData.pet!==dog.id){if(companion)disposeModel(companion);companion=makeDog(dog.id);companion.userData.role="companion";scene.add(companion);dogAgent=null;}
  if(!dogAgent)dogAgent=window.RevierDogs.createFollower(s,position,yaw);
  const a=adventure.ensure(s);if(dogAgent&&seconds>0)window.RevierDogs.stepFollower(s,dogAgent,position,yaw,seconds,{boat:a.boat.aboard,perched:a.highseat.occupied});
  companion.visible=!!dogAgent;status.hidden=false;status.textContent='🐕 '+dog.name+(a.boat.aboard?' · wartet an Land':a.highseat.occupied?' · wartet am Hochsitz':' · begleitet dich');
- if(!dogAgent)return;dogTime+=seconds;companion.position.set(dogAgent.x,window.RevierBridges.height(s,dogAgent.x,dogAgent.z),dogAgent.z);companion.rotation.y=dogAgent.yaw;
+ if(!dogAgent)return;companion.position.set(dogAgent.x,window.RevierBridges.height(s,dogAgent.x,dogAgent.z),dogAgent.z);companion.rotation.y=dogAgent.yaw;
  for(const leg of companion.userData.legs)leg.rotation.x=dogAgent.moving?Math.sin(dogAgent.phase)*.48*leg.userData.strideSign:0;
  companion.userData.tail.rotation.z=Math.sin(dogTime*7)*.25;companion.userData.head.rotation.y=dogAgent.moving?0:Math.sin(dogTime*.8)*.10;
 }
@@ -300,7 +310,7 @@ function syncFires(time=0){
 function syncBoat(time=0){const b=adventure.ensure(api.getState()).boat;boatModel.visible=b.x!==null&&Math.hypot(b.x-position.x,b.z-position.z)<35;if(boatModel.visible){boatModel.position.set(b.x,Math.sin(time*.001)*.005,b.z);boatModel.rotation.y=-b.yaw;}}
 function syncActions(){
  const s=api.getState(),a=adventure.ensure(s),fund=!a.highseat.occupied&&!a.boat.aboard&&!a.quad.aboard&&adventure.nearestMushroom(s,position),collect=$('expedition-collect'),button=$('expedition-boat');
- const kennel=a.dogs.kennel;$('expedition-dogs').hidden=kennel.x===null||a.boat.aboard||a.highseat.occupied||Math.hypot(kennel.x+.5-position.x,kennel.z+1-position.z)>1.9;
+ $('expedition-dogs').hidden=a.boat.aboard||a.highseat.occupied||!window.RevierDogs.kennels(s).some(k=>k.x!==null&&Math.hypot(k.x+.5-position.x,k.z+1-position.z)<=1.9);
  const f=fishing.state(s),fb=$('expedition-fishing');fb.hidden=!f.rod||!f.session&&!fishing.spot(s,position,yaw);fb.disabled=!!f.session;fb.textContent=f.session?'Angel ist ausgeworfen':'Angel auswerfen';
  collect.disabled=!fund;collect.title=fund?'Pilz ansehen, bestimmen und sammeln':'Gehe näher an einen Pilz. Die Arten wachsen je nach Jahreszeit und Lebensraum.';
  $('expedition-wallet').textContent='🪙 '+a.wallet.balance+' Taler';$('expedition-wood').textContent='🪵 '+a.workshop.wood.balance+' Holz';
@@ -356,7 +366,7 @@ function rebuild() {
 
   if(['deadwood','flowers','wetland','field'].includes(type)||(['meadow','deciduous','conifer'].includes(type)&&r>.7))for(const p of groundDetails(type,season,r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz);
  }
- const kennel=s.adventure.dogs.kennel;if(kennel.x!==null)for(const p of window.RevierDogArt.kennelParts())add(p.color,kennel.x+.5+p.x,p.y,kennel.z+.5+p.z,p.w,p.h,p.d,true,p.shape,p.rz,null,0,'Hundehütte');
+ for(const kennel of window.RevierDogs.kennels(s))if(kennel.x!==null)for(const p of window.RevierDogArt.kennelParts())add(p.color,kennel.x+.5+p.x,p.y,kennel.z+.5+p.z,p.w,p.h,p.d,true,p.shape,p.rz,null,0,'Hundehütte');
  if(s.cabin)for(const p of window.RevierCabin.parts())add(p.color,s.cabin.x+.5+p.x,p.y,s.cabin.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,'Jagdhütte');
  if(s.adventure.highseat.x!==null)for(const p of window.RevierHighseat.parts())add(p.color,s.adventure.highseat.x+.5+p.x,p.y,s.adventure.highseat.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,p.roof?'Hochsitzdach':'Hochsitz',p.rx||0);
  for(const c of s.adventure.workshop.campfires)if(c.x!==null&&Math.hypot(c.x-position.x,c.z-position.z)<32)for(const p of window.RevierWorkshop.pitParts())add(p.color,c.x+.5+p.x,p.y,c.z+.5+p.z,p.w,p.h,p.d,true,p.shape,p.rz||0,null,p.ry||0,'Feuerstelle',p.rx||0);
@@ -524,7 +534,7 @@ function drawNavigationMap(ctx,size,large=false){
   if(large){ctx.fillStyle='#f0ce7d';ctx.beginPath();ctx.arc(x,z,11,0,Math.PI*2);ctx.fill();window.RevierCabin.drawMap(ctx,s,x,z+5,16);}
   else{ctx.fillStyle='#e7c370';ctx.fillRect(s.cabin.x-2,s.cabin.z-2,5,5);}
  }
- const kennel=adventure.ensure(s).dogs.kennel;if(kennel.x!==null){const x=padding+(kennel.x+.5)*scale,z=padding+(kennel.z+.5)*scale;if(large)window.RevierDogArt.drawKennel(ctx,x,z,18);else{ctx.fillStyle='#b78454';ctx.fillRect(x-1,z-1,3,3);}}
+ for(const kennel of window.RevierDogs.kennels(s))if(kennel.x!==null){const x=padding+(kennel.x+.5)*scale,z=padding+(kennel.z+.5)*scale;if(large)window.RevierDogArt.drawKennel(ctx,x,z,18);else{ctx.fillStyle='#b78454';ctx.fillRect(x-1,z-1,3,3);}}
  const hs=adventure.ensure(s).highseat;if(hs.x!==null){const x=padding+(hs.x+.5)*scale,z=padding+(hs.z+.5)*scale;if(large)window.RevierHighseat.drawMap(ctx,s,x,z,20);else{ctx.fillStyle='#ddba75';ctx.fillRect(x-2,z-2,4,4);}}
  for(const c of adventure.ensure(s).workshop.campfires)if(c.x!==null){const x=padding+(c.x+.5)*scale,z=padding+(c.z+.5)*scale;if(large)window.RevierWorkshop.draw(ctx,s,c,x,z,19,performance.now());else{ctx.fillStyle=window.RevierWorkshop.burning(s,c)?'#f2a854':'#a9a08c';ctx.beginPath();ctx.arc(x,z,2.5,0,Math.PI*2);ctx.fill();}}
  const boat=adventure.ensure(s).boat;if(boat.x!==null){const x=padding+boat.x*scale,z=padding+boat.z*scale;if(large)window.RevierAdventureArt.boat(ctx,x,z,19,boat.yaw);else{ctx.fillStyle='#b88a51';ctx.fillRect(x-2,z-2,4,4);}}
@@ -603,7 +613,7 @@ function open() {
  for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
  for(const g of personGroups.values())disposeModel(g);personGroups.clear();
  yaw=quad.aboard?quad.yaw:boat.aboard?boat.yaw:0;pitch=highseat.occupied?-.35:-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
- oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;dogAgent=null;target=null;showTarget(null,s);lastTime=0;tick=0;clearInput();
+ for(const p of residentDogs.values())disposeModel(p.model);residentDogs.clear();oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;dogAgent=null;target=null;showTarget(null,s);lastTime=0;tick=0;clearInput();
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
  dialog.dataset.previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();active=true;

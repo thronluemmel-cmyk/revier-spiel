@@ -1,4 +1,4 @@
-const VERSION='0.64';
+const VERSION='0.65';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/mushroom-photos/steinpilz.webp",
