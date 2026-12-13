@@ -1,6 +1,6 @@
 /* Updates activate only after the player presses the install button. */
 (()=>{'use strict';
- const VERSION='0.58',status=document.getElementById('app-update-status');
+ const VERSION='0.59',status=document.getElementById('app-update-status');
  const banner=document.createElement('section');banner.id='update-banner';banner.hidden=true;banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');
  banner.innerHTML='<span id="update-message">Eine neue Spielversion ist bereit.</span><button id="update-install" type="button">Update installieren</button>';
  document.body.append(banner);
@@ -44,6 +44,7 @@
  });
  navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='VERSION'&&event.data.version!==VERSION){reloadReady=true;show();}});
  document.getElementById('app-check-update').onclick=()=>check(true);
+ window.RevierCheckUpdates=check;
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});window.addEventListener('pageshow',()=>check());window.addEventListener('online',()=>check(true));
  // The banner stays visible above a modal or a native fullscreen scene.
  function place(){const host=document.querySelector('#learning-photo-viewer[open]')||document.querySelector('#adventure-quiz[open],#adventure-shop[open],#cabin-puzzles[open]')||document.querySelector('#expedition-map-dialog[open]')||document.querySelector('#cabin-learning[open]')||document.querySelector('#expedition[open]')||document.fullscreenElement||document.webkitFullscreenElement||document.body;if(banner.parentElement!==host)host.append(banner);}

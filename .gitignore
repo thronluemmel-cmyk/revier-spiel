@@ -1,2 +1,12 @@
 node_modules/
 test-results/
+android/.gradle/
+android/**/build/
+android/local.properties
+*.jks
+*.keystore
+*.p12
+*.apk
+*.apk.idsig
+signing-private/
+__pycache__/

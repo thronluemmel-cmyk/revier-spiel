@@ -1,6 +1,7 @@
-const VERSION='0.58';
+const VERSION='0.59';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/device-settings.js",
  "assets/roe-deer.js",
  "assets/aim-status.js",
  "assets/map-symbols.js",
