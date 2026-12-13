@@ -49,6 +49,18 @@ const server=http.createServer((req,res)=>{
   assert.equal(exported.name,'revier-spielstand.json');assert.equal(json.adventure.wallet.balance,125);
   await page.locator('#import').setInputFiles({name:'spielstand.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(json))});
   await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('importiert'));
+  await page.evaluate(()=>RevierCabin.open());await page.locator('#cabin-learn').click();
+  const trainer=page.frameLocator('#cabin-learning-frame');
+  await trainer.locator('.brand-title').first().waitFor();
+  await trainer.locator('a[href="#offline"]').first().click();
+  const trainerExport=page.waitForResponse(r=>r.url().endsWith('/_android/export'));
+  await trainer.locator('[data-action="export"]').click();await trainerExport;
+  const training=await page.evaluate(()=>window.__revierExport);
+  assert.match(training.name,/^reviertrainer-fortschritt-/);
+  const progress=JSON.parse(Buffer.from(training.base64,'base64').toString('utf8'));
+  assert.equal(typeof progress.exportedAt,'string');
+  await page.locator('#cabin-learning-close').click();await page.locator('#cabin-close').click();
+  console.log('PASS native export of the original trainer inside its same-origin iframe');
   console.log('PASS Android runtime export/import, app/game versions, duplicate injection, live graphics and orientation');
   await context.setOffline(true);await page.close();
   page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));

@@ -12,7 +12,7 @@ Sicherung: `backup/pre-android-2026-12-13`.
 | --- | --- |
 | `npm test` | **99/99 bestanden**: bestehende Spiellogik, Kalender, Spielstandvalidierung, Tiere, Fahrzeuge, Kleidung, Bauwerke, Taler und Lernfunktionen. |
 | Gemeinsame Browserprüfung | Gameplay-Szenarien bestanden: Startauswahl, Beispielrevier, Jagdhütte, Medaillen, Export/Import, ungültige Daten, Speicherfehler, First Person, Zoom, Deckung, Passanten, Touch-Zielen/Schießen und Pirsch. Die alte Update-Testsequenz verwendete identische Release-Nummern und veraltete Versionsassertionen; diese Testdaten wurden korrigiert und separat erneut geprüft. |
-| `npm run test:android-web` | Tablet-UA und Touch, App-/Spielversionsanzeige, nativer Export-Hook mit echten JSON-Daten und gültiger Geldbörse, Import, doppelte Initialisierung, Grafikwechsel im laufenden 3D-Modus, Drehung ohne Spielabbruch, kalter Offline-Neustart, Spielstand-/Einstellungserhalt und Offline-3D. |
+| `npm run test:android-web` | Tablet-UA und Touch, App-/Spielversionsanzeige, nativer Export-Hook mit echten JSON-Daten und gültiger Geldbörse sowie Fortschritts-Export aus dem eingebetteten Jagdscheintrainer, Import, doppelte Initialisierung, Grafikwechsel im laufenden 3D-Modus, Drehung ohne Spielabbruch, kalter Offline-Neustart, Spielstand-/Einstellungserhalt und Offline-3D. |
 | `npm run test:updates` | **Bestanden**: separater GitHub-Pages-Unterpfad, heruntergeladenes wartendes Update, blockierte Speicherung verhindert Aktivierung, bewusste Installation, Spielstand/Hütte/Blickrichtung erhalten, unvollständiges Folgeupdate verworfen, anschließender Offline-Start und 3D-Eintritt. |
 | Android Debug-Build und `lintDebug` | **Bestanden**, JDK 21, Gradle 8.13, AGP 8.9.2, Android SDK 35. |
 | Android Release-Build und `lintRelease` | **Bestanden**. Keine Lint-Fehler; fünf Warnungen, erläutert unten. |
@@ -25,6 +25,18 @@ Playwright lief mit Chromium 141/SwiftShader auf Linux, teilweise mit
 emulierter Tablet-Touch-Eingabe und Android-UA. Das ist **kein Fire-OS-Test**.
 Geprüft wurden exakt der gemeinsame Spielecode und das tatsächlich in der APK
 enthaltene JavaScript unter `android/app/src/main/res/raw/runtime.js`.
+
+## GitHub Actions
+
+Der Workflow wurde tatsächlich auf GitHub ausgeführt. Debug-APK, Android Lint,
+99 Logiktests, Tablet-Webtests und der separate Update-Zyklus waren erfolgreich
+([Lauf 3](https://github.com/thronluemmel-cmyk/revier-spiel/actions/runs/49110041824)).
+Ein erster Lauf auf dem inzwischen geänderten `ubuntu-latest` scheiterte an
+fehlendem SDK und einem von Playwright nicht unterstützten Betriebssystem.
+Der Workflow ist deshalb auf `ubuntu-24.04` festgelegt und verwendet den expliziten
+SDK-Werkzeugpfad. Der optionale signierte GitHub-Release-Job bleibt bis zum
+Einrichten der drei privaten Secrets offen; die ausgelieferte Release-APK wurde
+lokal mit dem dauerhaften Schlüssel gebaut.
 
 ## Noch nicht als Gerätetest bestätigt
 
