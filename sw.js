@@ -1,6 +1,7 @@
-const VERSION='0.54';
+const VERSION='0.55';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/highseat.js",
  "assets/wardrobe.js",
  "assets/wardrobe-art.js",
  "assets/wardrobe-ui.js",

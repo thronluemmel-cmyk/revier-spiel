@@ -29,11 +29,11 @@ dialog.innerHTML = `
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
  <p class="expedition-help"><span id="expedition-stick-help"></span> · rechts ziehen zum Zielen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
  <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Steuerknüppel: oben und unten laufen, links und rechts drehen"><span></span></div>
- <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-shoot" type="button">Spielschuss</button><button id="expedition-boat" type="button" hidden>Boot einsetzen</button><button id="expedition-quad" type="button" hidden>Quad abstellen</button></div></div>
+ <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-shoot" type="button">Spielschuss</button><button id="expedition-boat" type="button" hidden>Boot einsetzen</button><button id="expedition-quad" type="button" hidden>Quad abstellen</button><button id="expedition-highseat" type="button" hidden>Hochsitz besteigen</button></div></div>
  <dialog id="expedition-map-dialog" aria-labelledby="expedition-map-title">
   <div class="expedition-map-head"><h2 id="expedition-map-title">Deine Revierkarte</h2><span class="expedition-map-north" aria-label="Norden ist oben">N ↑</span><button id="expedition-map-close" type="button">Schließen ×</button></div>
   <div id="expedition-map-area"><canvas id="expedition-map" role="img" aria-label="Gesamtes Revier mit deinem Standort, Blickrichtung und Jagdhütte"></canvas></div>
-  <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#b88a51"></i>Boot</span><span><i style="background:#a5bd62"></i>Quad</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span>Raster: 100 m</span></div></div>
+  <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#b88a51"></i>Boot</span><span><i style="background:#a5bd62"></i>Quad</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span><i style="background:#ddba75"></i>Hochsitz</span><span>Raster: 100 m</span></div></div>
  </dialog>`;
 document.body.append(dialog);
 const canvas = dialog.querySelector('.expedition-scene');
@@ -87,9 +87,9 @@ const keys = new Set(), joystick = {x:0,z:0,pointer:null}, look = {pointer:null,
 let joystickMode='turn';
 try {if(localStorage.getItem('revier-joystick-mode')==='strafe')joystickMode='strafe';}catch{}
 function syncSteering() {
- const riding=adventure.ensure(api.getState()).quad.aboard,mode=riding?'turn':joystickMode,control=$('expedition-steering');control.value=mode;control.disabled=riding;control.title=riding?'Das Quad lenkt immer nach links und rechts. Deine Laufsteuerung bleibt gespeichert.':'Steuerung zu Fuß auswählen';
- $('expedition-stick').setAttribute('aria-label',riding?'Quad: oben und unten fahren, links und rechts lenken':mode==='turn'?'Steuerknüppel: oben und unten laufen, links und rechts drehen':'Steuerknüppel: oben und unten laufen, links und rechts seitwärts laufen');
- $('expedition-stick-help').textContent=riding?'Quad: vor/zurück fahren · links/rechts lenken':mode==='turn'?'Steuerknüppel: laufen & 360° drehen':'Steuerknüppel: vor, zurück & seitwärts laufen';
+ const a=adventure.ensure(api.getState()),riding=a.quad.aboard,perched=a.highseat.occupied,mode=riding||perched?'turn':joystickMode,control=$('expedition-steering');control.value=mode;control.disabled=riding||perched;control.title=perched?'Auf dem Hochsitz drehst du dich auf der Stelle.':riding?'Das Quad lenkt immer nach links und rechts. Deine Laufsteuerung bleibt gespeichert.':'Steuerung zu Fuß auswählen';
+ $('expedition-stick').setAttribute('aria-label',perched?'Hochsitz: links und rechts drehen, rechts ziehen zum Umsehen':riding?'Quad: oben und unten fahren, links und rechts lenken':mode==='turn'?'Steuerknüppel: oben und unten laufen, links und rechts drehen':'Steuerknüppel: oben und unten laufen, links und rechts seitwärts laufen');
+ $('expedition-stick-help').textContent=perched?'Hochsitz: 360° umsehen · Absteigen über die Leiter':riding?'Quad: vor/zurück fahren · links/rechts lenken':mode==='turn'?'Steuerknüppel: laufen & 360° drehen':'Steuerknüppel: vor, zurück & seitwärts laufen';
 }
 syncSteering();
 $('expedition-steering').addEventListener('change',()=>{
@@ -229,15 +229,16 @@ function syncFinds(){
 }
 function syncBoat(time=0){const b=adventure.ensure(api.getState()).boat;boatModel.visible=b.x!==null&&Math.hypot(b.x-position.x,b.z-position.z)<35;if(boatModel.visible){boatModel.position.set(b.x,Math.sin(time*.001)*.005,b.z);boatModel.rotation.y=-b.yaw;}}
 function syncActions(){
- const s=api.getState(),a=adventure.ensure(s),fund=!a.boat.aboard&&!a.quad.aboard&&adventure.nearestMushroom(s,position),collect=$('expedition-collect'),button=$('expedition-boat');
+ const s=api.getState(),a=adventure.ensure(s),fund=!a.highseat.occupied&&!a.boat.aboard&&!a.quad.aboard&&adventure.nearestMushroom(s,position),collect=$('expedition-collect'),button=$('expedition-boat');
  collect.disabled=!fund;collect.title=fund?'Pilz ansehen, bestimmen und sammeln':'Gehe näher an einen Pilz. Die Arten wachsen je nach Jahreszeit und Lebensraum.';
  $('expedition-wallet').textContent=a.wallet.balance+' Reviertaler';
- button.hidden=a.quad.aboard||!a.boat.owned||(a.boat.x!==null&&!a.boat.aboard&&(Math.hypot(a.boat.x-position.x,a.boat.z-position.z)>1.65||Math.abs(Math.floor(position.x)-Math.floor(a.boat.x))+Math.abs(Math.floor(position.z)-Math.floor(a.boat.z))!==1));
+ button.hidden=a.highseat.occupied||a.quad.aboard||!a.boat.owned||(a.boat.x!==null&&!a.boat.aboard&&(Math.hypot(a.boat.x-position.x,a.boat.z-position.z)>1.65||Math.abs(Math.floor(position.x)-Math.floor(a.boat.x))+Math.abs(Math.floor(position.z)-Math.floor(a.boat.z))!==1));
  button.textContent=a.boat.aboard?'Aussteigen':a.boat.x===null?'Boot einsetzen':'Einsteigen';
  button.disabled=a.boat.aboard?!adventure.landing(s,a.boat):a.boat.x===null?!adventure.nearbyDock(s,position):false;
  button.title=a.boat.aboard?'Aussteigen nur direkt an begehbarem Land':a.boat.x===null?'Boot auf ein Wasserfeld direkt am Ufer setzen':'Vom Ufer in dein Boot steigen';
- const q=a.quad,qb=$('expedition-quad');qb.hidden=a.boat.aboard||!q.owned||(q.x!==null&&!q.aboard&&Math.hypot(q.x-position.x,q.z-position.z)>1.65);qb.textContent=q.aboard?'Vom Quad absteigen':q.x===null?'Quad abstellen':'Auf Quad steigen';qb.disabled=q.aboard?!adventure.quadExit(s,q):q.x===null?!adventure.nearbyQuadParking(s,position):false;qb.title=q.aboard?'Auf freies Land neben dem Quad absteigen':'Quad für Fahrten auf begehbarem Land';
- $('expedition').classList.toggle('vehicle-controls',!qb.hidden||!button.hidden);syncSteering();
+ const q=a.quad,qb=$('expedition-quad');qb.hidden=a.highseat.occupied||a.boat.aboard||!q.owned||(q.x!==null&&!q.aboard&&Math.hypot(q.x-position.x,q.z-position.z)>1.65);qb.textContent=q.aboard?'Vom Quad absteigen':q.x===null?'Quad abstellen':'Auf Quad steigen';qb.disabled=q.aboard?!adventure.quadExit(s,q):q.x===null?!adventure.nearbyQuadParking(s,position):false;qb.title=q.aboard?'Auf freies Land neben dem Quad absteigen':'Quad für Fahrten auf begehbarem Land';
+ const h=a.highseat,hb=$('expedition-highseat'),entry=window.RevierHighseat.entry(s);hb.hidden=!h.owned||h.x===null||a.boat.aboard||a.quad.aboard||(!h.occupied&&Math.hypot(position.x-entry.x,position.z-entry.z)>1.65);hb.textContent=h.occupied?'Vom Hochsitz absteigen':'Hochsitz besteigen';hb.disabled=!h.occupied&&!window.RevierHighseat.canClimb(s,position);
+ $('expedition').classList.toggle('vehicle-controls',!qb.hidden||!button.hidden||!hb.hidden);syncSteering();
 
 }
 function boatAction(){
@@ -280,6 +281,7 @@ function rebuild() {
   if(['deadwood','flowers','wetland','field'].includes(type)||(['meadow','deciduous','conifer'].includes(type)&&r>.7))for(const p of groundDetails(type,season,r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz);
  }
  if(s.cabin)for(const p of window.RevierCabin.parts())add(p.color,s.cabin.x+.5+p.x,p.y,s.cabin.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,'Jagdhütte');
+ if(s.adventure.highseat.x!==null)for(const p of window.RevierHighseat.parts())add(p.color,s.adventure.highseat.x+.5+p.x,p.y,s.adventure.highseat.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,p.roof?'Hochsitzdach':'Hochsitz',p.rx||0);
  for(const {color,solid,shape,label,surface,items} of groups.values()) {
   const mesh=new THREE.InstancedMesh(shapes[shape],surface?treeMaterial(color,surface,shape):shape==='water'?waterMaterial(color):shape==='rock'?stoneMaterial(color):mat(color),items.length);
   if(shape==='cover')mesh.visible=false;
@@ -316,14 +318,14 @@ function syncActors() {
 }
 // Traverse only the terrain cells touched by a sight ray. Detailed trees stay
 // in shared instanced render meshes, without ray-testing every tree in the forest.
-function terrainHit() {
+function terrainHit(ignoreHighseat=false,ignoreHighseatRoof=false) {
  const o=ray.ray.origin,d=ray.ray.direction,seen=new Set();let hit=null;
  let x=Math.floor(o.x),z=Math.floor(o.z),t=0;
  const sx=Math.sign(d.x),sz=Math.sign(d.z),tx=sx?Math.abs(1/d.x):Infinity,tz=sz?Math.abs(1/d.z):Infinity;
  let nextX=sx?((sx>0?x+1:x)-o.x)/d.x:Infinity,nextZ=sz?((sz>0?z+1:z)-o.z)/d.z:Infinity;
  function inspect(cx,cz){
   for(const collider of collisionCells.get(cx+','+cz)||[]){
-   if(seen.has(collider))continue;seen.add(collider);
+   if(seen.has(collider)||ignoreHighseat&&collider.mesh.userData.surfaceLabel.startsWith('Hochsitz')||ignoreHighseatRoof&&collider.mesh.userData.surfaceLabel==='Hochsitzdach')continue;seen.add(collider);
    collisionProbe.geometry=collider.mesh.geometry;collisionProbe.material=collider.mesh.material;collisionProbe.matrixWorld.copy(collider.transform);
    const hits=[];collisionProbe.raycast(ray,hits);
    for(const candidate of hits)if(!hit||candidate.distance<hit.distance)hit={...candidate,object:collider.mesh,instanceId:collider.index};
@@ -342,7 +344,7 @@ function pick() {
  const objects=[...animalGroups.values(),...personGroups.values()];
  function visibleHit(x,y) {
   ray.setFromCamera(new THREE.Vector2(x,y),camera);
-  const actorHit=ray.intersectObjects(objects,true)[0],coverHit=terrainHit();
+  const actorHit=ray.intersectObjects(objects,true)[0],coverHit=terrainHit(false,adventure.ensure(api.getState()).highseat.occupied&&perspective==='third');
   const hit=actorHit&&(!coverHit||actorHit.distance<coverHit.distance)?actorHit:coverHit;
   let g=hit?.object;while(g&&!g.userData.id&&!g.userData.person&&g.parent!==scene)g=g.parent;
   const treeIndex=hit?.object.userData.treeIndices?.[hit.instanceId];
@@ -371,9 +373,12 @@ function pick() {
  }
  return direct;
 }
+function groundHeight(s=api.getState()){const a=adventure.ensure(s);return a.highseat.occupied?window.RevierHighseat.HEIGHT:a.boat.aboard?0:window.RevierBridges.height(s,position.x,position.z);}
+function highseatAction(){const h=adventure.ensure(api.getState()).highseat,r=adventureUI.transaction(s=>h.occupied?window.RevierHighseat.descend(s):window.RevierHighseat.climb(s,position));if(!r?.ok){toast(r?.reason||'Hochsitz nicht erreichbar.');return;}position=r.position;yaw=r.yaw;pitch=adventure.ensure(api.getState()).highseat.occupied?-.35:-.08;clearInput();chunkOrigin=null;syncActions();updateCamera();toast(adventure.ensure(api.getState()).highseat.occupied?'Auf dem Hochsitz. Ziehe rechts zum Umsehen und Zielen.':'Wieder sicher am Fuß der Leiter.');}
 function updateCamera() {
  syncHunterAppearance();
- const vehicles=adventure.ensure(api.getState()),ground=vehicles.boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z);
+ const vehicles=adventure.ensure(api.getState()),ground=groundHeight();
+ for(const mesh of terrain.children)if(mesh.userData.surfaceLabel==='Hochsitzdach')mesh.visible=!(vehicles.highseat.occupied&&perspective==='third');
  const rig=cameraRig(position,yaw,pitch,perspective,ground);rigEye.set(rig.eye.x,rig.eye.y,rig.eye.z);
  camera.position.set(rig.position.x,rig.position.y,rig.position.z);
  if(perspective==='third'){
@@ -385,7 +390,7 @@ function updateCamera() {
   ray.far=length;
   for(const [x,y] of cameraProbes){
    probeOrigin.copy(rigEye).addScaledVector(boomRight,x).addScaledVector(boomUp,y);ray.set(probeOrigin,boom);
-   const hit=terrainHit();if(hit)distance=Math.min(distance,Math.max(0,hit.distance-.16));
+   const hit=terrainHit(vehicles.highseat.occupied);if(hit)distance=Math.min(distance,Math.max(0,hit.distance-.16));
   }
   camera.position.copy(rigEye).addScaledVector(boom,distance);
  }
@@ -436,6 +441,7 @@ function drawNavigationMap(ctx,size,large=false){
   if(large){ctx.fillStyle='#f0ce7d';ctx.beginPath();ctx.arc(x,z,11,0,Math.PI*2);ctx.fill();window.RevierCabin.drawMap(ctx,s,x,z+5,16);}
   else{ctx.fillStyle='#e7c370';ctx.fillRect(s.cabin.x-2,s.cabin.z-2,5,5);}
  }
+ const hs=adventure.ensure(s).highseat;if(hs.x!==null){const x=padding+(hs.x+.5)*scale,z=padding+(hs.z+.5)*scale;if(large)window.RevierHighseat.drawMap(ctx,s,x,z,20);else{ctx.fillStyle='#ddba75';ctx.fillRect(x-2,z-2,4,4);}}
  const boat=adventure.ensure(s).boat;if(boat.x!==null){const x=padding+boat.x*scale,z=padding+boat.z*scale;if(large)window.RevierAdventureArt.boat(ctx,x,z,19,boat.yaw);else{ctx.fillStyle='#b88a51';ctx.fillRect(x-2,z-2,4,4);}}
  const quad=adventure.ensure(s).quad;if(quad.x!==null){const x=padding+quad.x*scale,z=padding+quad.z*scale;window.RevierCabinPuzzlesArt.quad(ctx,x,z,large?19:8,quad.yaw);}
  ctx.save();ctx.translate(padding+position.x*scale,padding+position.z*scale);
@@ -471,15 +477,15 @@ function animate(time) {
  const dt=Math.min(.05,(time-(lastTime||time))/1000);lastTime=time;
  if(paused()){clearInput();return;}
  const s=api.getState();if(s!==sessionState){close();return;}
- const riding=adventure.ensure(s).quad.aboard;const drive=joystickDrive(yaw,joystick.x,joystick.z,dt,riding?1:ZOOMS[zoomLevel],riding?'turn':joystickMode);yaw=drive.yaw;
- const steering=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);if(riding)yaw+=steering*dt*1.65;let x=riding?0:drive.strafe+steering;
+ const riding=adventure.ensure(s).quad.aboard,perched=adventure.ensure(s).highseat.occupied;const drive=joystickDrive(yaw,joystick.x,joystick.z,dt,riding||perched?1:ZOOMS[zoomLevel],riding||perched?'turn':joystickMode);yaw=drive.yaw;
+ const steering=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);if(riding||perched)yaw+=steering*dt*1.65;let x=riding||perched?0:drive.strafe+steering;
  let z=drive.forward+(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
  const norm=Math.max(1,Math.hypot(x,z));x/=norm;z/=norm;
  const hunter={...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),zoomed:aiming};
  const aboard=adventure.ensure(s).boat.aboard,speed=aboard?.9:movementSpeed({...hunter,vehicle:riding?'quad':null});
  const previous=position;
  const dx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*dt*speed,dz=(Math.sin(yaw)*x-Math.cos(yaw)*z)*dt*speed;
- position=riding?adventure.moveQuad(s,position,dx,dz,yaw):aboard?adventure.moveBoat(s,position,dx,dz,yaw):move(s,position,dx,dz);if(riding)yaw=adventure.ensure(s).quad.yaw;
+ position=perched?position:riding?adventure.moveQuad(s,position,dx,dz,yaw):aboard?adventure.moveBoat(s,position,dx,dz,yaw):move(s,position,dx,dz);if(riding)yaw=adventure.ensure(s).quad.yaw;
  const travelled=Math.hypot(position.x-previous.x,position.z-previous.z);walkPhase+=travelled*12;
  player.userData.legs.forEach((leg,i)=>leg.rotation.x=aboard||riding?1.05:travelled>.00001?Math.sin(walkPhase)*(i?-.35:.35):0);
  player.userData.arms.forEach((arm,i)=>arm.rotation.x=aboard||riding?-.3:travelled>.00001?Math.sin(walkPhase)*(i?.22:-.22):0);
@@ -507,12 +513,12 @@ function close() {
 }
 function open() {
  if(active)return;
- const entry=api.origin();api.prepare();const s=api.getState(),vehicles=adventure.ensure(s),boat=vehicles.boat,quad=vehicles.quad;position=quad.aboard?{x:quad.x,z:quad.z}:boat.aboard?{x:boat.x,z:boat.z}:spawn(s,entry);
+ const entry=api.origin();api.prepare();const s=api.getState(),vehicles=adventure.ensure(s),boat=vehicles.boat,quad=vehicles.quad,highseat=vehicles.highseat;position=highseat.occupied?{x:highseat.x+.5,z:highseat.z+.5}:quad.aboard?{x:quad.x,z:quad.z}:boat.aboard?{x:boat.x,z:boat.z}:spawn(s,entry);
  if(!position){api.notify('Dein Revier besteht hier vollständig aus Wasser und Bergen. Lege zuerst eine begehbare Fläche an.');return;}
  try {init();}catch(error){api.notify('Die 3D-Ansicht benötigt WebGL 2. Die Revierkarte bleibt nutzbar.');console.error(error);return;}
  for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
  for(const g of personGroups.values())disposeModel(g);personGroups.clear();
- yaw=quad.aboard?quad.yaw:boat.aboard?boat.yaw:0;pitch=-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
+ yaw=quad.aboard?quad.yaw:boat.aboard?boat.yaw:0;pitch=highseat.occupied?-.35:-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
  oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;target=null;lastTime=0;tick=0;clearInput();
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
@@ -529,7 +535,7 @@ function shoot() {
  // The shoulder camera can see over cover. The figure's sight line must be
  // clear too; seeing an animal from the camera never permits shooting through cover.
  if(perspective==='third'){
-  const origin=new THREE.Vector3(position.x,EYE_HEIGHT+(adventure.ensure(s).boat.aboard?0:window.RevierBridges.height(s,position.x,position.z)),position.z),direction=hit.point.clone().sub(origin),distance=direction.length();
+  const origin=new THREE.Vector3(position.x,EYE_HEIGHT+groundHeight(s),position.z),direction=hit.point.clone().sub(origin),distance=direction.length();
   if(distance>.025){ray.set(origin,direction.normalize());ray.far=distance-.025;const cover=terrainHit();ray.far=30;if(cover){toast('Hindernis vor deiner Figur. Suche eine freie Schusslinie.');return;}}
  }
  let fled=0;
@@ -573,8 +579,8 @@ syncPerspective();
 bindPress($('expedition-zoom'),()=>setZoom(zoomLevel+1));
 bindPress($('expedition-sneak'),()=>setSneaking(!sneaking));
 bindPress($('expedition-armory'),()=>{clearInput();$('armory-open').click();});
-bindPress($('expedition-collect'),()=>{if(!active||paused()||adventure.ensure(api.getState()).boat.aboard||adventure.ensure(api.getState()).quad.aboard)return;const fund=adventure.nearestMushroom(api.getState(),position);if(fund){clearInput();adventureUI.start('mushroom',fund);}});
-bindPress($('expedition-boat'),boatAction);bindPress($('expedition-quad'),quadAction);
+bindPress($('expedition-collect'),()=>{if(!active||paused()||adventure.ensure(api.getState()).boat.aboard||adventure.ensure(api.getState()).quad.aboard||adventure.ensure(api.getState()).highseat.occupied)return;const fund=adventure.nearestMushroom(api.getState(),position);if(fund){clearInput();adventureUI.start('mushroom',fund);}});
+bindPress($('expedition-highseat'),highseatAction);bindPress($('expedition-boat'),boatAction);bindPress($('expedition-quad'),quadAction);
 bindPress($('expedition-observe'),()=>toast(target?.id?api.observe(target.id):target?.treeName||'Richte das Fadenkreuz auf ein Tier oder einen Baum.',8500));
 bindPress($('expedition-shoot'),shoot);
 dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
@@ -589,6 +595,6 @@ stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)re
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
 document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='KeyC'&&!e.repeat){e.preventDefault();setSneaking(!sneaking);}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button'))shoot();}});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(active){save();api.persist();}}});
-window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,appearance:player.userData.appearanceKey,hunter:{x:position.x,y:EYE_HEIGHT+(adventure.ensure(api.getState()).boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z)),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
+window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,appearance:player.userData.appearanceKey,perched:adventure.ensure(api.getState()).highseat.occupied,hunter:{x:position.x,y:EYE_HEIGHT+groundHeight(),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).highseat.occupied?0:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
 
 window.RevierWildlifeAwareness={startleWildlife,detectionRadius};

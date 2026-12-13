@@ -1,4 +1,13 @@
-# REVIER – Deine Wildnis · Version 0.54
+# REVIER – Deine Wildnis · Version 0.55
+
+Neu in 0.55: Brückenecken werden als durchgehend ebene Eckplattformen
+erkannt; Geländer bleiben an den Übergängen offen. Tageslicht zwischen
+Sonnenaufgang und Sonnenuntergang läuft halb so schnell, Nacht unverändert.
+Der Hochsitz kostet 100 Taler, wird auf freiem Land mit einem freien Feld
+für die Leiter aufgestellt und kann in der Jagdansicht bestiegen werden.
+Auf der Plattform bleibt die Position fest; Kamera und Schussursprung liegen
+über den Baumkronen. Jagdwertung, Taler und Passantensperre gelten weiterhin.
+Kauf, Standort und Aufenthalt auf dem Hochsitz werden gespeichert/exportiert.
 
 Neu in 0.54: Jäger und Spaziergänger besitzen rundere Köpfe, Gesichtszüge,
 strukturierte Kleidung, erkennbare Schuhe und bewegliche Arme und Beine.
