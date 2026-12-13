@@ -26,19 +26,7 @@ function parts(){
  add(0xc2a66b,0,.79,.493,.26,.055,.012,0,false);
  return result;
 }
-function drawMap(ctx,s,x,y,size){
- if(!s.cabin)return;ctx.save();ctx.translate(x,y);ctx.scale(size,size);
- ctx.fillStyle='#132a2350';ctx.beginPath();ctx.ellipse(.03,.02,.53,.18,0,0,7);ctx.fill();
- ctx.fillStyle='#86603f';ctx.fillRect(-.44,-.69,.88,.67);
- for(let k=0;k<6;k++){ctx.strokeStyle=k%2?'#9c7951':'#5f4933';ctx.lineWidth=.016;ctx.beginPath();ctx.moveTo(-.44,-.64+k*.1);ctx.lineTo(.44,-.64+k*.1);ctx.stroke();}
- ctx.fillStyle='#233528';ctx.fillRect(-.18,-.43,.36,.41);ctx.fillStyle='#b9a375';ctx.fillRect(-.23,-.025,.46,.05);
- ctx.fillStyle='#e2cc88';ctx.fillRect(-.36,-.48,.14,.18);ctx.fillRect(.23,-.48,.14,.18);
- ctx.fillStyle='#354735';ctx.beginPath();ctx.moveTo(-.52,-.65);ctx.lineTo(0,-1.02);ctx.lineTo(.52,-.65);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#c2ad73';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(-.52,-.65);ctx.lineTo(0,-1.02);ctx.lineTo(.52,-.65);ctx.stroke();
- ctx.fillStyle='#686b5c';ctx.fillRect(.25,-1.02,.12,.25);ctx.fillStyle='#d2bc7e';ctx.fillRect(-.22,-.58,.44,.07);
- if(size>45){ctx.font='bold .09px system-ui';ctx.textAlign='center';ctx.fillStyle='#243628';ctx.fillText('JAGDHÜTTE',0,-.52);}
- ctx.restore();
-}
+function drawMap(ctx,s,x,y,size){if(s.cabin)root.RevierMapSymbols.draw(ctx,'cabin',x,y,size);}
 function open(){const dialog=document.getElementById('cabin-dialog');if(!dialog||dialog.open)return;const host=document.fullscreenElement||document.webkitFullscreenElement||document.querySelector('#expedition[open]')||document.body;if(dialog.parentElement!==host)host.append(dialog);dialog.showModal();}
 function learn(){const cabin=document.getElementById('cabin-dialog'),dialog=document.getElementById('cabin-learning'),frame=document.getElementById('cabin-learning-frame');if(!cabin?.open||!dialog||dialog.open)return;const host=document.fullscreenElement||document.webkitFullscreenElement||document.body;if(dialog.parentElement!==host)host.append(dialog);if(!frame.hasAttribute('src'))frame.src='jagdschein/index.html';dialog.showModal();}
 root.RevierCabin={learn,valid,canBuild,build,demolish,inside,blocks,hitMap,parts,drawMap,open};

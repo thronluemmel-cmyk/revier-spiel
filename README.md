@@ -1,4 +1,19 @@
-# REVIER – Deine Wildnis · Version 0.56
+# REVIER – Deine Wildnis · Version 0.57
+
+Neu in 0.57: Wildschwein, Rotfuchs, Rotwild, Damwild, Dachs, Waschbär und
+Biber haben gegenüber 0.56 doppelte Zuwanderungsraten und doppelte
+Bestandsziele. Geeigneter Lebensraum wird weiterhin benötigt. Kleine positive
+Ziele dieser Arten werden nicht mehr auf null abgerundet. Jede Art behält
+nun ihr eigenes Zuwanderungsguthaben, sodass häufige Arten keine gemeinsamen
+Ankunftsplätze mehr vor den seltenen Arten verbrauchen. Bereits gespeicherte
+Bestände werden nicht rückwirkend verdoppelt; die neuen Raten gelten ab dem
+nächsten Spielmonat. Die frühere einmalige Reduktion häufiger Arten wird
+nicht wiederholt; Geld, Medaillen und Bauwerke bleiben erhalten.
+
+Quad, Boot, Jagdhütte und Hochsitz besitzen neue detaillierte Vektorsymbole.
+Kartenobjekte, Platzierungsschaltflächen, Hütten-Bauwerkzeug und die große
+Revierkarte nutzen dieselben Zeichnungen. Fahrtrichtung, Standorte und
+Bedienung bleiben erhalten. Die Symbole werden auch offline mitgeliefert.
 
 Neu in 0.56: Auf der Baukarte wird nicht mehr gejagt; Gewehrmodus und
 Waffenauswahl sind dort entfernt. Jagd und Waffenwechsel erfolgen in der

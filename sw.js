@@ -1,6 +1,7 @@
-const VERSION='0.56';
+const VERSION='0.57';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/map-symbols.js",
  "assets/workshop.js",
  "assets/workshop-ui.js",
  "assets/workshop.css",

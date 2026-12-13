@@ -36,7 +36,7 @@ function parts(){
  for(let n=0;n<16;n++){const t=(n+.5)/16;add(0xb28b58,0,t*HEIGHT,1.10-t*.66,.45,.045,.065);}
  return out;
 }
-function drawMap(c,s,x,y,size){const h=seat(s);if(h.x===null)return;c.save();c.translate(x,y);const r=size*.42;c.fillStyle='#755335';for(const side of [-1,1])c.fillRect(side*r-r*.08,-r*.6,r*.16,r*1.5);c.fillStyle='#b69259';c.fillRect(-r,-r*.7,r*2,r*.20);c.strokeStyle='#c5a46e';c.lineWidth=Math.max(1,size*.04);c.beginPath();c.moveTo(-r*.34,r*.6);c.lineTo(-r*.34,r*1.35);c.moveTo(r*.34,r*.6);c.lineTo(r*.34,r*1.35);for(let n=0;n<4;n++){const yy=r*.65+n*r*.18;c.moveTo(-r*.34,yy);c.lineTo(r*.34,yy);}c.stroke();c.fillStyle='#405c42';c.fillRect(-r*1.13,-r*.94,r*2.26,r*.23);c.restore();}
+function drawMap(c,s,x,y,size){if(seat(s).x!==null)root.RevierMapSymbols.draw(c,'highseat',x,y,size);}
 root.RevierHighseat={PRICE,HEIGHT,defaults,valid,validSite,canPlace,buy,place,entry,canClimb,climb,descend,blocks,blocksVehicle,conflictsCabin,protectsTile,parts,drawMap};
 Object.assign(root.RevierAdventure,{buyHighseat:buy,placeHighseat:place});
 })(typeof window==='undefined'?globalThis:window);

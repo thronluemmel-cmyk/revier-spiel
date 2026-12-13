@@ -103,7 +103,7 @@ function mushroom(p){
  }
  return svg(`<ellipse cx="240" cy="306" rx="105" ry="15" fill="#64754855"/>${drawing}<text x="240" y="344" text-anchor="middle" font-family="system-ui" font-size="13" fill="#423528">Vereinfachte Spielzeichnung – kein Bestimmungsschlüssel</text>`,p.name+' – schematische Lernzeichnung');
 }
-function boat(ctx,x,y,size,yaw=0){ctx.save();ctx.translate(x,y);ctx.rotate(yaw);ctx.scale(size,size);ctx.fillStyle='#704c2b';ctx.strokeStyle='#e7c88e';ctx.lineWidth=.055;ctx.beginPath();ctx.moveTo(0,-.55);ctx.lineTo(.26,-.2);ctx.lineTo(.25,.36);ctx.quadraticCurveTo(0,.57,-.25,.36);ctx.lineTo(-.26,-.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#b88d55';ctx.fillRect(-.2,.08,.4,.09);ctx.restore();}
+function boat(ctx,x,y,size,yaw=0){root.RevierMapSymbols.draw(ctx,'boat',x,y,size,yaw);}
 function mushroomMap(ctx,x,y,size,p){ctx.save();ctx.translate(x,y);ctx.fillStyle=p.stem;ctx.fillRect(-size*.06,-size*.2,size*.12,size*.24);ctx.fillStyle=p.cap;ctx.beginPath();ctx.ellipse(0,-size*.22,size*.22,size*.13,0,Math.PI,0);ctx.fill();if(p.shape==='spots'){ctx.fillStyle='#eee8d8';ctx.fillRect(-size*.08,-size*.28,size*.05,size*.04);}ctx.restore();}
 root.RevierAdventureArt={track,nest,mushroom,boat,mushroomMap,esc};
 })(typeof window==='undefined'?globalThis:window);
