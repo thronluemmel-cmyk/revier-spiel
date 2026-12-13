@@ -1,6 +1,8 @@
-const VERSION='0.57';
+const VERSION='0.58';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/roe-deer.js",
+ "assets/aim-status.js",
  "assets/map-symbols.js",
  "assets/workshop.js",
  "assets/workshop-ui.js",

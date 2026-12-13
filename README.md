@@ -1,4 +1,23 @@
-# REVIER – Deine Wildnis · Version 0.57
+# REVIER – Deine Wildnis · Version 0.58
+
+Neu in 0.58: Die gesamte Zielbeschriftung und das Fadenkreuz leuchten grün,
+wenn Jagdzeit und Tageszeit passen. Die Anzeige liest dieselbe Kalenderprüfung
+wie die Wertung. Menschen im Gefahrenbereich, Deckung vor der Figur in Third
+Person und unzulässige Munition verhindern die grüne Anzeige. Der Text benennt
+weiterhin den Grund, sodass die Farbe nicht allein nötig ist. Beim Wegzielen
+oder nach einem Treffer wird der grüne Zustand entfernt.
+
+Rehbock, Ricke und Kitz besitzen neue gerundete Modelle mit schmalem Körper,
+ausgearbeiteten Ohren und Köpfen, hellem Spiegel, beweglichen Läufen sowie
+unterschiedlichem Sommer-/Winterfell. Junge Kitze sind kleiner und zunächst
+gefleckt; das Gehörn folgt dem bereits vorhandenen Jahreskalender. Karte und
+3D-Welt nutzen dieselben Alters- und Darstellungsmerkmale. In der Jagdansicht
+wird neben Rehwild auch die zugehörige Klasse (Rehbock, Ricke, Schmalreh, Kitz)
+angezeigt. Wachstum, Fell- und Gehörnwechsel aktualisieren die Darstellung.
+
+Form- und Fellreferenzen: [Bayerische Landesanstalt für Wald und Forstwirtschaft](https://www.lwf.bayern.de/wissenstransfer/forstcastnet/233792/index.php)
+und [Deutscher Jagdverband – Kennzeichen des Rehs](https://www.jagdverband.de/zahlen-fakten/tiersteckbriefe/reh-capreolus-capreolus).
+Die Modelle sind vereinfachte Spielgrafiken, keine Altersbestimmungshilfe.
 
 Neu in 0.57: Wildschwein, Rotfuchs, Rotwild, Damwild, Dachs, Waschbär und
 Biber haben gegenüber 0.56 doppelte Zuwanderungsraten und doppelte

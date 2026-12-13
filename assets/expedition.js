@@ -136,6 +136,9 @@ function animal(kind, source) {
  if(['fasan','fox','boar'].includes(kind)){
   const model=kind==='fasan'?pheasantForm(source.sex):foxBoarForm(kind,source);g.add(formMesh(model.parts));g.userData.legs=model.legs.map(p=>{const leg=new THREE.Group();leg.position.set(p.x,p.y,p.z);leg.add(formMesh(p.parts));g.add(leg);return leg;});g.userData.id=source.id;g.userData.kind=kind;return g;
  }
+ if(kind==='deer'){
+  const model=window.RevierRoe.form(window.RevierRoe.look(source,api.getState()));g.add(formMesh(model.parts));g.userData.legs=model.legs.map(p=>{const leg=new THREE.Group();leg.position.set(p.x,p.y,p.z);leg.userData.strideSign=Math.sign(p.x*p.z);leg.add(formMesh(p.parts));g.add(leg);return leg;});g.scale.setScalar(model.scale);g.userData.roeKey=model.key;g.userData.id=source.id;g.userData.kind=kind;return g;
+ }
  const big=['deer','damwild','rotwild'].includes(kind),bird=['stockente','graureiher'].includes(kind);
  const scale=kind==='rotwild'?1.35:kind==='damwild'?1.15:kind==='eichhornchen'?.43:kind==='hare'?.58:1;
  const parts=[],add=(...p)=>parts.push(p);let foot=.12;
@@ -315,12 +318,14 @@ function syncActors() {
  const nearest=s.animals.filter(a=>Math.hypot((a.flee?.x??a.x)-position.x,(a.flee?.y??a.y)-position.z)<25).sort((a,b)=>Math.hypot(a.x-position.x,a.y-position.z)-Math.hypot(b.x-position.x,b.y-position.z)).slice(0,80);
  const ids=new Set(nearest.map(a=>a.id));for(const [id,g] of animalGroups)if(!ids.has(id)){disposeModel(g);animalGroups.delete(id);}
  for(const a of nearest) {
-  let g=animalGroups.get(a.id);if(!g){g=animal(a.kind,a);animalGroups.set(a.id,g);scene.add(g);}
+  let g=animalGroups.get(a.id);const roe=a.kind==='deer'?window.RevierRoe.look(a,s):null;
+  if(g&&roe&&g.userData.roeKey!==window.RevierRoe.key(roe)){const angle=g.rotation.y;disposeModel(g);g=animal(a.kind,a);g.rotation.y=angle;animalGroups.set(a.id,g);scene.add(g);}
+  if(!g){g=animal(a.kind,a);animalGroups.set(a.id,g);scene.add(g);}if(roe)g.scale.setScalar(roe.scale);
   const x=a.flee?.x??a.x,z=a.flee?.y??a.y,dx=x-g.position.x,dz=z-g.position.z;
   if(g.userData.placed&&Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);
   g.position.set(x,window.RevierBridges.height(s,x,z),z);g.userData.placed=true;
   const stride=Math.hypot(dx,dz)>.0001?Math.sin(performance.now()*.008+a.phase)*.24:0;
-  g.userData.legs.forEach((leg,i)=>leg.rotation.x=stride*(i%2?1:-1));
+  g.userData.legs.forEach((leg,i)=>leg.rotation.x=stride*(leg.userData.strideSign??(i%2?1:-1)));
  }
  const people=window.RevierVisitors.positions(s),peopleIds=new Set(people.map(p=>p.id));
  for(const [id,g] of personGroups)if(!peopleIds.has(id)){disposeModel(g);personGroups.delete(id);}
@@ -505,9 +510,7 @@ function animate(time) {
  if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
  tick+=dt;if(tick>=.06){const startled=api.tick(tick,{...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),vehicle:riding?'quad':null});if(startled>0)toast(riding?'Das Quad ist laut: Wild in größerem Umkreis flüchtet. Steige ab, um leise weiterzugehen.':'Wild hat dich bemerkt und flüchtet. Mit Schleichen kommst du vorsichtiger näher.');syncActors();tick=0;}
  updateCamera();target=pick();
- const a=target.id&&s.animals.find(a=>a.id===target.id);
- $('expedition-crosshair').classList.toggle('target',!!a);
- $('expedition-target').textContent=a?window.RevierEcology.byKind[a.kind].name+' · '+Math.round(Math.hypot(a.x-position.x,a.y-position.z)*10)+' m · '+(window.RevierHuntingClock.check(a,s).open?'Zeit passend':window.RevierHuntingClock.check(a,s).nightForbidden?'Nachtjagdverbot':'Schonzeit'):target.person?'Spaziergänger · Schuss gesperrt':target.treeName||'';
+ showTarget(target,s);
  if(time>toastUntil)$('expedition-toast').textContent='';
  const light=window.RevierWorld.time(s).light;hemi.intensity=.7+light*1.4;sun.intensity=.25+light*2.15;
  const sky=new THREE.Color(0xb6c9bf).multiplyScalar(.3+.7*light);scene.background.copy(sky);scene.fog.color.copy(sky);
@@ -531,7 +534,7 @@ function open() {
  for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
  for(const g of personGroups.values())disposeModel(g);personGroups.clear();
  yaw=quad.aboard?quad.yaw:boat.aboard?boat.yaw:0;pitch=highseat.occupied?-.35:-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
- oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;target=null;lastTime=0;tick=0;clearInput();
+ oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;target=null;showTarget(null,s);lastTime=0;tick=0;clearInput();
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
  dialog.dataset.previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();active=true;
@@ -539,17 +542,26 @@ function open() {
  toast(s.animals.length?'Einstieg im aktuellen Kartenausschnitt. Erkunde dein Revier. Richte das Fadenkreuz auf ein Tier und wähle „Ansprechen“.':'Dein Revier hat noch keine Tiere. Gestalte auf der Karte Lebensräume und lasse Spielmonate vergehen.',7000);
  frame=requestAnimationFrame(animate);
 }
+// The shoulder camera may see an animal that the hunter's physical sight line cannot reach.
+function physicalCover(hit){
+ if(perspective!=='third')return null;const origin=new THREE.Vector3(position.x,EYE_HEIGHT+groundHeight(),position.z),direction=hit.point.clone().sub(origin),distance=direction.length();if(distance<=.025)return null;
+ const far=ray.far;ray.set(origin,direction.normalize());ray.far=distance-.025;const cover=terrainHit();ray.far=far;return cover;
+}
+function showTarget(hit,s){
+ const a=hit?.id&&s.animals.find(a=>a.id===hit.id),label=$('expedition-target'),crosshair=$('expedition-crosshair');let state='scene';
+ crosshair.classList.toggle('target',!!a);
+ if(a){
+  const rule=window.RevierHuntingClock.check(a,s),point={x:hit.point.x,z:hit.point.z},person=personInLine(window.RevierVisitors.positions(s),position,point,window.RevierVisitors.safetyRadius)||window.RevierVisitors.near(s,a.x,a.y),status=window.RevierAimStatus.status(rule,{person,covered:rule.open&&!person&&!!physicalCover(hit),ammunition:window.RevierArmory.check(s,a.kind).level});state=status.state;
+  label.textContent=window.RevierEcology.byKind[a.kind].name+(a.kind==='deer'?' · '+rule.label:'')+' · '+Math.round(Math.hypot(a.x-position.x,a.y-position.z)*10)+' m · '+status.text;
+ }else{label.textContent=hit?.person?'Spaziergänger · Schuss gesperrt':hit?.treeName||'';if(hit?.person)state='blocked';}
+ label.dataset.huntStatus=state;crosshair.dataset.huntStatus=state;
+}
 function shoot() {
  if(!active||paused())return;
  updateCamera();const hit=pick(),s=api.getState(),a=s.animals.find(a=>a.id===hit.id);
  const point={x:hit.point.x,z:hit.point.z};
  if(hit.person||personInLine(window.RevierVisitors.positions(s),position,point,window.RevierVisitors.safetyRadius)){toast('Schuss gesperrt: Spaziergänger im Bereich der Schusslinie.');return;}
- // The shoulder camera can see over cover. The figure's sight line must be
- // clear too; seeing an animal from the camera never permits shooting through cover.
- if(perspective==='third'){
-  const origin=new THREE.Vector3(position.x,EYE_HEIGHT+groundHeight(s),position.z),direction=hit.point.clone().sub(origin),distance=direction.length();
-  if(distance>.025){ray.set(origin,direction.normalize());ray.far=distance-.025;const cover=terrainHit();ray.far=30;if(cover){toast('Hindernis vor deiner Figur. Suche eine freie Schusslinie.');return;}}
- }
+ if(physicalCover(hit)){toast('Hindernis vor deiner Figur. Suche eine freie Schusslinie.');return;}
  let fled=0;
  const flee=()=>{for(const animal of s.animals){if(animal.flee||Math.hypot(animal.x-point.x,animal.y-point.z)>8)continue;let dx=animal.x-position.x,dy=animal.y-position.z;const len=Math.hypot(dx,dy)||1;animal.flee={x:animal.x,y:animal.y,dx:dx/len,dy:dy/len,left:Math.max(0,position.x-18),top:Math.max(0,position.z-18),right:Math.min(SIZE,position.x+18),bottom:Math.min(SIZE,position.z+18)};fled++;}api.persist();return fled;};
  api.shoot(a?.id??null,point.x,point.z,flee);if(paused())clearInput();
