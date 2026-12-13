@@ -1,3 +1,31 @@
+# REVIER – Deine Wildnis · Version 0.63
+
+Die klassische Musik, ihr Generator und alle Musikregler sind entfernt.
+Waldgeräusche, Gesamtlautstärke und Waldlautstärke bleiben erhalten; bestehende
+Waldklang-Einstellungen werden übernommen.
+
+Die Angel kostet einmalig 100 Taler. Zu Fuß direkt am Ufer unter Aktionen
+„Angel auswerfen“ wählen. Eine sichtbare Rute, Schnur und Pose erscheinen;
+die Ansicht zeigt die angelnde Figur in Third Person. Jeder Versuch wartet
+zufällig 1 bis 10 echte Minuten. Mit 22 % Wahrscheinlichkeit bleibt der Biss
+aus; sonst wird eine der zehn Fischarten gleichverteilt ausgewählt. Dies sind
+Spielwahrscheinlichkeiten, keine realen Fangquoten.
+
+Bei einem Biss taucht die Pose ab. Innerhalb von 20 echten Sekunden den
+Angler antippen oder „Fisch einholen“ wählen. Anschließend entkommt der Fisch.
+Menüs, Hintergrundwechsel und die beschleunigte Spieluhr verlängern das
+Zeitfenster nicht. „Angeln beenden“ oder die 3D-Ansicht verlassen holt die
+Angel ein. Es wird genau ein Fang pro rechtzeitig eingeholtem Biss gezählt.
+Käufe und Fangbuch werden mit dem normalen Spielstand gespeichert/exportiert.
+
+Fischarten: Flussbarsch, Rotauge, Brasse, Karpfen, Hecht, Zander, Schleie,
+Rotfeder, Aal und Regenbogenforelle. Die Auswahl typischer Süßwasser-Angelfische
+berücksichtigt die Binnengewässer im Spiel und ist keine bundesweite Top-10-
+Rangliste. Quellen (13.12.2026):
+
+- https://www.dafv.de/service/zahlen-und-fakten-rund-um-das-angeln
+- https://www.av-nds.de/faqs/welche-fischarten-kommen-im-duemmer-duemmer-see-vor
+
 # REVIER – Deine Wildnis · Version 0.62
 
 Eine Hundehütte kostet einmalig 100 Taler. Sie wird auf freiem Land im Umkreis

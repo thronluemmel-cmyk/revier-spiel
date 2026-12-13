@@ -1,6 +1,6 @@
 {
   "name": "revier-deine-wildnis",
-  "version": "0.62.0",
+  "version": "0.63.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -25,7 +25,8 @@
     "test:workshop": "node tests/workshop.cjs",
     "test:android-web": "node tests/android-web.cjs",
     "test:updates": "node tests/update-cycle.cjs",
-    "test:dogs": "node tests/dogs.cjs"
+    "test:dogs": "node tests/dogs.cjs",
+    "test:fishing": "node tests/fishing.cjs"
   },
   "devDependencies": {
     "playwright": "1.56.1"

@@ -1,6 +1,9 @@
-const VERSION='0.62';
+const VERSION='0.63';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/fishing.js",
+ "assets/fishing-ui.js",
+ "assets/fishing.css",
  "assets/dogs.js",
  "assets/dog-art.js",
  "assets/dogs-ui.js",
