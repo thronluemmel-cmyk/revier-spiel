@@ -1,4 +1,13 @@
-# REVIER – Deine Wildnis · Version 0.53
+# REVIER – Deine Wildnis · Version 0.54
+
+Neu in 0.54: Jäger und Spaziergänger besitzen rundere Köpfe, Gesichtszüge,
+strukturierte Kleidung, erkennbare Schuhe und bewegliche Arme und Beine.
+Im Reviershop gibt es je drei zusätzliche Oberteile, Hosen, Schuhe, Mützen und
+Rucksäcke für je 25 Taler (15 Teile). Die kostenlose Grundausstattung bleibt
+verfügbar. Unter Ausrüstung → Kleidung lassen sich gekaufte Teile einzeln
+kombinieren; Vorschau und Third Person zeigen die Auswahl einschließlich Rucksack.
+Käufe und Auswahl werden gemeinsam mit Geldbörse, Fahrzeugen und Spielstand
+gespeichert und exportiert. Fehlgeschlagene Speicherungen nehmen Änderungen zurück.
 
 Neu in 0.53: Das Quad fährt mit 4 Feldern/s, gegenüber 1,8 Feldern/s beim
 Rennen zu Fuß (gut 2,2-fach). Zoom und Schleichen drosseln den Motor nicht.

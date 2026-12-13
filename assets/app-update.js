@@ -1,6 +1,6 @@
 /* Updates activate only after the player presses the install button. */
 (()=>{'use strict';
- const VERSION='0.53',status=document.getElementById('app-update-status');
+ const VERSION='0.54',status=document.getElementById('app-update-status');
  const banner=document.createElement('section');banner.id='update-banner';banner.hidden=true;banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');
  banner.innerHTML='<span id="update-message">Eine neue Spielversion ist bereit.</span><button id="update-install" type="button">Update installieren</button>';
  document.body.append(banner);

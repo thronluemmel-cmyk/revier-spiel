@@ -5,6 +5,7 @@ import {rockFormation,bankDetails} from './water-rocks.mjs';
 import {groundDetails} from './ground-details.mjs';
 import {treeForm,TREE_PROFILES} from './tree-forms.mjs';
 import {treeShapes,treeMaterial} from './tree-surfaces.mjs';
+import {humanForm,visitorAppearance} from './human-forms.mjs';
 import {hedgeForm,pheasantForm} from './shrub-pheasant.mjs';
 import {startleWildlife,movementSpeed,detectionRadius} from './wildlife-awareness.mjs';
 
@@ -121,14 +122,13 @@ function formMesh(parts){
  for(const p of parts){const g=shapes[p.shape].clone().toNonIndexed();dummy.position.set(p.x,p.y,p.z);dummy.scale.set(p.w,p.h,p.d);dummy.rotation.set(p.rx||0,p.ry||0,p.rz||0);dummy.updateMatrix();g.applyMatrix4(dummy.matrix);positions.push(...g.attributes.position.array);normals.push(...g.attributes.normal.array);const c=new THREE.Color(p.color);for(let n=0;n<g.attributes.position.count;n++)colors.push(c.r,c.g,c.b);g.dispose();}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));g.computeBoundingSphere();return new THREE.Mesh(g,material);
 }
-function human(hunter=false) {
- const g=new THREE.Group(),coat=hunter?0x54704a:0xc59b64;
- g.add(merged([[0,.5,0,.26,.28,.16,coat],[0,.74,0,.2,.2,.19,0xdbb58a],[0,.855,0,.24,.065,.24,0x394d33],[0,.83,-.13,.3,.025,.13,0x394d33],[0,.49,.11,.21,.23,.1,0x394a34]]));
- g.userData.legs=[block(g,-.075,.19,0,.095,.34,.11,0x384437),block(g,.075,.19,0,.095,.34,.11,0x384437)];
- block(g,-.2,.49,0,.09,.3,.1,coat);block(g,.2,.5,-.05,.09,.27,.1,coat);
- if(hunter)block(g,.21,.42,-.22,.04,.05,.46,0x3c3930);
- return g;
+function human(hunter=false,id=1) {
+ const outfit=hunter?window.RevierWardrobe.appearance(api.getState()):visitorAppearance(id),form=humanForm(outfit,{hunter,id}),g=new THREE.Group();
+ g.add(formMesh(form.body));
+ for(const name of ['legs','arms'])g.userData[name]=form[name].map(p=>{const limb=new THREE.Group();limb.position.set(p.x,p.y,p.z);limb.add(formMesh(p.parts));g.add(limb);return limb;});
+ g.userData.appearanceKey=form.key;return g;
 }
+function syncHunterAppearance(){const key=window.RevierWardrobe.key(api.getState());if(player.userData.appearanceKey===key)return;disposeModel(player);player=human(true);scene.add(player);}
 const animalColors={deer:0xab8256,hare:0xa28b68,fox:0xc07b3e,boar:0x584e42,rotwild:0x92704b,damwild:0xb4976b,dachs:0x77786e,waschbaer:0x858375,eichhornchen:0xa86433,biber:0x73543b,fischotter:0x6e5c43,stockente:0x987651,fasan:0xac6d3e,graureiher:0x9aaca9};
 function animal(kind, source) {
  const g=new THREE.Group(),c=animalColors[kind]||0x948266;
@@ -312,7 +312,7 @@ function syncActors() {
  }
  const people=window.RevierVisitors.positions(s),peopleIds=new Set(people.map(p=>p.id));
  for(const [id,g] of personGroups)if(!peopleIds.has(id)){disposeModel(g);personGroups.delete(id);}
- for(const p of people){let g=personGroups.get(p.id);if(!g){g=human();personGroups.set(p.id,g);scene.add(g);g.userData.person=true;}const dx=p.x-g.position.x,dz=p.y-g.position.z;if(Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);g.position.set(p.x,window.RevierBridges.height(s,p.x,p.y),p.y);g.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.phase*8)*(i?-.3:.3));}
+ for(const p of people){let g=personGroups.get(p.id);if(!g){g=human(false,p.id);personGroups.set(p.id,g);scene.add(g);g.userData.person=true;}const dx=p.x-g.position.x,dz=p.y-g.position.z;if(Math.hypot(dx,dz)>.0001)g.rotation.y=Math.atan2(-dx,-dz);g.position.set(p.x,window.RevierBridges.height(s,p.x,p.y),p.y);g.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(p.phase*8)*(i?-.3:.3));g.userData.arms.forEach((arm,i)=>arm.rotation.x=Math.sin(p.phase*8)*(i?.22:-.22));}
 }
 // Traverse only the terrain cells touched by a sight ray. Detailed trees stay
 // in shared instanced render meshes, without ray-testing every tree in the forest.
@@ -372,6 +372,7 @@ function pick() {
  return direct;
 }
 function updateCamera() {
+ syncHunterAppearance();
  const vehicles=adventure.ensure(api.getState()),ground=vehicles.boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z);
  const rig=cameraRig(position,yaw,pitch,perspective,ground);rigEye.set(rig.eye.x,rig.eye.y,rig.eye.z);
  camera.position.set(rig.position.x,rig.position.y,rig.position.z);
@@ -480,7 +481,8 @@ function animate(time) {
  const dx=(Math.cos(yaw)*x+Math.sin(yaw)*z)*dt*speed,dz=(Math.sin(yaw)*x-Math.cos(yaw)*z)*dt*speed;
  position=riding?adventure.moveQuad(s,position,dx,dz,yaw):aboard?adventure.moveBoat(s,position,dx,dz,yaw):move(s,position,dx,dz);if(riding)yaw=adventure.ensure(s).quad.yaw;
  const travelled=Math.hypot(position.x-previous.x,position.z-previous.z);walkPhase+=travelled*12;
- player.userData.legs.forEach((leg,i)=>leg.rotation.x=aboard||riding?-1:travelled>.00001?Math.sin(walkPhase)*(i?-.35:.35):0);
+ player.userData.legs.forEach((leg,i)=>leg.rotation.x=aboard||riding?1.05:travelled>.00001?Math.sin(walkPhase)*(i?-.35:.35):0);
+ player.userData.arms.forEach((arm,i)=>arm.rotation.x=aboard||riding?-.3:travelled>.00001?Math.sin(walkPhase)*(i?.22:-.22):0);
  const inCabin=window.RevierCabin.inside(s,position);if(inCabin&&!cabinInside){cabinInside=true;updateCamera();clearInput();window.RevierCabin.open();return;}cabinInside=inCabin;
  if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
  tick+=dt;if(tick>=.06){const startled=api.tick(tick,{...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),vehicle:riding?'quad':null});if(startled>0)toast(riding?'Das Quad ist laut: Wild in größerem Umkreis flüchtet. Steige ab, um leise weiterzugehen.':'Wild hat dich bemerkt und flüchtet. Mit Schleichen kommst du vorsichtiger näher.');syncActors();tick=0;}
@@ -587,6 +589,6 @@ stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)re
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
 document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='KeyC'&&!e.repeat){e.preventDefault();setSneaking(!sneaking);}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button'))shoot();}});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(active){save();api.persist();}}});
-window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,hunter:{x:position.x,y:EYE_HEIGHT+(adventure.ensure(api.getState()).boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z)),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
+window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,appearance:player.userData.appearanceKey,hunter:{x:position.x,y:EYE_HEIGHT+(adventure.ensure(api.getState()).boat.aboard?0:window.RevierBridges.height(api.getState(),position.x,position.z)),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
 
 window.RevierWildlifeAwareness={startleWildlife,detectionRadius};

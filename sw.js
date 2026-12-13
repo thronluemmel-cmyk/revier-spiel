@@ -1,6 +1,11 @@
-const VERSION='0.53';
+const VERSION='0.54';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/wardrobe.js",
+ "assets/wardrobe-art.js",
+ "assets/wardrobe-ui.js",
+ "assets/wardrobe.css",
+ "assets/human-forms.mjs",
  "assets/tree-surfaces.mjs",
  "assets/bridges.js",
  "assets/learning-photos/bark-rotbuche.webp",

@@ -178,13 +178,7 @@ function groundShadow(x,y,r){ctx.save();ctx.translate(x,y);ctx.scale(1,.3);const
 function sceneryCovers(o,x,y){
  for(const b of sceneryBands){if(b.depth<=o.y||y<b.top||y>=b.top+b.image.height||x<0||x>=V)continue;const sourceX=x-(b.shear||0)*(y-b.depth);if(sourceX<0||sourceX>=V)continue;const i=(Math.floor(y-b.top)*V+Math.floor(sourceX))*4+3;if(b.alpha[i]>80)return true;}return false;
 }
-function drawPerson(p,size){
- const x=(p.x-viewX)*size,y=(p.y-viewY)*size,scale=Math.max(10,size*.65),stride=Math.sin(p.phase*Math.PI*2)*.1;groundShadow(x,y,scale*.4);
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- ctx.strokeStyle='#354454';ctx.lineWidth=.09;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-.07,-.25);ctx.lineTo(-.11+stride,0);ctx.moveTo(.07,-.25);ctx.lineTo(.11-stride,0);ctx.stroke();
- const coat=ctx.createLinearGradient(-.14,-.6,.14,-.2);coat.addColorStop(0,p.id%2?'#d79858':'#65a1b0');coat.addColorStop(1,p.id%2?'#875735':'#2e5669');ctx.fillStyle=coat;ctx.fillRect(-.14,-.61,.28,.38);ctx.fillStyle='#6b6146';ctx.fillRect(-.21,-.57,.1,.25);
- ctx.strokeStyle='#d7b18a';ctx.lineWidth=.07;ctx.beginPath();ctx.moveTo(.15,-.55);ctx.lineTo(.21+stride,-.3);ctx.stroke();ctx.fillStyle='#e1b990';ctx.beginPath();ctx.arc(0,-.73,.13,0,7);ctx.fill();ctx.fillStyle='#546142';ctx.fillRect(-.16,-.87,.31,.08);ctx.restore();
-}
+function drawPerson(p,size){const x=(p.x-viewX)*size,y=(p.y-viewY)*size,scale=Math.max(10,size*.72);groundShadow(x,y,scale*.4);window.RevierWardrobeArt.visitor(ctx,x,y,scale,p.id,p.phase);}
 
 function populateActors(report=null){
  const kept=[];visitors.reconcile(state);
@@ -409,6 +403,6 @@ $('next').onclick=()=>advance(1);$('year').onclick=()=>advance(12);$('save').onc
  focus:(x,z)=>{viewX=x-V/(S*zoom)/2;viewY=z-V/(S*zoom)/2;clampView();render();updateView();},
  prepare:()=>{cancelGesture();setHunting(false);persist();},
 };
-window.RevierAdventureUI.init(window.RevierGame);
+window.RevierAdventureUI.init(window.RevierGame);window.RevierWardrobeUI.init(window.RevierGame);
 window.RevierBeforeUpdate=()=>{window.RevierExpedition?.save();return persist();};
 render();updateView();if(balanceAdjusted){const saved=persist();notify('Update 0.50: Rehwild, Hasen und Stockenten einmalig um rund 20 % reduziert. Wildschwein, Fuchs und Fischotter wandern bei passendem Lebensraum häufiger zu.'+(saved?'':' Bitte sichere deinen Spielstand per Export; Speichern ist blockiert.'));}if(learning)showSpecies('reh');if(migrationRemoved){const n=migrationRemoved;migrationRemoved=0;const saved=persist();notify('Update 0.13: '+n+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.'+(saved?'':' Bitte Spielstand exportieren; Browserspeicher ist voll.'));}})();
