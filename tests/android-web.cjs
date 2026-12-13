@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
   await page.goto(base);await page.waitForFunction(()=>window.RevierExpedition&&window.RevierGraphics);
   await page.waitForFunction(()=>navigator.serviceWorker.controller,{},{timeout:120000});
   assert.equal(await page.evaluate(()=>RevierGraphics.profile().level),'low');
-  assert.match(await page.locator('#game-version').textContent(),/0\.59/);
+  assert.match(await page.locator('#game-version').textContent(),/0\.60/);
   await page.locator('#starter-empty').click();
   await page.evaluate(()=>{const s=RevierGame.getState();s.adventure.wallet.balance=125;s.adventure.wallet.earned=125;s.adventure.stats.trainer={answered:125,correct:125};RevierBeforeUpdate();});
   const before=await page.evaluate(()=>localStorage.getItem('revier-wildnis-v02'));

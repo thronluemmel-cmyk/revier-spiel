@@ -1,6 +1,6 @@
 # REVIER auf dem Amazon Fire Tablet installieren
 
-Stand: 13. Dezember 2026 · Android-App 1.0.0 · Spielversion 0.59
+Stand: 13. Dezember 2026 · Android-App 1.0.0 · Spielversion 0.60
 
 ## Voraussetzungen
 
@@ -19,7 +19,7 @@ als Android 9/API 28 und Fire OS 8 als Android 11/API 30:
 ## Installation im Erwachsenenprofil
 
 1. Mit der Eltern-PIN ins **Erwachsenenprofil** wechseln.
-2. `REVIER-1.0.0.apk` auf das Tablet herunterladen oder über USB in den Download-Ordner kopieren.
+2. Die [Spielseite](https://thronluemmel-cmyk.github.io/revier-spiel/) öffnen und oben **Android-App herunterladen** antippen. Alternativ: [REVIER-1.0.0.apk direkt herunterladen](https://thronluemmel-cmyk.github.io/revier-spiel/downloads/REVIER-1.0.0.apk).
 3. Die APK in Downloads/Dateien öffnen. Falls Fire OS die Installation sperrt,
    unter **Einstellungen → Sicherheit und Datenschutz → Apps unbekannter Herkunft**
    die Installation für die verwendete Download-/Datei-App erlauben. Die genaue
