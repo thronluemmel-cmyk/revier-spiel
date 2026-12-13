@@ -3,7 +3,7 @@ export const SIZE = 212;
 export const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 export function walkable(state, x, z) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || x < .2 || z < .2 || x >= SIZE - .2 || z >= SIZE - .2) return false;
-  if (globalThis.RevierCabin?.blocks(state,x,z)||globalThis.RevierHighseat?.blocks(state,x,z)||globalThis.RevierWorkshop?.blocks(state,x,z)) return false;
+  if (globalThis.RevierCabin?.blocks(state,x,z)||globalThis.RevierHighseat?.blocks(state,x,z)||globalThis.RevierWorkshop?.blocks(state,x,z)||globalThis.RevierDogs?.blocks(state,x,z)) return false;
   const tile = state.tiles[Math.floor(z) * SIZE + Math.floor(x)];
   if (tile === 'water' || tile === 'mountain') return false;
   if (tile === 'deciduous' || tile === 'conifer') {

@@ -1,3 +1,22 @@
+# REVIER – Deine Wildnis · Version 0.62
+
+Eine Hundehütte kostet einmalig 100 Taler. Sie wird auf freiem Land im Umkreis
+von höchstens 30 Spielmetern um die Jagdhütte aufgestellt; das Feld davor bleibt
+als Eingang frei. Danach sind Dalmatiner, Golden Retriever, Schäferhund,
+Labrador und Dackel für je 100 Taler im Reviershop erhältlich.
+
+Alle fünf Hunde können dir gehören. Der erste begleitet dich automatisch;
+über „Mitnehmen“ wählst du jeweils genau einen anderen aus. Der Hund läuft
+mit beweglichen Beinen und wedelndem Schwanz neben der Spielfigur, wechselt
+gelegentlich die Seite und sucht einen Weg um Wasser und Hindernisse.
+Während einer Bootsfahrt wartet er an Land. Auf dem Hochsitz bleibt er unten.
+
+Die Hundehütte kann über das Baumenü oder den Shop versetzt werden. Beim
+Abreißen der Jagdhütte wird sie eingepackt und später bei der neuen Jagdhütte
+aufgestellt. Hundekäufe und Auswahl bleiben dabei erhalten. Alle Käufe,
+Standorte und der ausgewählte Begleiter gehören zum normalen Spielstand,
+JSON-Export und Offline-Paket. Hunde sind keine jagdbaren Wildtiere.
+
 # REVIER – Deine Wildnis · Version 0.61
 
 Waldwege bleiben im Winter als braune Wege auf der Baukarte und in der

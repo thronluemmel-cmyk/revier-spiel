@@ -5,7 +5,7 @@ function defaults(a){if(a.highseat===undefined)a.highseat={owned:false,x:null,z:
 function seat(s){return defaults(root.RevierAdventure.ensure(s)).highseat;}
 function validSite(s,x,z){
  if(!Number.isInteger(x)||!Number.isInteger(z)||x<0||x>=N||z<0||z>=N-1)return false;
- if(root.RevierWorkshop?.conflicts(s,x,z)||root.RevierWorkshop?.conflicts(s,x,z+1))return false;
+ if(root.RevierDogs?.conflicts(s,x,z)||root.RevierDogs?.conflicts(s,x,z+1)||root.RevierWorkshop?.conflicts(s,x,z)||root.RevierWorkshop?.conflicts(s,x,z+1))return false;
  if(![z,z+1].every(row=>BARE.includes(s.tiles[row*N+x])&&!(root.RevierBridges?.height(s,x+.5,row+.5)>0)))return false;
  const c=s.cabin;return !c||x!==c.x||![c.z,c.z+1].some(row=>row===z||row===z+1);
 }
