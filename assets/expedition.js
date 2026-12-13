@@ -6,6 +6,7 @@ import {groundDetails} from './ground-details.mjs';
 import {treeForm,TREE_PROFILES} from './tree-forms.mjs';
 import {treeShapes,treeMaterial} from './tree-surfaces.mjs';
 import {humanForm,visitorAppearance} from './human-forms.mjs';
+import {foxBoarForm} from './fox-boar.mjs';
 import {hedgeForm,pheasantForm} from './shrub-pheasant.mjs';
 import {startleWildlife,movementSpeed,detectionRadius} from './wildlife-awareness.mjs';
 
@@ -22,18 +23,18 @@ dialog.innerHTML = `
  <div class="expedition-status">
  <div class="expedition-top-actions"><button id="expedition-perspective" type="button">Zu Third Person</button><button id="expedition-sneak" type="button" aria-pressed="false" title="Langsamer und leiser gehen, um näher an Wild heranzukommen">Schleichen</button><button id="expedition-armory" type="button">Ausrüstung</button><button id="expedition-exit" class="expedition-back" type="button">Zurück zum Revier</button></div>
  <label class="expedition-steering" for="expedition-steering">Steuerknüppel<select id="expedition-steering"><option value="turn">Einhändig · drehen</option><option value="strafe">Klassisch · seitwärts</option></select></label>
- <div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong id="expedition-view-title">Auf der Pirsch · First Person</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div><div id="expedition-wallet" data-wallet>0 Reviertaler</div></div>
+ <div class="expedition-title"><small>REVIER / DEINE WILDNIS</small><strong id="expedition-view-title">Auf der Pirsch · First Person</strong><div id="expedition-date" aria-live="off"></div><div id="expedition-position"></div><div id="expedition-night-info"></div><div class="expedition-resources"><span id="expedition-wallet" data-wallet>🪙 0 Taler</span><span id="expedition-wood" data-wood>🪵 0 Holz</span></div></div>
  </div>
  <div id="expedition-toast" role="status" aria-live="polite"></div>
  </div>
  <div id="expedition-crosshair" aria-hidden="true"></div><div id="expedition-target"></div>
  <p class="expedition-help"><span id="expedition-stick-help"></span> · rechts ziehen zum Zielen · Zoom: 1× / 2× / 4×<br>WASD / Pfeile · Ziehen: Kamera · Leertaste: Spielschuss · Esc: zurück</p>
  <div class="expedition-bottom"><div id="expedition-stick" role="group" aria-label="Steuerknüppel: oben und unten laufen, links und rechts drehen"><span></span></div>
- <div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Vergrößerung wechseln: 1×, 2×, 4×">Zoom 1×</button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-shoot" type="button">Spielschuss</button><button id="expedition-boat" type="button" hidden>Boot einsetzen</button><button id="expedition-quad" type="button" hidden>Quad abstellen</button><button id="expedition-highseat" type="button" hidden>Hochsitz besteigen</button></div></div>
+ <div class="expedition-action-area"><div class="expedition-activities" id="expedition-activities" hidden aria-label="Aktionen im Revier"><p>Aktionen · Spiel pausiert</p><button id="expedition-boat" type="button" hidden>Boot einsetzen</button><button id="expedition-quad" type="button" hidden>Quad abstellen</button><button id="expedition-highseat" type="button" hidden>Hochsitz besteigen</button><button id="expedition-saw" type="button" hidden>🪚 Baum sägen · +5 Holz</button><p id="expedition-saw-status" hidden></p><button id="expedition-fire" type="button" hidden>🔥 Feuer entzünden · 1 Holz</button><button id="expedition-seasons" type="button">📅 Jagdzeiten ansehen</button></div><div class="expedition-actions"><button id="expedition-observe" type="button">Ansprechen</button><button id="expedition-zoom" type="button" aria-pressed="false" title="Anvisieren: 1×, 2×, 4×"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M16 1V11M16 21V31M1 16H11M21 16H31"/><circle cx="16" cy="16" r="1"/></svg><span>Zielen 1×</span></button><button id="expedition-collect" type="button" disabled>Sammeln</button><button id="expedition-shoot" type="button" aria-label="Spielschuss abgeben"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 19L10 12H25L28 15L22 18H15L11 26H5L9 18H3Z"/><path d="M26 9L29 6M28 12H32M24 7V3"/></svg><span>Schießen</span></button><button id="expedition-activities-toggle" type="button" aria-expanded="false" aria-controls="expedition-activities">⚙ Aktionen</button></div></div></div>
  <dialog id="expedition-map-dialog" aria-labelledby="expedition-map-title">
   <div class="expedition-map-head"><h2 id="expedition-map-title">Deine Revierkarte</h2><span class="expedition-map-north" aria-label="Norden ist oben">N ↑</span><button id="expedition-map-close" type="button">Schließen ×</button></div>
   <div id="expedition-map-area"><canvas id="expedition-map" role="img" aria-label="Gesamtes Revier mit deinem Standort, Blickrichtung und Jagdhütte"></canvas></div>
-  <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#b88a51"></i>Boot</span><span><i style="background:#a5bd62"></i>Quad</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span><i style="background:#ddba75"></i>Hochsitz</span><span>Raster: 100 m</span></div></div>
+  <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#b88a51"></i>Boot</span><span><i style="background:#a5bd62"></i>Quad</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span><i style="background:#ddba75"></i>Hochsitz</span><span><i style="background:#e8a65a"></i>Feuerstelle</span><span>Raster: 100 m</span></div></div>
  </dialog>`;
 document.body.append(dialog);
 const canvas = dialog.querySelector('.expedition-scene');
@@ -132,8 +133,8 @@ function syncHunterAppearance(){const key=window.RevierWardrobe.key(api.getState
 const animalColors={deer:0xab8256,hare:0xa28b68,fox:0xc07b3e,boar:0x584e42,rotwild:0x92704b,damwild:0xb4976b,dachs:0x77786e,waschbaer:0x858375,eichhornchen:0xa86433,biber:0x73543b,fischotter:0x6e5c43,stockente:0x987651,fasan:0xac6d3e,graureiher:0x9aaca9};
 function animal(kind, source) {
  const g=new THREE.Group(),c=animalColors[kind]||0x948266;
- if(kind==='fasan'){
-  const model=pheasantForm(source.sex);g.add(formMesh(model.parts));g.userData.legs=model.legs.map(p=>{const leg=new THREE.Group();leg.position.set(p.x,p.y,p.z);leg.add(formMesh(p.parts));g.add(leg);return leg;});g.userData.id=source.id;g.userData.kind=kind;return g;
+ if(['fasan','fox','boar'].includes(kind)){
+  const model=kind==='fasan'?pheasantForm(source.sex):foxBoarForm(kind,source);g.add(formMesh(model.parts));g.userData.legs=model.legs.map(p=>{const leg=new THREE.Group();leg.position.set(p.x,p.y,p.z);leg.add(formMesh(p.parts));g.add(leg);return leg;});g.userData.id=source.id;g.userData.kind=kind;return g;
  }
  const big=['deer','damwild','rotwild'].includes(kind),bird=['stockente','graureiher'].includes(kind);
  const scale=kind==='rotwild'?1.35:kind==='damwild'?1.15:kind==='eichhornchen'?.43:kind==='hare'?.58:1;
@@ -227,18 +228,25 @@ function syncFinds(){
   items.forEach(([x,y,z,w,h,d],i)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,0,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.computeBoundingSphere();findsScene.add(mesh);
  }
 }
+const fires=new Map(),flameMaterials=[new THREE.MeshBasicMaterial({color:0xf59a36,transparent:true,opacity:.85,depthWrite:false}),new THREE.MeshBasicMaterial({color:0xffe5a1,transparent:true,opacity:.92,depthWrite:false})],smokeMaterial=new THREE.MeshBasicMaterial({color:0x9faaa3,transparent:true,opacity:.11,depthWrite:false});
+function syncFires(time=0){
+ const s=api.getState(),W=window.RevierWorkshop,near=s.adventure.workshop.campfires.filter(c=>c.x!==null&&W.burning(s,c)&&Math.hypot(c.x+.5-position.x,c.z+.5-position.z)<30).sort((a,b)=>Math.hypot(a.x-position.x,a.z-position.z)-Math.hypot(b.x-position.x,b.z-position.z)).slice(0,12),ids=new Set(near.map(c=>c.id));
+ for(const [id,g]of fires)if(!ids.has(id)){scene.remove(g);fires.delete(id);}
+ near.forEach((c,n)=>{let g=fires.get(c.id);if(!g){g=new THREE.Group();for(let i=0;i<5;i++){const f=new THREE.Mesh(shapes.cone,flameMaterials[i%2]);f.position.set(Math.sin(i*2.7)*.09,.22,Math.cos(i*2.7)*.09);g.add(f);}for(let i=0;i<3;i++){const smoke=new THREE.Mesh(shapes.round,smokeMaterial);smoke.userData.smoke=i;g.add(smoke);}const light=new THREE.PointLight(0xffb05f,0,4,2);light.position.y=.4;g.add(light);scene.add(g);fires.set(c.id,g);}g.position.set(c.x+.5,0,c.z+.5);g.children.forEach((m,i)=>{if(i<5){const height=.28+Math.sin(time*.009+i*2+c.id)*.055;m.scale.set(i%2?.13:.22,height,.17);m.position.y=.1+height/2;m.rotation.y=time*.001+i;}else if(m.isPointLight){m.intensity=n<2?1.1+Math.sin(time*.013)*.12:0;}else{const phase=(time*.00024+i*.32+c.id*.1)%1;m.position.set(Math.sin(time*.0008+i)*phase*.14,.4+phase*.8,Math.cos(i)*phase*.1);m.scale.setScalar(.12+phase*.22);}});});
+}
 function syncBoat(time=0){const b=adventure.ensure(api.getState()).boat;boatModel.visible=b.x!==null&&Math.hypot(b.x-position.x,b.z-position.z)<35;if(boatModel.visible){boatModel.position.set(b.x,Math.sin(time*.001)*.005,b.z);boatModel.rotation.y=-b.yaw;}}
 function syncActions(){
  const s=api.getState(),a=adventure.ensure(s),fund=!a.highseat.occupied&&!a.boat.aboard&&!a.quad.aboard&&adventure.nearestMushroom(s,position),collect=$('expedition-collect'),button=$('expedition-boat');
  collect.disabled=!fund;collect.title=fund?'Pilz ansehen, bestimmen und sammeln':'Gehe näher an einen Pilz. Die Arten wachsen je nach Jahreszeit und Lebensraum.';
- $('expedition-wallet').textContent=a.wallet.balance+' Reviertaler';
+ $('expedition-wallet').textContent='🪙 '+a.wallet.balance+' Taler';$('expedition-wood').textContent='🪵 '+a.workshop.wood.balance+' Holz';
  button.hidden=a.highseat.occupied||a.quad.aboard||!a.boat.owned||(a.boat.x!==null&&!a.boat.aboard&&(Math.hypot(a.boat.x-position.x,a.boat.z-position.z)>1.65||Math.abs(Math.floor(position.x)-Math.floor(a.boat.x))+Math.abs(Math.floor(position.z)-Math.floor(a.boat.z))!==1));
  button.textContent=a.boat.aboard?'Aussteigen':a.boat.x===null?'Boot einsetzen':'Einsteigen';
  button.disabled=a.boat.aboard?!adventure.landing(s,a.boat):a.boat.x===null?!adventure.nearbyDock(s,position):false;
  button.title=a.boat.aboard?'Aussteigen nur direkt an begehbarem Land':a.boat.x===null?'Boot auf ein Wasserfeld direkt am Ufer setzen':'Vom Ufer in dein Boot steigen';
  const q=a.quad,qb=$('expedition-quad');qb.hidden=a.highseat.occupied||a.boat.aboard||!q.owned||(q.x!==null&&!q.aboard&&Math.hypot(q.x-position.x,q.z-position.z)>1.65);qb.textContent=q.aboard?'Vom Quad absteigen':q.x===null?'Quad abstellen':'Auf Quad steigen';qb.disabled=q.aboard?!adventure.quadExit(s,q):q.x===null?!adventure.nearbyQuadParking(s,position):false;qb.title=q.aboard?'Auf freies Land neben dem Quad absteigen':'Quad für Fahrten auf begehbarem Land';
  const h=a.highseat,hb=$('expedition-highseat'),entry=window.RevierHighseat.entry(s);hb.hidden=!h.owned||h.x===null||a.boat.aboard||a.quad.aboard||(!h.occupied&&Math.hypot(position.x-entry.x,position.z-entry.z)>1.65);hb.textContent=h.occupied?'Vom Hochsitz absteigen':'Hochsitz besteigen';hb.disabled=!h.occupied&&!window.RevierHighseat.canClimb(s,position);
- $('expedition').classList.toggle('vehicle-controls',!qb.hidden||!button.hidden||!hb.hidden);syncSteering();
+ const saw=$('expedition-saw'),fire=$('expedition-fire'),W=window.RevierWorkshop,c=W.nearby(s,position);saw.hidden=!a.workshop.chainsaw;saw.disabled=!target||target.treeIndex===null||Math.hypot((target.treeIndex%SIZE)+.5-position.x,Math.floor(target.treeIndex/SIZE)+.5-position.z)>2.35||!W.canCut(s,target.treeIndex).ok;saw.title=W.canCut(s,target?.treeIndex).reason||'Nahen Baum fällen · 5 Holz erhalten';const sawStatus=$('expedition-saw-status');sawStatus.hidden=!a.workshop.chainsaw;sawStatus.textContent=!W.workTime(s).ok?W.workTime(s).reason:saw.disabled?saw.title:'Sägezeit offen · 1 Baum gibt 5 Holz';
+ fire.hidden=!c||a.highseat.occupied||a.boat.aboard||a.quad.aboard;fire.disabled=!c||W.burning(s,c)||a.workshop.wood.balance<1;fire.textContent=c&&W.burning(s,c)?'🔥 Feuerstelle '+c.id+' · noch '+Math.ceil(c.until-s.skyHours)+' Spielstunden':'🔥 Feuerstelle '+(c?.id||'')+' entzünden · 1 Holz';fire.title=a.workshop.wood.balance<1?'Zuerst mit der Kettensäge Holz sammeln.':'1 Holz brennt 24 Spielstunden. Kein automatischer Verbrauch.';syncSteering();
 
 }
 function boatAction(){
@@ -270,6 +278,7 @@ function rebuild() {
   }
   if(type==='deciduous'||type==='conifer') {
    const h=(type==='conifer'?2.4:2.1)*(.9+r*.3)*window.RevierWorld.scale(s,i);
+   if(window.RevierWorkshop.habitat(s,i)){add(0xeee0a1,px-.08,.95,pz-.12,.15,.13,.025,false,'box',0,i,0,'Geschützter Habitatbaum');add(0x40372c,px,.99,pz-.135,.06,.065,.028,false,'round',0,i);}
    for(const part of treeForm(s.trees[i],type,h,season,r,Math.hypot(px-position.x,pz-position.z)<10))add(part.color,px+part.x,part.y,pz+part.z,part.w,part.h,part.d,true,part.shape,part.rz,i,part.ry,'',part.rx,part.surface);
   } else if(type==='mountain') {for(const p of rockFormation(r))add(p.color,px+p.x,p.y,pz+p.z,p.w,p.h,p.d,true,'rock',0,null,p.ry);add(0x6c8051,px-.2,.69,pz+.31,.28,.045,.18,false,'round');}
   else if(type==='hedge'){
@@ -282,6 +291,7 @@ function rebuild() {
  }
  if(s.cabin)for(const p of window.RevierCabin.parts())add(p.color,s.cabin.x+.5+p.x,p.y,s.cabin.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,'Jagdhütte');
  if(s.adventure.highseat.x!==null)for(const p of window.RevierHighseat.parts())add(p.color,s.adventure.highseat.x+.5+p.x,p.y,s.adventure.highseat.z+.5+p.z,p.w,p.h,p.d,p.solid,p.shape,p.rz,null,0,p.roof?'Hochsitzdach':'Hochsitz',p.rx||0);
+ for(const c of s.adventure.workshop.campfires)if(c.x!==null&&Math.hypot(c.x-position.x,c.z-position.z)<32)for(const p of window.RevierWorkshop.pitParts())add(p.color,c.x+.5+p.x,p.y,c.z+.5+p.z,p.w,p.h,p.d,true,p.shape,p.rz||0,null,p.ry||0,'Feuerstelle',p.rx||0);
  for(const {color,solid,shape,label,surface,items} of groups.values()) {
   const mesh=new THREE.InstancedMesh(shapes[shape],surface?treeMaterial(color,surface,shape):shape==='water'?waterMaterial(color):shape==='rock'?stoneMaterial(color):mat(color),items.length);
   if(shape==='cover')mesh.visible=false;
@@ -349,7 +359,7 @@ function pick() {
   let g=hit?.object;while(g&&!g.userData.id&&!g.userData.person&&g.parent!==scene)g=g.parent;
   const treeIndex=hit?.object.userData.treeIndices?.[hit.instanceId];
   const tree=treeIndex!=null?window.RevierTrees.byId[api.getState().trees[treeIndex]]:null;
-  return {treeName:tree?(tree.type==='conifer'?'Nadelbaum · ':'Laubbaum · ')+tree.name+(camera.position.distanceTo(hit.point)<8?' · '+TREE_PROFILES[tree.id].hint:''):hit?.object.userData.surfaceLabel||'',id:g?.userData.id??null,person:!!g?.userData.person,blocked:!!hit&&staticHits.includes(hit.object),point:hit?.point||ray.ray.at(24,new THREE.Vector3())};
+  return {treeIndex:treeIndex??null,treeName:tree?(tree.type==='conifer'?'Nadelbaum · ':'Laubbaum · ')+tree.name+(camera.position.distanceTo(hit.point)<8?' · '+TREE_PROFILES[tree.id].hint:''):hit?.object.userData.surfaceLabel||'',id:g?.userData.id??null,person:!!g?.userData.person,blocked:!!hit&&staticHits.includes(hit.object),point:hit?.point||ray.ray.at(24,new THREE.Vector3())};
  }
  const direct=visibleHit(center.x,center.y);
  if(direct.id||direct.person)return direct;
@@ -417,14 +427,15 @@ function switchPerspective(){
 function setZoom(level) {
  zoomLevel=(level+ZOOMS.length)%ZOOMS.length;aiming=zoomLevel>0;
  const zoom=ZOOMS[zoomLevel];
- $('expedition-zoom').textContent='Zoom '+zoom+'×';
+ document.querySelector('#expedition-zoom span').textContent='Zielen '+zoom+'×';
  $('expedition-zoom').setAttribute('aria-pressed',String(aiming));
  $('expedition-zoom').setAttribute('aria-label','Zoom '+zoom+'-fach. Vergrößerung wechseln');
  if(camera&&position)updateCamera();
 }
+function closeActivities(){$('expedition-activities').hidden=true;$('expedition-activities-toggle').setAttribute('aria-expanded','false');}
 function toast(text,ms=5500) {$('expedition-toast').textContent=text;toastUntil=performance.now()+ms;}
 function clearInput() {keys.clear();joystick.x=joystick.z=0;joystick.pointer=null;look.pointer=null;document.querySelector('#expedition-stick span').style.transform='';}
-function paused() {return document.hidden||document.querySelector('dialog[open]:not(#expedition)')!==null;}
+function paused() {return !$('expedition-activities').hidden||document.hidden||document.querySelector('dialog[open]:not(#expedition)')!==null;}
 function drawNavigationMap(ctx,size,large=false){
  const s=api.getState(),image=navigationContext.createImageData(SIZE,SIZE);
  for(let i=0;i<s.tiles.length;i++){const c=window.RevierBridges.axis(s,i%SIZE,Math.floor(i/SIZE))?0xbe955f:palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
@@ -442,6 +453,7 @@ function drawNavigationMap(ctx,size,large=false){
   else{ctx.fillStyle='#e7c370';ctx.fillRect(s.cabin.x-2,s.cabin.z-2,5,5);}
  }
  const hs=adventure.ensure(s).highseat;if(hs.x!==null){const x=padding+(hs.x+.5)*scale,z=padding+(hs.z+.5)*scale;if(large)window.RevierHighseat.drawMap(ctx,s,x,z,20);else{ctx.fillStyle='#ddba75';ctx.fillRect(x-2,z-2,4,4);}}
+ for(const c of adventure.ensure(s).workshop.campfires)if(c.x!==null){const x=padding+(c.x+.5)*scale,z=padding+(c.z+.5)*scale;if(large)window.RevierWorkshop.draw(ctx,s,c,x,z,19,performance.now());else{ctx.fillStyle=window.RevierWorkshop.burning(s,c)?'#f2a854':'#a9a08c';ctx.beginPath();ctx.arc(x,z,2.5,0,Math.PI*2);ctx.fill();}}
  const boat=adventure.ensure(s).boat;if(boat.x!==null){const x=padding+boat.x*scale,z=padding+boat.z*scale;if(large)window.RevierAdventureArt.boat(ctx,x,z,19,boat.yaw);else{ctx.fillStyle='#b88a51';ctx.fillRect(x-2,z-2,4,4);}}
  const quad=adventure.ensure(s).quad;if(quad.x!==null){const x=padding+quad.x*scale,z=padding+quad.z*scale;window.RevierCabinPuzzlesArt.quad(ctx,x,z,large?19:8,quad.yaw);}
  ctx.save();ctx.translate(padding+position.x*scale,padding+position.z*scale);
@@ -499,7 +511,7 @@ function animate(time) {
  if(time>toastUntil)$('expedition-toast').textContent='';
  const light=window.RevierWorld.time(s).light;hemi.intensity=.7+light*1.4;sun.intensity=.25+light*2.15;
  const sky=new THREE.Color(0xb6c9bf).multiplyScalar(.3+.7*light);scene.background.copy(sky);scene.fog.color.copy(sky);
- waterTime.value=time*.001;syncBoat(time);syncQuad();if(time-miniTime>500){syncFinds();syncActions();mini();miniTime=time;}renderer.render(scene,camera);
+ waterTime.value=time*.001;syncFires(time);syncBoat(time);syncQuad();if(time-miniTime>500){syncFinds();syncActions();mini();miniTime=time;}renderer.render(scene,camera);
 }
 function save() {
  if(!position||!sessionState)return;
@@ -512,7 +524,7 @@ function close() {
  api.notify(saved?'Zurück im Revier. Position und Spielstand gespeichert.':'Zurück im Revier. Speichern nicht möglich; bitte Spielstand exportieren.');
 }
 function open() {
- if(active)return;
+ if(active)return;closeActivities();
  const entry=api.origin();api.prepare();const s=api.getState(),vehicles=adventure.ensure(s),boat=vehicles.boat,quad=vehicles.quad,highseat=vehicles.highseat;position=highseat.occupied?{x:highseat.x+.5,z:highseat.z+.5}:quad.aboard?{x:quad.x,z:quad.z}:boat.aboard?{x:boat.x,z:boat.z}:spawn(s,entry);
  if(!position){api.notify('Dein Revier besteht hier vollständig aus Wasser und Bergen. Lege zuerst eine begehbare Fläche an.');return;}
  try {init();}catch(error){api.notify('Die 3D-Ansicht benötigt WebGL 2. Die Revierkarte bleibt nutzbar.');console.error(error);return;}
@@ -580,7 +592,11 @@ bindPress($('expedition-zoom'),()=>setZoom(zoomLevel+1));
 bindPress($('expedition-sneak'),()=>setSneaking(!sneaking));
 bindPress($('expedition-armory'),()=>{clearInput();$('armory-open').click();});
 bindPress($('expedition-collect'),()=>{if(!active||paused()||adventure.ensure(api.getState()).boat.aboard||adventure.ensure(api.getState()).quad.aboard||adventure.ensure(api.getState()).highseat.occupied)return;const fund=adventure.nearestMushroom(api.getState(),position);if(fund){clearInput();adventureUI.start('mushroom',fund);}});
-bindPress($('expedition-highseat'),highseatAction);bindPress($('expedition-boat'),boatAction);bindPress($('expedition-quad'),quadAction);
+bindPress($('expedition-activities-toggle'),()=>{const show=$('expedition-activities').hidden;clearInput();syncActions();$('expedition-activities').hidden=!show;$('expedition-activities-toggle').setAttribute('aria-expanded',String(show));});
+for(const [id,fn]of [['expedition-highseat',highseatAction],['expedition-boat',boatAction],['expedition-quad',quadAction]])bindPress($(id),()=>{closeActivities();fn();},true);
+bindPress($('expedition-seasons'),()=>{closeActivities();clearInput();window.RevierFieldGuide.open();},true);
+bindPress($('expedition-saw'),()=>{closeActivities();const r=window.RevierWorkshopUI.cut(target?.treeIndex,position);clearInput();if(r?.ok){chunkOrigin=null;target=null;toast('Baum gefällt · 🪵 +5 Holz. Dein Vorrat ist gespeichert.');}else toast(r?.reason||'Visiere einen nahen Baum an.');syncActions();},true);
+bindPress($('expedition-fire'),()=>{closeActivities();const r=window.RevierWorkshopUI.light(position);clearInput();toast(r?.ok?'Lagerfeuer entzündet · 🪵 −1 Holz · brennt 24 Spielstunden.':r?.reason||'Gehe an eine Feuerstelle.');syncActions();},true);
 bindPress($('expedition-observe'),()=>toast(target?.id?api.observe(target.id):target?.treeName||'Richte das Fadenkreuz auf ein Tier oder einen Baum.',8500));
 bindPress($('expedition-shoot'),shoot);
 dialog.addEventListener('cancel',e=>{e.preventDefault();close();});

@@ -1,6 +1,12 @@
-const VERSION='0.55';
+const VERSION='0.56';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/workshop.js",
+ "assets/workshop-ui.js",
+ "assets/workshop.css",
+ "assets/field-guide-ui.js",
+ "assets/medal-art.js",
+ "assets/fox-boar.mjs",
  "assets/highseat.js",
  "assets/wardrobe.js",
  "assets/wardrobe-art.js",

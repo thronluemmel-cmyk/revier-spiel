@@ -1,4 +1,31 @@
-# REVIER – Deine Wildnis · Version 0.55
+# REVIER – Deine Wildnis · Version 0.56
+
+Neu in 0.56: Auf der Baukarte wird nicht mehr gejagt; Gewehrmodus und
+Waffenauswahl sind dort entfernt. Jagd und Waffenwechsel erfolgen in der
+3D-Welt. Kleidung bleibt auf der Karte unter Ausrüstung zugänglich.
+Die Medaillen mit eigenen Tierköpfen stehen rechts neben der Karte,
+der Revierbericht an der bisherigen Medaillenposition. Die Jagdzeitenübersicht
+zeigt alle Spielarten und Altersklassen einschließlich aktueller Schon- und
+Nachtzeiten aus denselben Regeln wie die Wertung. Fuchs und Wildschwein
+haben neue 3D-Modelle und neue Kartengrafiken.
+
+Die Kettensäge kostet einmalig 100 Taler. Zu Fuß einen nahen Baum anvisieren
+und unter Aktionen fällen: ein Baum liefert 5 Holz. Geschützte Habitatbäume
+bleiben stehen. Das konservative **Spiel-Waldpflegefenster** gilt von Oktober
+bis Ende Februar, 07–20 Uhr, außerhalb von Sonn- und NI-Feiertagen. Wie bei
+der Jagdprüfung gilt der dargestellte 1. des Spielmonats. Die Quellenhinweise
+im Shop erklären ausdrücklich, dass das Sommer-Schnittverbot nicht pauschal
+für Waldbäume gilt und dass die Lärmschutzzeiten gebietsabhängig sind.
+
+Feuerstellen kosten je 50 Taler und sind mehrfach kaufbar. Jede Stelle wird
+auf freiem Land platziert. In der Jagdansicht kann ein nahes Feuer mit einem
+Holz für genau 24 Spielstunden entzündet werden, ohne automatisches Nachlegen.
+Animation, Rauch und Kartenmarkierungen zeigen die Feuerstellen. Taler und Holz
+haben eigene Symbole und gemeinsame Speicher-/Exportunterstützung. Käufe,
+Fällungen und Entzünden werden bei Speicherfehlern zurückgenommen.
+Der Schussknopf ist 72–78 Pixel hoch; die Zieltaste mit Fadenkreuz sitzt direkt
+darüber. Ein pausierendes Aktionsmenü bündelt Fahrzeuge, Hochsitz, Säge,
+Feuerstellen und Jagdzeiten, damit die Haupttasten gut erreichbar bleiben.
 
 Neu in 0.55: Brückenecken werden als durchgehend ebene Eckplattformen
 erkannt; Geländer bleiben an den Übergängen offen. Tageslicht zwischen

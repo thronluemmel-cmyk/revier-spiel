@@ -1,11 +1,12 @@
 /* Species graphics and actual fast quad motion, including collision and offline play. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),base='/revier-spiel/';let release='0.55';
+const root=path.resolve(__dirname,'..'),base='/revier-spiel/';let release='0.56';
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(!pathname.startsWith(base)){res.statusCode=404;res.end();return;}
  let file=path.resolve(root,pathname.slice(base.length)||'index.html');if(!file.startsWith(root+path.sep)){res.statusCode=403;res.end();return;}
- try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');let bytes=fs.readFileSync(file);if(['sw.js','index.html','assets/app-update.js'].includes(path.relative(root,file)))bytes=Buffer.from(bytes.toString().replaceAll('0.55',release));const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(bytes);}catch{res.statusCode=404;res.end();}
+ try{if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');let bytes=fs.readFileSync(file);if(['sw.js','index.html','assets/app-update.js'].includes(path.relative(root,file)))bytes=Buffer.from(bytes.toString().replaceAll('0.56',release));const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(bytes);}catch{res.statusCode=404;res.end();}
 });
+async function showActivities(page){if(await page.locator('#expedition-activities').isHidden())await page.locator('#expedition-activities-toggle').tap();}
 (async()=>{let browser;try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+base;
  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -35,7 +36,7 @@ const server=http.createServer((req,res)=>{
   return page.evaluate(()=>{const c=capture;window.capture=null;return Math.hypot(c.last.x-c.first.x,c.last.z-c.first.z)/c.seconds;});
  }
  await page.locator('#expedition-open').tap();const running=await measure(true);assert(Math.abs(running-1.8)<.03);await page.locator('#expedition-exit').tap();
- await page.evaluate(()=>{const api=RevierGame,s=api.getState();if(!RevierAdventure.placeQuad(s,106,130).ok)throw Error('Quad placement failed');api.focus(106.5,131.3);});await page.locator('#expedition-open').tap();await page.locator('#expedition-quad').tap();await page.locator('#expedition-zoom').tap();await page.locator('#expedition-sneak').tap();
+ await page.evaluate(()=>{const api=RevierGame,s=api.getState();if(!RevierAdventure.placeQuad(s,106,130).ok)throw Error('Quad placement failed');api.focus(106.5,131.3);});await page.locator('#expedition-open').tap();await showActivities(page);await page.locator('#expedition-quad').tap();await page.locator('#expedition-zoom').tap();await page.locator('#expedition-sneak').tap();
  const riding=await measure(false);assert(riding>=2*running);assert(Math.abs(riding-4)<.03);assert.equal(await page.evaluate(()=>RevierExpedition.view.speed),4);
  await page.evaluate(()=>{const s=RevierGame.getState();for(let x=103;x<110;x++)s.tiles[123*212+x]='water';RevierEcology.invalidate(s);});await page.keyboard.down('w');await page.waitForFunction(()=>RevierExpedition.view.hunter.z<124.4,null,{timeout:60000});
  await page.evaluate(()=>window.capture={first:null,last:null,seconds:0});await page.waitForFunction(()=>capture.seconds>=.5);await page.keyboard.up('w');assert(await page.evaluate(()=>RevierAdventure.quadLand(RevierGame.getState(),RevierExpedition.view.hunter.x,RevierExpedition.view.hunter.z,0)));assert((await page.evaluate(()=>RevierExpedition.view.hunter.z))>=124.33);

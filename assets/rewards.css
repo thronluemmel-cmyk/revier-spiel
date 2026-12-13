@@ -16,3 +16,5 @@
 #starter-status {line-height:1.5;color:#e4d59e;min-height:1.5em}
 #starter-restore[hidden] {display:none}
 @media (max-width:700px){#reward-cards {grid-template-columns:1fr}.starter-layout {grid-template-columns:1fr}#starter-preview {max-width:260px;justify-self:center}.reward-card {padding:10px}.rewards-panel,.starter-intro {padding:12px}}
+
+.reward-medal{width:64px;min-width:52px;height:80px;filter:drop-shadow(0 3px 3px #0005)}.reward-card.unearned .reward-medal{opacity:.82}.medals-sidebar .reward-card{min-height:112px}

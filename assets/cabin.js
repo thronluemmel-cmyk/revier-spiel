@@ -2,7 +2,7 @@
 (root=>{'use strict';
 const N=212,land=['meadow','flowers','field','path'];
 function valid(s){const c=s.cabin;if(c===undefined||c===null)return true;return !Array.isArray(c)&&typeof c==='object'&&Number.isInteger(c.x)&&Number.isInteger(c.z)&&c.x>=0&&c.x<N&&c.z>=0&&c.z<N-1&&Array.isArray(s.tiles)&&land.includes(s.tiles[c.z*N+c.x])&&land.includes(s.tiles[(c.z+1)*N+c.x]);}
-function canBuild(s,x,z){return !s.cabin&&!root.RevierHighseat?.conflictsCabin(s,x,z)&&valid({...s,cabin:{x,z}});}
+function canBuild(s,x,z){return !s.cabin&&!root.RevierHighseat?.conflictsCabin(s,x,z)&&!root.RevierWorkshop?.conflicts(s,x,z)&&!root.RevierWorkshop?.conflicts(s,x,z+1)&&valid({...s,cabin:{x,z}});}
 function build(s,x,z){if(!canBuild(s,x,z))return false;s.cabin={x,z};return true;}
 function demolish(s){if(!s.cabin)return false;s.cabin=null;return true;}
 function inside(s,p){const c=s.cabin;return !!c&&p.x>c.x+.18&&p.x<c.x+.82&&p.z>c.z+.18&&p.z<c.z+.82;}
