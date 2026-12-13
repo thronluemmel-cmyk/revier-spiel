@@ -1,3 +1,12 @@
+# REVIER – Deine Wildnis · Version 0.59
+
+Neu in 0.59: Android-WebView-App für Fire Tablets, gemeinsame Spielupdates,
+Grafikqualität und zusätzliche Sicherung beim App-Wechsel.
+
+Installation und Grenzen: [Fire-Tablet-Anleitung](docs/ANDROID-INSTALLATION.md).
+Build und Veröffentlichungen: [Android-Updates](docs/ANDROID-UPDATES.md).
+Prüfprotokoll: [Android-Tests](docs/ANDROID-TESTS.md).
+
 # REVIER – Deine Wildnis · Version 0.58
 
 Neu in 0.58: Die gesamte Zielbeschriftung und das Fadenkreuz leuchten grün,

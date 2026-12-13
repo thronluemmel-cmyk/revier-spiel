@@ -175,7 +175,7 @@ function disposeModel(g) {g.traverse(o=>{if(o.isMesh&&o.geometry!==boxGeometry)o
 function init() {
  if(renderer)return;
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.RevierGraphics?.profile().ratio||1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
  scene=new THREE.Scene();scene.background=new THREE.Color(0xb6c9bf);scene.fog=new THREE.Fog(0xb6c9bf,15,32);
  camera=new THREE.PerspectiveCamera(zoomFov(1),1,.025,45);ray=new THREE.Raycaster();ray.far=30;
  hemi=new THREE.HemisphereLight(0xe4efda,0x4c5a36,2.1);scene.add(hemi);sun=new THREE.DirectionalLight(0xffedc9,2.4);sun.position.set(-7,16,-9);scene.add(sun);
@@ -191,6 +191,7 @@ function resize() {
  const w=dialog.clientWidth,h=dialog.clientHeight;if(!w||!h)return;
  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
 }
+window.addEventListener('reviergraphicschange',()=>{if(renderer){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.RevierGraphics?.profile().ratio||1.5));resize();}});
 function makeBoat(){
  const group=new THREE.Group(),outline=new THREE.Shape();outline.moveTo(0,.62);outline.lineTo(.25,.3);outline.lineTo(.25,-.35);outline.lineTo(.15,-.5);outline.lineTo(-.15,-.5);outline.lineTo(-.25,-.35);outline.lineTo(-.25,.3);outline.closePath();
  const hull=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:.1,bevelEnabled:false}).rotateX(-Math.PI/2),mat(0x92663d));hull.position.y=.03;group.add(hull);
