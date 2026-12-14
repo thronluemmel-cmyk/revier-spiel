@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
   const pwa=await browser.newContext({viewport:{width:800,height:600}}),app=await pwa.newPage();app.on('pageerror',e=>errors.push(e.message));
   await app.goto(URL);await app.waitForFunction(()=>window.RevierExpedition);
   assert.equal(await app.locator('#android-download, a[href$=".apk"]').count(),0);
-  assert.equal((await pwa.request.get(new URL('downloads/REVIER-1.0.0.apk',URL).href)).status(),404);
+  assert.equal((await pwa.request.get(URL+'downloads/REVIER-1.0.0.apk')).status(),404);
   await app.evaluate(()=>{window.RevierGame.getState().expeditionPosition={x:106.3,z:106.3,yaw:.4};window.RevierCabin.build(window.RevierGame.getState(),50,60);window.RevierGame.persist();});
   await app.evaluate(()=>navigator.serviceWorker.ready);await app.waitForFunction(()=>!!navigator.serviceWorker.controller);
   assert.equal(await app.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new URL(r.scope).pathname;}),'/revier-spiel/');
