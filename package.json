@@ -1,6 +1,6 @@
 {
   "name": "revier-deine-wildnis",
-  "version": "0.66.0",
+  "version": "0.67.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -29,7 +29,8 @@
     "test:fishing": "node tests/fishing.cjs",
     "test:mushroom-photos": "node tests/mushroom-photos.cjs",
     "test:daily-bonus": "node tests/trainer-daily-bonus.cjs",
-    "test:exam": "node tests/exam-questions.cjs"
+    "test:exam": "node tests/exam-questions.cjs",
+    "test:map-hunting": "node tests/map-hunting.cjs"
   },
   "devDependencies": {
     "playwright": "1.56.1"

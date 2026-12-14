@@ -1,4 +1,6 @@
-# REVIER – Deine Wildnis · Version 0.66
+# REVIER – Deine Wildnis · Version 0.67
+
+Die Kartenjagd ist wieder verfügbar: Unter „Ausrüstung“ Waffe und Munition wählen, „Gewehr nehmen“ aktivieren und ein sichtbares Tier antippen. Kurzes Antippen löst einen Schuss aus; Ziehen, langes Halten und Mehrfingergesten schießen nicht. „Gewehr ablegen“, Bauen, Erkunden und Kartenverschieben beenden den Jagdmodus. Trefferflächen, verdeckende Vegetation, Spaziergängerschutz, Jagdzeitwertung, Medaillen und Taler nutzen dieselbe Logik wie bisher. Die 3D-Jagd bleibt zusätzlich verfügbar.
 
 Die neue Kategorie **Prüfungsfragen** enthält zunächst 100 selbst formulierte Übungsfragen, gleichmäßig auf fünf Themenbereiche verteilt. Sie sind ausdrücklich keine amtlichen Originalfragen; der Originalkatalog wird verlinkt. Mehrfachauswahl, Erklärungen und Fehlertraining sind enthalten. Vollständig richtige Prüfungsantworten zahlen in der Jagdhütte jeweils einen Taler. Für den Tagesbonus zählen nun zehn **richtige** Antworten über alle Lernformen hinweg. Fragenbestand und IDs sind für spätere Erweiterungen vorbereitet.
 
