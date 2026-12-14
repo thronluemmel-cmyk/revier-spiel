@@ -1,3 +1,7 @@
+# REVIER – Deine Wildnis · Version 0.68
+
+REVIER wird über die [Spielseite](https://thronluemmel-cmyk.github.io/revier-spiel/) im Browser gespielt. Der Android-Download wurde entfernt. Bestehende Browser-Spielstände bleiben am selben Ort gespeichert.
+
 # REVIER – Deine Wildnis · Version 0.67
 
 Die Kartenjagd ist wieder verfügbar: Unter „Ausrüstung“ Waffe und Munition wählen, „Gewehr nehmen“ aktivieren und ein sichtbares Tier antippen. Kurzes Antippen löst einen Schuss aus; Ziehen, langes Halten und Mehrfingergesten schießen nicht. „Gewehr ablegen“, Bauen, Erkunden und Kartenverschieben beenden den Jagdmodus. Trefferflächen, verdeckende Vegetation, Spaziergängerschutz, Jagdzeitwertung, Medaillen und Taler nutzen dieselbe Logik wie bisher. Die 3D-Jagd bleibt zusätzlich verfügbar.
@@ -60,15 +64,6 @@ JSON-Export und Offline-Paket. Hunde sind keine jagdbaren Wildtiere.
 Waldwege bleiben im Winter als braune Wege auf der Baukarte und in der
 3D-Ansicht sichtbar. Wiese, Wasser und Waldweg haben eigene Vektorsymbole
 im Baumenü, auch im Vollbild und offline.
-
-# REVIER – Deine Wildnis · Version 0.59
-
-Neu in 0.59: Android-WebView-App für Fire Tablets, gemeinsame Spielupdates,
-Grafikqualität und zusätzliche Sicherung beim App-Wechsel.
-
-Installation und Grenzen: [Fire-Tablet-Anleitung](docs/ANDROID-INSTALLATION.md).
-Build und Veröffentlichungen: [Android-Updates](docs/ANDROID-UPDATES.md).
-Prüfprotokoll: [Android-Tests](docs/ANDROID-TESTS.md).
 
 # REVIER – Deine Wildnis · Version 0.58
 

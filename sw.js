@@ -1,4 +1,4 @@
-const VERSION='0.67';
+const VERSION='0.68';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/exam-questions.js",

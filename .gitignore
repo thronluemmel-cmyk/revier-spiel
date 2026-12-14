@@ -1,8 +1,5 @@
 node_modules/
 test-results/
-android/.gradle/
-android/**/build/
-android/local.properties
 *.jks
 *.keystore
 *.p12
@@ -10,6 +7,3 @@ android/local.properties
 *.apk.idsig
 signing-private/
 __pycache__/
-
-# Signed public installer linked from the game page.
-!downloads/REVIER-1.0.0.apk

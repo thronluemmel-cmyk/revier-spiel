@@ -1,11 +1,11 @@
-/* Shared settings for browsers and the Android shell. No separate game state. */
+/* Graphics settings and browser save lifecycle. */
 (()=>{
  'use strict';
  const KEY='revier-graphics-v1',profiles={low:{ratio:.75,name:'Niedrig'},medium:{ratio:1,name:'Mittel'},high:{ratio:1.5,name:'Hoch'}};
  let choice='auto';try{const saved=localStorage.getItem(KEY);if(saved==='auto'||profiles[saved])choice=saved;}catch{}
  function selected(){
   if(choice!=='auto')return choice;
-  return /REVIER-Android|Silk|KF[A-Z]/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4)?'low':'high';
+  return /Silk|KF[A-Z]/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4)?'low':'high';
  }
  function profile(){return {...profiles[selected()],level:selected(),choice};}
  const host=document.querySelector('.mode-panel'),label=document.createElement('label');label.htmlFor='graphics-quality';label.textContent='Grafikqualität (3D)';
@@ -21,7 +21,7 @@
  };
  if(host)host.append(label,select,note);describe();
  window.RevierGraphics={profile};
- // Persist on common lifecycle transitions, including native app switches.
+ // Persist on common lifecycle transitions, including switching tabs or apps.
  function save(){try{window.RevierBeforeUpdate?.();}catch{/* Existing save status remains available on the map. */}}
  window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
