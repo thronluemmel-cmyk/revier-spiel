@@ -1,3 +1,11 @@
+# REVIER – Deine Wildnis · Version 0.73
+
+Direkt unter „Jagen gehen · 3D“ stehen gut antippbare „Speichern“- und „Laden“-Buttons. Sie sind größer als die normalen Schaltflächen und kleiner als die Hauptaktion. Eine Statuszeile bestätigt erfolgreiches Speichern oder Laden und zeigt Speicherfehler an.
+
+Bei aktiviertem Kids-Modus wird alle zwei Minuten automatisch lokal gespeichert, solange die Seite ausgeführt wird. Ausschalten beendet den Timer, Einschalten startet eine neue Zwei-Minuten-Frist. Beim Verlassen der Seite wird weiterhin zusätzlich gespeichert. Manuelle Speicherung, automatische Speicherung und Lebenszyklus-Sicherung aktualisieren denselben vorhandenen Browserspeicher-Eintrag `revier-wildnis-v02`. Es werden keine Download-Dateien angelegt. In der 3D-Ansicht wird vor dem Speichern die aktuelle Spielfigurposition übernommen. Ein fehlgeschlagener Schreibvorgang ersetzt den letzten gespeicherten Stand nicht.
+
+Prüfung: `npm test` und `npm run test:local-save`.
+
 # REVIER – Deine Wildnis · Version 0.72
 
 Die Konsole hat eine große Schaltfläche „Konsole · Code eingeben“. Antippen fokussiert das Textfeld direkt innerhalb der Berührung, sodass Mobilbrowser ihre Bildschirmtastatur anfordern können. Auch Antippen des Felds oder der freien Konsolenfläche führt zur Eingabe. Eingabemodus und mobile Texteingabe sind ausdrücklich gesetzt.
