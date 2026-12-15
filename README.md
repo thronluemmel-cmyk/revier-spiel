@@ -1,3 +1,11 @@
+# REVIER – Deine Wildnis · Version 0.71
+
+Ganz unten auf der Spielseite befindet sich eine Konsole. `Rosebud100` schreibt dem aktuellen Spielstand 100 Taler gut; die positive ganze Zahl steht ohne Leerzeichen direkt hinter `Rosebud`. Groß-/Kleinschreibung spielt keine Rolle. Nur dieser Befehl wird unterstützt. Es gibt keine JavaScript-Auswertung. Nach erfolgreicher Speicherung wird das Eingabefeld geleert; eine bewusste erneute Eingabe kann weitere Taler gutschreiben.
+
+Code-Taler werden getrennt von Lernleistungen erfasst, teilen aber dieselbe Geldbörse und können im Shop ausgegeben werden. Sie bleiben bei Speichern, Export/Import, Offline-Neustart und Updates erhalten. Fehlgeschlagene Speicherung macht die gesamte Gutschrift rückgängig. Ungültige Eingaben und Beträge oberhalb des bestehenden Gesamtlimits von einer Milliarde erhaltenen Talern ändern den Kontostand nicht. Bestehende Spielstände ohne Code-Taler bleiben gültig.
+
+Prüfung: `npm test` und `npm run test:codes`.
+
 # REVIER – Deine Wildnis · Version 0.70
 
 Der Spielkalender läuft jetzt mit der Tagesuhr weiter: Um Mitternacht wird aus dem 1. Dezember der 2. Dezember. Monatslängen, Schaltjahre und Jahreswechsel werden berücksichtigt. Datum, tägliche Sonnenzeiten und Sägefreigabe verwenden denselben Spieltag. Sonn- und Feiertage gelten nur an den betreffenden Tagen; das bisherige Winterfenster und 07:00–20:00 Uhr bleiben die Säge-Spielregeln.

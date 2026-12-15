@@ -5,7 +5,7 @@ const fungi=Object.fromEntries(D.mushrooms.map(x=>[x.id,x])),tracks=Object.fromE
 const trainerAnimals=new Set(D.trainerAnimals||[]),requestId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(id);
 const integer=n=>Number.isSafeInteger(n)&&n>=0&&n<=LIMIT,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
 function empty(){return {version:1,wallet:{balance:0,earned:0,spent:0},stats:{tracks:{answered:0,correct:0},eggs:{answered:0,correct:0},mushroom:{answered:0,correct:0},trainer:{answered:0,correct:0}},trainer:{nextQuestion:1,question:null},nextQuestion:1,question:null,collected:[],finds:{},boat:{owned:false,x:null,z:null,yaw:0,aboard:false}};}
-function ensure(s){if(s.adventure===undefined)s.adventure=empty();const a=s.adventure;if(a.stats.exam===undefined)a.stats.exam={answered:0,correct:0};if(a.exam===undefined)a.exam={nextQuestion:1,question:null};if(a.stats.trainer===undefined)a.stats.trainer={answered:0,correct:0};if(a.trainer===undefined)a.trainer={nextQuestion:1,question:null};if(a.trainer.dailyBonus===undefined)a.trainer.dailyBonus={awards:0,lastDay:null};root.RevierCabinPuzzles?.defaults(a);root.RevierWardrobe?.ensure(a);root.RevierHighseat?.defaults(a);root.RevierWorkshop?.defaults(a);root.RevierDogs?.defaults(a);root.RevierKids?.defaults(a);root.RevierFishing?.defaults(a);if(a.hunt===undefined)a.hunt={baseline:positiveHunts(s),credited:0};return a;}
+function ensure(s){if(s.adventure===undefined)s.adventure=empty();const a=s.adventure;if(a.codeTalers===undefined)a.codeTalers=0;if(a.stats.exam===undefined)a.stats.exam={answered:0,correct:0};if(a.exam===undefined)a.exam={nextQuestion:1,question:null};if(a.stats.trainer===undefined)a.stats.trainer={answered:0,correct:0};if(a.trainer===undefined)a.trainer={nextQuestion:1,question:null};if(a.trainer.dailyBonus===undefined)a.trainer.dailyBonus={awards:0,lastDay:null};root.RevierCabinPuzzles?.defaults(a);root.RevierWardrobe?.ensure(a);root.RevierHighseat?.defaults(a);root.RevierWorkshop?.defaults(a);root.RevierDogs?.defaults(a);root.RevierKids?.defaults(a);root.RevierFishing?.defaults(a);if(a.hunt===undefined)a.hunt={baseline:positiveHunts(s),credited:0};return a;}
 function validTrainer(a){
  const t=a.trainer,r=a.stats?.trainer;if(t===undefined&&r===undefined)return true;
  if(!t||!r||!integer(r.answered)||!integer(r.correct)||r.correct>r.answered||!Number.isSafeInteger(t.nextQuestion)||t.nextQuestion<1||t.nextQuestion>LIMIT)return false;
@@ -39,13 +39,14 @@ function validHunt(s,a){const h=a.hunt;return h===undefined||!!(h&&Number.isSafe
 function claimHunt(s){const a=ensure(s),h=a.hunt;if(positiveHunts(s)<=h.baseline+h.credited||a.wallet.earned>LIMIT-5)return 0;h.credited++;a.wallet.balance+=5;a.wallet.earned+=5;return 5;}
 function valid(s){
  const a=s.adventure;if(a===undefined)return true;if(!a||a.version!==1||!a.wallet||!['balance','earned','spent'].every(k=>integer(a.wallet[k]))||a.wallet.balance+a.wallet.spent!==a.wallet.earned)return false;
+ if(a.codeTalers!==undefined&&!integer(a.codeTalers))return false;
  if(root.RevierKids&&!root.RevierKids.valid(s))return false;
  if(!(root.RevierFishing?root.RevierFishing.valid(s):a.fishing===undefined))return false;
  if(!(root.RevierDogs?root.RevierDogs.valid(s):a.dogs===undefined))return false;
  if(!(root.RevierWorkshop?root.RevierWorkshop.valid(s):a.workshop===undefined))return false;
  if(!(root.RevierHighseat?root.RevierHighseat.valid(s):a.highseat===undefined))return false;
  if(!(root.RevierWardrobe?root.RevierWardrobe.valid(s):a.wardrobe===undefined))return false;
- if(!a.stats||!validTrainer(a)||!validExam(a)||!validHunt(s,a)||root.RevierCabinPuzzles&&!root.RevierCabinPuzzles.valid(s)||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)+(a.stats.trainer?.correct||0)+(a.stats.exam?.correct||0)+3*(a.stats.detective?.correct||0)+(a.stats.memory?.correct||0)+3*(a.stats.memory?.bonuses||0)+5*(a.hunt?.credited||0)+10*(a.trainer?.dailyBonus?.awards||0)+(a.kids?.earned||0)!==a.wallet.earned)return false;
+ if(!a.stats||!validTrainer(a)||!validExam(a)||!validHunt(s,a)||root.RevierCabinPuzzles&&!root.RevierCabinPuzzles.valid(s)||!['tracks','eggs','mushroom'].every(k=>a.stats[k]&&integer(a.stats[k].answered)&&integer(a.stats[k].correct)&&a.stats[k].correct<=a.stats[k].answered)||['tracks','eggs','mushroom'].reduce((n,k)=>n+a.stats[k].correct,0)+(a.stats.trainer?.correct||0)+(a.stats.exam?.correct||0)+3*(a.stats.detective?.correct||0)+(a.stats.memory?.correct||0)+3*(a.stats.memory?.bonuses||0)+5*(a.hunt?.credited||0)+10*(a.trainer?.dailyBonus?.awards||0)+(a.kids?.earned||0)+(a.codeTalers||0)!==a.wallet.earned)return false;
  if(!Number.isSafeInteger(a.nextQuestion)||a.nextQuestion<1||a.nextQuestion>LIMIT||!Array.isArray(a.collected)||a.collected.length>8192||new Set(a.collected).size!==a.collected.length||!a.collected.every(k=>typeof k==='string'&&/^\d+:\d+$/.test(k)&&+k.split(':')[0]<=s.month&&+k.split(':')[1]<N*N))return false;
  if(!a.finds||typeof a.finds!=='object'||Array.isArray(a.finds)||!Object.entries(a.finds).every(([k,v])=>fungi[k]&&integer(v)))return false;
  const b=a.boat;if(!b||typeof b.owned!=='boolean'||typeof b.aboard!=='boolean'||!Number.isFinite(b.yaw)||Math.abs(b.yaw)>LIMIT||a.wallet.spent!==(b.owned?50:0)+(a.quad?.owned?150:0)+(root.RevierWardrobe?.cost(s)||0)+(a.highseat?.owned?100:0)+(root.RevierWorkshop?.cost(s)||0)+(root.RevierDogs?.cost(s)||0)+(root.RevierFishing?.cost(s)||0))return false;
@@ -121,6 +122,12 @@ function landing(s,p,walkable=land){
  }
  return choices.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0]||null;
 }
+function redeemCode(s,value){
+ const match=typeof value==='string'&&/^rosebud([0-9]{1,10})$/i.exec(value.trim()),amount=match?Number(match[1]):0;
+ if(!Number.isSafeInteger(amount)||amount<1||amount>LIMIT)return {ok:false,reason:'Unbekannter Code oder ungültiger Betrag.'};
+ const a=ensure(s);if(a.wallet.earned>LIMIT-amount||a.codeTalers>LIMIT-amount)return {ok:false,reason:'Dieser Betrag überschreitet das Talerlimit.'};
+ a.codeTalers+=amount;a.wallet.balance+=amount;a.wallet.earned+=amount;return {ok:true,amount};
+}
 function buyBoat(s){const a=ensure(s);if(a.boat.owned)return {ok:false,reason:'Du besitzt bereits ein Boot.'};if(a.wallet.balance<50)return {ok:false,reason:'Für das Boot brauchst du 50 Reviertaler.'};a.wallet.balance-=50;a.wallet.spent+=50;a.boat.owned=true;return {ok:true};}
 function placeBoat(s,x,z){
  const b=ensure(s).boat;if(!b.owned||b.x!==null)return {ok:false,reason:b.owned?'Das Boot ist bereits eingesetzt.':'Kaufe zuerst ein Boot in der Jagdhütte.'};
@@ -137,5 +144,5 @@ function moveBoat(s,p,dx,dz,yaw){
  const b=ensure(s).boat;b.x=x;b.z=z;b.yaw=yaw;return {x,z};
 }
 function protectsTile(s,index,type){if(!Number.isInteger(index)||index<0||index>=s.tiles.length)return false;if(root.RevierDogs?.protectsTile(s,index,type))return true;if(root.RevierWorkshop?.protectsTile(s,index,type))return true;if(root.RevierHighseat?.protectsTile(s,index,type))return true;if(root.RevierCabinPuzzles?.protectsTile(s,index,type))return true;const b=ensure(s).boat;if(b.x===null)return false;const before=s.tiles[index];s.tiles[index]=type;try{return !boatWater(s,b.x,b.z);}finally{s.tiles[index]=before;}}
-root.RevierAdventure={empty,ensure,valid,positiveHunts,claimHunt,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,examQuestion,examAnswer,claimTrainerDaily,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
+root.RevierAdventure={empty,ensure,valid,positiveHunts,claimHunt,hash,invalidate,mushrooms,nearestMushroom,question,answer,trainerQuestion,trainerAnswer,examQuestion,examAnswer,claimTrainerDaily,redeemCode,buyBoat,placeBoat,nearbyDock,board,disembark,moveBoat,boatWater,landing,land,protectsTile,fungi,tracks,birds};
 })(typeof window==='undefined'?globalThis:window);

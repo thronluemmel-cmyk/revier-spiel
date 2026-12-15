@@ -97,3 +97,5 @@ body.scene-expanded{overflow:hidden}#play-view.expanded{position:fixed;inset:0;z
 #minimap{pointer-events:auto;cursor:pointer;touch-action:manipulation}#minimap:focus-visible{outline:3px solid #e8c66c;outline-offset:3px}
 
 #play-view.expanded .hunt-entry #expedition-open{min-height:64px;font-size:21px;width:100%}
+
+.code-console{max-width:1280px;margin:24px auto;padding:20px;background:#23392e;color:#eef3e7;border:1px solid #6a805e;border-radius:12px}.code-console h2{font-size:18px;margin:0 0 12px}.code-console label{display:block;margin-bottom:6px}.code-console-controls{display:flex;flex-wrap:wrap;gap:8px}.code-console input{flex:1 1 190px;width:100%;min-width:0;min-height:44px;font:16px ui-monospace,monospace}.code-console button{min-height:44px}.code-console p{font-size:14px;margin:10px 0 0}.code-console [role=status]{min-height:1.5em}

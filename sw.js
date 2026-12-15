@@ -1,6 +1,7 @@
-const VERSION='0.70';
+const VERSION='0.71';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/code-console.js",
  "assets/egg-photos/stockente.webp",
  "assets/egg-photos/graugans.webp",
  "assets/egg-photos/fasan.webp",
