@@ -1,4 +1,4 @@
-const VERSION='0.69';
+const VERSION='0.70';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/egg-photos/stockente.webp",

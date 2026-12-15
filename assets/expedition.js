@@ -343,7 +343,7 @@ function boatAction(){
  clearInput();chunkOrigin=null;syncBoat();syncActions();updateCamera();
 }
 function rebuild() {
- const s=api.getState();chunkOrigin={x:position.x,z:position.z};
+ const s=api.getState();chunkOrigin={x:position.x,z:position.z,month:s.month};
  for(const child of [...terrain.children]){child.dispose();terrain.remove(child);}
  staticHits=[];collisionCells=new Map();
  const groups=new Map();
@@ -597,7 +597,7 @@ function animate(time) {
  player.userData.legs.forEach((leg,i)=>leg.rotation.x=aboard||riding?1.05:travelled>.00001?Math.sin(walkPhase)*(i?-.35:.35):0);
  player.userData.arms.forEach((arm,i)=>arm.rotation.x=aboard||riding?-.3:travelled>.00001?Math.sin(walkPhase)*(i?.22:-.22):0);
  const inCabin=window.RevierCabin.inside(s,position);if(inCabin&&!cabinInside){cabinInside=true;updateCamera();clearInput();window.RevierCabin.open();return;}cabinInside=inCabin;
- if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
+ if(!chunkOrigin||chunkOrigin.month!==s.month||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
  tick+=dt;if(tick>=.06){const startled=api.tick(tick,{...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),vehicle:riding?'quad':null});if(startled>0)toast(riding?'Das Quad ist laut: Wild in größerem Umkreis flüchtet. Steige ab, um leise weiterzugehen.':'Wild hat dich bemerkt und flüchtet. Mit Schleichen kommst du vorsichtiger näher.');syncActors();tick=0;}
  updateCamera();syncDog(dt);syncKids(Math.min(1,elapsed));syncFishing();target=pick();
  showTarget(target,s);

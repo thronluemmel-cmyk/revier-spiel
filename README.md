@@ -1,3 +1,11 @@
+# REVIER – Deine Wildnis · Version 0.70
+
+Der Spielkalender läuft jetzt mit der Tagesuhr weiter: Um Mitternacht wird aus dem 1. Dezember der 2. Dezember. Monatslängen, Schaltjahre und Jahreswechsel werden berücksichtigt. Datum, tägliche Sonnenzeiten und Sägefreigabe verwenden denselben Spieltag. Sonn- und Feiertage gelten nur an den betreffenden Tagen; das bisherige Winterfenster und 07:00–20:00 Uhr bleiben die Säge-Spielregeln.
+
+Die Kalendertage werden gespeichert, exportiert, importiert und bei Updates erhalten. Ältere Spielstände ohne Tageszähler starten ohne rückwirkende Zeitsprünge am bisher angezeigten ersten Tag ihres Monats; Uhrzeit, Käufe und Vorräte bleiben erhalten. Die absolute Spielstundenzählung für Lagerfeuer und nassen Boden wird weitergeführt. Automatische Monatswechsel führen die monatliche Tierentwicklung und den jährlichen Waldzyklus jeweils einmal aus. Manuelle Monatssprünge erhalten die Uhrzeit und den Tag, soweit er im Zielmonat existiert.
+
+Prüfung: `npm test` und `npm run test:calendar` überprüfen unter anderem Dezember-Mitternacht, Monats- und Jahreswechsel, Februar/Schaltjahr, Sägefreigabe am Montag statt Sonntag, echte Fällung, Speicherstände, Offline-Neustart und den expliziten Updatewechsel.
+
 # REVIER – Deine Wildnis · Version 0.69
 
 Die Minimap im Baumodus öffnet per Tippen eine bildschirmfüllende Revierübersicht. Ein Kartentipp versetzt den Bauausschnitt; mit ✕ geht es dort weiter. „Jagen gehen · 3D“ ist als Hauptaktion größer dargestellt, direkt darunter steht der speicherbare Kids-Modus.
@@ -128,7 +136,7 @@ Die Kettensäge kostet einmalig 100 Taler. Zu Fuß einen nahen Baum anvisieren
 und unter Aktionen fällen: ein Baum liefert 5 Holz. Geschützte Habitatbäume
 bleiben stehen. Das konservative **Spiel-Waldpflegefenster** gilt von Oktober
 bis Ende Februar, 07–20 Uhr, außerhalb von Sonn- und NI-Feiertagen. Wie bei
-der Jagdprüfung gilt der dargestellte 1. des Spielmonats. Die Quellenhinweise
+der Jagdprüfung gilt das aktuelle Datum des laufenden Spielkalenders. Die Quellenhinweise
 im Shop erklären ausdrücklich, dass das Sommer-Schnittverbot nicht pauschal
 für Waldbäume gilt und dass die Lärmschutzzeiten gebietsabhängig sind.
 
@@ -371,8 +379,7 @@ Totholz runde Stämme mit Schnittflächen, Ästen, Moos und Pilzen. Die Details 
 als gemeinsame instanzierte Geometrien dargestellt. Dekorative Halme blockieren keine Schüsse.
 
 Oben links in der Jagdansicht stehen Datum, Uhrzeit und das Nachtzeitfenster.
-Der Kalender bleibt ein Monatsmodell: jeweils der 1. des Spielmonats, Startjahr 2026;
-Spieljahre folgen den verstrichenen Monaten. Die Tagesuhr läuft unabhängig auf diesem Beispieldatum.
+Seit Version 0.70 läuft der Kalender ab dem Startjahr 2026 von Tag zu Tag weiter. Uhrzeit, Sonnenzeiten und Sägeprüfung verwenden denselben aktuellen Spieltag; Monats- und Jahreswechsel erfolgen automatisch.
 Sonnenauf- und -untergang werden offline mit SunCalc 1.9.0 für Hannover (52.3759 N, 9.732 E)
 und Europe/Berlin einschließlich Sommerzeit berechnet. Das sind Referenzwerte der fiktiven Karte,
 keine Sonnenzeiten eines real vermessenen Jagdreviers.

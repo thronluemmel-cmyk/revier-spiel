@@ -1,5 +1,5 @@
 /* Niedersachsen learning model, sources checked 16 October 2026.
- * Month-only play uses the FIRST day of the selected month. No daily clock.
+ * The running game calendar supplies the actual month and day.
  * Legal exceptions and parent protection are explained, not simulated.
  */
 (()=>{'use strict';
@@ -21,7 +21,7 @@ function valid(a,month){return ['m','f'].includes(a.sex)&&Number.isInteger(a.bor
 function classify(a,month){const set=rules[a.kind];const age=Math.max(0,Math.floor((month-3)/12)-Math.floor((a.bornMonth-3)/12));if(['deer','rotwild','damwild'].includes(a.kind)){if(age===0)return set.young;if(a.sex==='m')return age===1&&set.spike?set.spike:set.male;return age===1?set.yearling:set.female;}if(['fox','dachs','waschbaer'].includes(a.kind))return month-a.bornMonth<12?set.young:set.adult;if(a.kind==='fasan')return set[a.sex==='m'?'male':'female'];return set.adult;}
 const format=n=>String(n%100).padStart(2,'0')+'.'+String(Math.floor(n/100)).padStart(2,'0')+'.';
 function period(r){return r.dates===all?'ganzjährig':r.dates.length?r.dates.map(([a,b])=>format(a)+' bis '+format(b)).join(' und '):'keine reguläre Jagdzeit';}
-function check(a,month){const r=classify(a,month),date=(month%12+1)*100+1,open=r.dates.some(([a,b])=>a<=b?date>=a&&date<=b:date>=a||date<=b);return {...r,open,period:period(r),date:format(date),warning:!open};}
-function explain(a,month){const r=check(a,month);return { ...r,title:r.open?'Jagdzeit im Spielkalender':'Achtung: außerhalb der Jagdzeit geschossen!',text:r.label+' · geprüft zum '+r.date+' (Spielmonat). Jagdzeit: '+r.period+'. '+r.note};}
+function check(a,month,day=1){const r=classify(a,month),date=(month%12+1)*100+day,open=r.dates.some(([a,b])=>a<=b?date>=a&&date<=b:date>=a||date<=b);return {...r,open,period:period(r),date:format(date),warning:!open};}
+function explain(a,month,day=1){const r=check(a,month,day);return { ...r,title:r.open?'Jagdzeit im Spielkalender':'Achtung: außerhalb der Jagdzeit geschossen!',text:r.label+' · geprüft zum '+r.date+' (Spieltag). Jagdzeit: '+r.period+'. '+r.note};}
 window.RevierHunting={rules,sources,assign,valid,classify,period,check,explain};
 })();
