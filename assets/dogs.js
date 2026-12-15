@@ -13,7 +13,7 @@ const byId=Object.assign(Object.create(null),Object.fromEntries(catalog.map(d=>[
 function defaults(a){
  if(a.dogs===undefined)a.dogs={version:2,kennel:{owned:false,x:null,z:null},extraKennels:[],legacyExtra:0,owned:[],active:null};
  else if(a.dogs?.version===1){const d=a.dogs;d.version=2;d.legacyExtra=Math.max(0,d.owned.length-1);d.extraKennels=Array.from({length:d.legacyExtra},()=>({x:null,z:null}));}
- return a;
+ if(a.dogs.names===undefined)a.dogs.names={};return a;
 }
 function state(s){return defaults(root.RevierAdventure.ensure(s)).dogs;}
 function kennels(s){const d=s.adventure?.dogs;return d?.kennel?.owned?[d.kennel,...(d.extraKennels||[])]:[];}
@@ -35,6 +35,7 @@ function site(s,x,z,index=0){
 function valid(s){
  const d=s.adventure?.dogs;if(d===undefined)return true;
  if(!d||Array.isArray(d)||![1,2].includes(d.version)||!d.kennel||Array.isArray(d.kennel)||typeof d.kennel.owned!=='boolean'||!Array.isArray(d.owned)||d.owned.length>catalog.length||new Set(d.owned).size!==d.owned.length||!d.owned.every(id=>typeof id==='string'&&Object.hasOwn(byId,id))||d.active!==null&&(typeof d.active!=='string'||!d.owned.includes(d.active)))return false;
+ if(d.names!==undefined&&(!d.names||typeof d.names!=='object'||Array.isArray(d.names)||!Object.entries(d.names).every(([id,name])=>d.owned.includes(id)&&validName(name))))return false;
  if(!d.kennel.owned&&(d.owned.length||d.active!==null))return false;
  if(d.version===2&&(!Array.isArray(d.extraKennels)||d.extraKennels.length>4||!Number.isInteger(d.legacyExtra)||d.legacyExtra<0||d.legacyExtra>Math.max(0,d.owned.length-1)||d.legacyExtra>d.extraKennels.length||!d.kennel.owned&&(d.extraKennels.length||d.legacyExtra)||d.owned.length>kennels(s).length))return false;
  const list=d.kennel.owned?kennels(s):[d.kennel];
@@ -49,6 +50,9 @@ function buyDog(s,id){
  if(d.owned.includes(id))return {ok:true,duplicate:true};const k=kennels(s)[d.owned.length];if(!s.cabin||!k||k.x===null)return {ok:false,reason:'Jeder Hund braucht eine eigene Hundehütte. Kaufe eine weitere Hütte und stelle sie nahe der Jagdhütte auf.'};if(a.wallet.balance<PRICE)return {ok:false,reason:'Ein Hund kostet 100 Taler.'};
  a.wallet.balance-=PRICE;a.wallet.spent+=PRICE;d.owned.push(id);if(d.active===null)d.active=id;return {ok:true};
 }
+function validName(value){return typeof value==='string'&&value===value.trim()&&Array.from(value).length>=1&&Array.from(value).length<=24&&!/[\u0000-\u001f\u007f]/.test(value);}
+function name(s,id){return s.adventure?.dogs?.names?.[id]||byId[id]?.name||'Hund';}
+function rename(s,id,value){const d=state(s);if(!d.owned.includes(id))return {ok:false,reason:'Kaufe zuerst diesen Hund.'};const text=typeof value==='string'?value.trim():'';if(!validName(text))return {ok:false,reason:'Wähle einen Namen mit 1 bis 24 Zeichen ohne Zeilenumbrüche.'};d.names[id]=text;return {ok:true};}
 function select(s,id){const d=state(s);if(id!==null&&(!ready(s,id)||!d.owned.includes(id)))return {ok:false,reason:'Stelle zuerst die eigene Hundehütte dieses Hundes auf.'};d.active=id;return {ok:true};}
 function active(s){const d=state(s);return ready(s,d.active)?byId[d.active]||null:null;}
 function residents(s){const d=state(s),following=active(s)?.id;return d.owned.filter(id=>id!==following&&ready(s,id)).map(id=>({id,home:home(s,id)}));}
@@ -109,5 +113,5 @@ function stepResident(s,f,id,seconds){
  if(f.elapsed<=0){const target=yardPoint(s,k,++f.sequence+catalog.findIndex(d=>d.id===id)*7);f.target=target&&segment(s,f,target)?target:null;f.elapsed=3+(f.sequence%4);}
  const t=f.target;if(!t)return f;const dx=t.x-f.x,dz=t.z-f.z,d=Math.hypot(dx,dz);if(d<.04){f.target=null;return f;}const amount=Math.min(d,.35*dt),p={x:f.x+dx/d*amount,z:f.z+dz/d*amount};if(segment(s,f,p)&&Math.hypot(p.x-k.x-.5,p.z-k.z-.5)<=1.8){f.x=p.x;f.z=p.z;f.yaw=Math.atan2(-dx,-dz);f.phase+=amount*18;f.moving=true;}else f.target=null;return f;
 }
-root.RevierDogs={PRICE,RADIUS,catalog,byId,defaults,state,kennels,home,pending,residents,createResident,stepResident,ready,valid,cost,buyKennel,place,pack,buyDog,select,active,site,conflicts,blocks,protectsTile,walkable,segment,route,createFollower,stepFollower};
+root.RevierDogs={PRICE,RADIUS,catalog,byId,defaults,state,name,rename,kennels,home,pending,residents,createResident,stepResident,ready,valid,cost,buyKennel,place,pack,buyDog,select,active,site,conflicts,blocks,protectsTile,walkable,segment,route,createFollower,stepFollower};
 })(typeof window==='undefined'?globalThis:window);

@@ -1,6 +1,26 @@
-const VERSION='0.68';
+const VERSION='0.69';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/egg-photos/stockente.webp",
+ "assets/egg-photos/graugans.webp",
+ "assets/egg-photos/fasan.webp",
+ "assets/egg-photos/rebhuhn.webp",
+ "assets/egg-photos/ringeltaube.webp",
+ "assets/egg-photos/waldschnepfe.webp",
+ "assets/egg-photos/krickente.webp",
+ "assets/egg-photos/reiherente.webp",
+ "assets/egg-photos/brandgans.webp",
+ "assets/egg-photos/kanadagans.webp",
+ "assets/egg-photos/hoeckerschwan.webp",
+ "assets/egg-photos/blaesshuhn.webp",
+ "assets/egg-photos/teichhuhn.webp",
+ "assets/egg-photos/kiebitz.webp",
+ "assets/egg-photos/habicht.webp",
+ "assets/egg-photos/maeusebussard.webp",
+
+ "assets/kids.js",
+ "assets/kids-ui.js",
+ "assets/builder-map.js",
  "assets/exam-questions.js",
  "jagdschein/exam.js",
  "assets/mushroom-photos/steinpilz.webp",

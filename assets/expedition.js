@@ -41,7 +41,7 @@ const canvas = dialog.querySelector('.expedition-scene');
 const mapDialog=$('expedition-map-dialog'),largeMap=$('expedition-map'),mapArea=$('expedition-map-area');
 const navigationBase=document.createElement('canvas');navigationBase.width=navigationBase.height=SIZE;
 const navigationContext=navigationBase.getContext('2d');
-const palette = {meadow:0x8eaa64,deciduous:0x617445,conifer:0x50684a,water:0x4a98b0,field:0xc2aa63,mountain:0x8c9289,hedge:0x6d8b50,wetland:0x7d8960,path:0xbfa77d,deadwood:0x7c825b,flowers:0x9caf69};
+const palette = {meadow:0x8eaa64,clearing:0x869764,deciduous:0x617445,conifer:0x50684a,water:0x4a98b0,field:0xc2aa63,mountain:0x8c9289,hedge:0x6d8b50,wetland:0x7d8960,path:0xbfa77d,deadwood:0x7c825b,flowers:0x9caf69};
 const boxGeometry = new THREE.BoxGeometry(1,1,1);
 const shapes={...treeShapes(),box:boxGeometry,cover:boxGeometry,trunk:new THREE.CylinderGeometry(.5,.6,1,7),branch:new THREE.CylinderGeometry(.4,.5,1,6),cone:new THREE.ConeGeometry(.5,1,9),round:new THREE.SphereGeometry(.5,9,7),rock:new THREE.IcosahedronGeometry(.5,1),water:new THREE.PlaneGeometry(1,1,6,6).rotateX(-Math.PI/2)};
 const rockVertices=shapes.rock.getAttribute('position'),rockColors=[];
@@ -178,6 +178,17 @@ function makeDog(id){
  for(const name of ['head','tail']){const p=form[name],joint=new THREE.Group();joint.position.set(p.x,p.y,p.z);joint.add(formMesh(p.parts));g.add(joint);g.userData[name]=joint;}
  g.scale.setScalar(form.scale);return g;
 }
+const kennelSigns=new Map();let kidsVisual=null,kidsSeconds=0,kidsClock=0;
+function textSign(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#253b2de8';ctx.fillRect(0,0,512,128);ctx.font='bold 54px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff0c1';ctx.fillText(text,256,64,480);const texture=new THREE.CanvasTexture(c),material=new THREE.SpriteMaterial({map:texture,depthTest:true});const sprite=new THREE.Sprite(material);sprite.scale.set(1.05,.26,1);return sprite;}
+function syncKennelNames(){const s=api.getState(),D=window.RevierDogs,list=D.kennels(s),wanted=new Set();for(const [i,k]of list.entries()){const id=s.adventure.dogs.owned[i];if(k.x===null||!id)continue;const key=i+':'+k.x+','+k.z+':'+D.name(s,id);wanted.add(key);if(!kennelSigns.has(key)){const sign=textSign(D.name(s,id));sign.userData.dogName=id;sign.position.set(k.x+.5,.8,k.z+.5);scene.add(sign);kennelSigns.set(key,sign);}}for(const [key,sign]of kennelSigns)if(!wanted.has(key)){sign.material.map.dispose();sign.material.dispose();sign.removeFromParent();kennelSigns.delete(key);}}
+function makeGoblin(){const g=new THREE.Group();g.name='Münzkobold';g.userData.kobold=true;block(g,0,.32,0,.23,.30,.15,0x33704c);block(g,0,.56,0,.22,.21,.19,0xd4b295);block(g,-.14,.58,0,.10,.08,.08,0xd4b295);block(g,.14,.58,0,.10,.08,.08,0xd4b295);block(g,0,.54,-.14,.06,.06,.13,0xe0b291);block(g,0,.46,-.08,.18,.12,.08,0xb97838);for(const x of [-.055,.055])block(g,x,.59,-.103,.035,.035,.018,0x252b30);const hat=new THREE.Mesh(shapes.cone.clone(),mat(0x653f85));hat.position.y=.79;hat.scale.set(.32,.33,.32);g.add(hat);g.userData.legs=[-.07,.07].map(x=>block(g,x,.11,0,.075,.22,.09,0x574332));for(const x of [-.16,.16])block(g,x,.31,0,.08,.28,.08,0x33704c);block(g,.03,.35,.13,.22,.26,.12,0x8c6338);return g;}
+function clearKids(){if(!kidsVisual)return;disposeModel(kidsVisual.goblin);for(const c of kidsVisual.coins)disposeModel(c);kidsVisual=null;}
+function syncKids(seconds=0){const s=api.getState(),K=window.RevierKids;let k=K.state(s);if(!k.enabled){clearKids();kidsSeconds=0;return;}kidsClock+=seconds;
+ if(seconds>0){kidsSeconds+=seconds;if(kidsSeconds>=1){const r=adventureUI.transaction(state=>K.advance(state,1000,position));kidsSeconds=r.ok?kidsSeconds-1:0;if(r.spawned)toast('Ein Münzkobold kommt vorbei! Laufe über seine goldenen Taler.');}}
+ k=K.state(s);let v=k.visit;if(!v){clearKids();return;}if(kidsVisual?.id!==v.id){clearKids();const goblin=makeGoblin();scene.add(goblin);const coins=v.coins.map(c=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.035,20),mat(0xf4c548));mesh.userData.kidsCoin=c.id;mesh.rotation.z=Math.PI/2;scene.add(mesh);return mesh;});kidsVisual={id:v.id,goblin,coins};}
+ const g=kidsVisual.goblin,t=Math.min(1,v.ageMs/18000);g.visible=v.ageMs<18000;g.position.set(v.start.x+(v.end.x-v.start.x)*t,.02,v.start.z+(v.end.z-v.start.z)*t);g.rotation.y=Math.atan2(-(v.end.x-v.start.x),-(v.end.z-v.start.z));g.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(kidsClock*10)*(i?-.4:.4));
+ for(const c of v.coins){const mesh=kidsVisual.coins[c.id];mesh.visible=K.available(v,c);mesh.position.set(c.x,.2+Math.sin(kidsClock*3+c.id)*.025,c.z);mesh.rotation.y=kidsClock*2;if(seconds>0&&mesh.visible&&K.onFoot(s,position)&&Math.hypot(position.x-c.x,position.z-c.z)<=.4){const r=adventureUI.transaction(state=>K.claim(state,v.id,c.id,position));if(r.ok)toast('+1 Reviertaler eingesammelt!');mesh.visible=!r.ok;}}
+}
 function makeFishingVisual(){
  const g=new THREE.Group();g.name='Angel und Pose';
  const bob=new THREE.Group();bob.name='Angelpose';
@@ -229,13 +240,13 @@ function syncResidents(seconds=0){
  }
 }
 function syncDog(seconds=0){
- dogTime+=seconds;syncResidents(seconds);
+ dogTime+=seconds;syncResidents(seconds);syncKennelNames();
  const s=api.getState(),dog=window.RevierDogs.active(s),status=$('expedition-dog-status');
  if(!dog){if(companion)disposeModel(companion);companion=null;dogAgent=null;status.hidden=true;return;}
  if(companion?.userData.pet!==dog.id){if(companion)disposeModel(companion);companion=makeDog(dog.id);companion.userData.role="companion";scene.add(companion);dogAgent=null;}
  if(!dogAgent)dogAgent=window.RevierDogs.createFollower(s,position,yaw);
  const a=adventure.ensure(s);if(dogAgent&&seconds>0)window.RevierDogs.stepFollower(s,dogAgent,position,yaw,seconds,{boat:a.boat.aboard,perched:a.highseat.occupied});
- companion.visible=!!dogAgent;status.hidden=false;status.textContent='🐕 '+dog.name+(a.boat.aboard?' · wartet an Land':a.highseat.occupied?' · wartet am Hochsitz':' · begleitet dich');
+ companion.visible=!!dogAgent;status.hidden=false;status.textContent='🐕 '+window.RevierDogs.name(s,dog.id)+(a.boat.aboard?' · wartet an Land':a.highseat.occupied?' · wartet am Hochsitz':' · begleitet dich');
  if(!dogAgent)return;companion.position.set(dogAgent.x,window.RevierBridges.height(s,dogAgent.x,dogAgent.z),dogAgent.z);companion.rotation.y=dogAgent.yaw;
  for(const leg of companion.userData.legs)leg.rotation.x=dogAgent.moving?Math.sin(dogAgent.phase)*.48*leg.userData.strideSign:0;
  companion.userData.tail.rotation.z=Math.sin(dogTime*7)*.25;companion.userData.head.rotation.y=dogAgent.moving?0:Math.sin(dogTime*.8)*.10;
@@ -569,7 +580,7 @@ function mini() {
 }
 function animate(time) {
  if(!active)return;frame=requestAnimationFrame(animate);
- const dt=Math.min(.05,(time-(lastTime||time))/1000);lastTime=time;
+ const elapsed=Math.max(0,(time-(lastTime||time))/1000),dt=Math.min(.05,elapsed);lastTime=time;
  syncFishing();if(paused()){clearInput();return;}
  const s=api.getState();if(s!==sessionState){close();return;}
  const riding=adventure.ensure(s).quad.aboard,perched=adventure.ensure(s).highseat.occupied;const drive=joystickDrive(yaw,joystick.x,joystick.z,dt,riding||perched?1:ZOOMS[zoomLevel],riding||perched?'turn':joystickMode);yaw=drive.yaw;
@@ -588,7 +599,7 @@ function animate(time) {
  const inCabin=window.RevierCabin.inside(s,position);if(inCabin&&!cabinInside){cabinInside=true;updateCamera();clearInput();window.RevierCabin.open();return;}cabinInside=inCabin;
  if(!chunkOrigin||Math.hypot(position.x-chunkOrigin.x,position.z-chunkOrigin.z)>6)rebuild();
  tick+=dt;if(tick>=.06){const startled=api.tick(tick,{...position,sneaking,running:!sneaking&&keys.has('ShiftLeft'),vehicle:riding?'quad':null});if(startled>0)toast(riding?'Das Quad ist laut: Wild in größerem Umkreis flüchtet. Steige ab, um leise weiterzugehen.':'Wild hat dich bemerkt und flüchtet. Mit Schleichen kommst du vorsichtiger näher.');syncActors();tick=0;}
- updateCamera();syncDog(dt);syncFishing();target=pick();
+ updateCamera();syncDog(dt);syncKids(Math.min(1,elapsed));syncFishing();target=pick();
  showTarget(target,s);
  if(time>toastUntil)$('expedition-toast').textContent='';
  const light=window.RevierWorld.time(s).light;hemi.intensity=.7+light*1.4;sun.intensity=.25+light*2.15;
@@ -613,11 +624,11 @@ function open() {
  for(const g of animalGroups.values())disposeModel(g);animalGroups.clear();
  for(const g of personGroups.values())disposeModel(g);personGroups.clear();
  yaw=quad.aboard?quad.yaw:boat.aboard?boat.yaw:0;pitch=highseat.occupied?-.35:-.08;walkPhase=0;player.userData.legs.forEach(leg=>leg.rotation.x=0);setZoom(0);setSneaking(false);cabinInside=window.RevierCabin.inside(s,position);
- for(const p of residentDogs.values())disposeModel(p.model);residentDogs.clear();oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;dogAgent=null;target=null;showTarget(null,s);lastTime=0;tick=0;clearInput();
+ for(const p of residentDogs.values())disposeModel(p.model);residentDogs.clear();clearKids();kidsSeconds=0;oldFocus=document.activeElement;sessionState=s;chunkOrigin=null;dogAgent=null;target=null;showTarget(null,s);lastTime=0;tick=0;clearInput();
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
  dialog.dataset.previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();active=true;
- resize();rebuild();syncActors();syncFinds();syncBoat();syncQuad();syncActions();updateCamera();syncDog();syncFishing();mini();canvas.focus();
+ resize();rebuild();syncActors();syncFinds();syncBoat();syncQuad();syncActions();updateCamera();syncDog();syncKids();syncFishing();mini();canvas.focus();
  toast(s.animals.length?'Einstieg im aktuellen Kartenausschnitt. Erkunde dein Revier. Richte das Fadenkreuz auf ein Tier und wähle „Ansprechen“.':'Dein Revier hat noch keine Tiere. Gestalte auf der Karte Lebensräume und lasse Spielmonate vergehen.',7000);
  frame=requestAnimationFrame(animate);
 }
@@ -704,7 +715,7 @@ function stickMove(e) {if(e.pointerId!==joystick.pointer)return;const r=stick.ge
 stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)return;joystick.pointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e);});stick.addEventListener('pointermove',stickMove);
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
 document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='KeyC'&&!e.repeat){e.preventDefault();setSneaking(!sneaking);}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button')){if(fishing.state(api.getState()).session)reelFishing();else shoot();}}});
-document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(active){save();api.persist();}}});
+document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{lastTime=0;if(document.hidden){clearInput();if(active){save();api.persist();}}});
 window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,appearance:player.userData.appearanceKey,perched:adventure.ensure(api.getState()).highseat.occupied,hunter:{x:position.x,y:EYE_HEIGHT+groundHeight(),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).highseat.occupied?0:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
 
 window.RevierWildlifeAwareness={startleWildlife,detectionRadius};

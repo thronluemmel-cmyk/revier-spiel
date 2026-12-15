@@ -1,12 +1,12 @@
 /* Real touch/mouse navigation-map checks, including pause, fullscreen and updates. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),base='/revier-spiel/';let release='0.68';
+const root=path.resolve(__dirname,'..'),base='/revier-spiel/';let release='0.69';
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(!pathname.startsWith(base)){res.statusCode=404;res.end();return;}
  let file=path.resolve(root,pathname.slice(base.length)||'index.html');if(!file.startsWith(root+path.sep)){res.statusCode=403;res.end();return;}
  try{
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');let bytes=fs.readFileSync(file);
-  if(['sw.js','index.html','assets/app-update.js'].includes(path.relative(root,file)))bytes=Buffer.from(bytes.toString().replaceAll('0.68',release));
+  if(['sw.js','index.html','assets/app-update.js'].includes(path.relative(root,file)))bytes=Buffer.from(bytes.toString().replaceAll('0.69',release));
   const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(bytes);
  }catch{res.statusCode=404;res.end();}
 });
@@ -59,7 +59,7 @@ const server=http.createServer((req,res)=>{
  await context.setOffline(true);await page.reload();await page.waitForFunction(()=>window.RevierExpedition);await page.locator('#expedition-open').tap();await page.locator('#expedition-map-open').tap();await checkMap();await page.locator('#expedition-map-close').tap();
  console.log('PASS map and return in native fullscreen and after cold offline reload');
  await context.setOffline(false);await page.setViewportSize({width:390,height:844});await page.locator('#expedition-map-open').tap();const updatePosition=(await view()).hunter;
- release='0.68';await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);await page.locator('#update-banner').waitFor({state:'visible'});
+ release='0.70';await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting);await page.locator('#update-banner').waitFor({state:'visible'});
  assert.equal(await page.locator('#update-banner').evaluate(b=>b.parentElement.id),'expedition-map-dialog');
  assert(await page.locator('#expedition-map-close').evaluate(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
  await Promise.all([page.waitForEvent('load'),page.locator('#update-install').tap()]);await page.waitForFunction(()=>document.querySelector('header .edition').textContent.includes('0.68'));

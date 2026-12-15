@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const ROOT=path.resolve(__dirname,'..');let release='0.68',broken=false;
+const ROOT=path.resolve(__dirname,'..');let release='0.69',broken=false;
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(!pathname.startsWith('/revier-spiel/')){res.statusCode=404;res.end();return;}
@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
  if(broken&&relative==='assets/expedition-model.mjs'){res.statusCode=503;res.end();return;}
  try {
   let content=fs.readFileSync(file);const ext=path.extname(file);
-  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.68',release));
+  if(['sw.js','index.html','assets/app-update.js'].includes(relative))content=Buffer.from(content.toString().replaceAll('0.69',release));
   const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
   res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.setHeader('Cache-Control','no-store');res.end(content);
  } catch {res.statusCode=404;res.end();}

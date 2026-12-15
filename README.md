@@ -1,3 +1,17 @@
+# REVIER – Deine Wildnis · Version 0.69
+
+Die Minimap im Baumodus öffnet per Tippen eine bildschirmfüllende Revierübersicht. Ein Kartentipp versetzt den Bauausschnitt; mit ✕ geht es dort weiter. „Jagen gehen · 3D“ ist als Hauptaktion größer dargestellt, direkt darunter steht der speicherbare Kids-Modus.
+
+Im Kids-Modus besucht ein sichtbarer Münzkobold alle fünf aktiven Echtzeit-Spielminuten zu Fuß die Spielfigur und lässt fünf Taler fallen. Darüberlaufen sammelt jede Münze genau einmal ein. Verdeckte Fenster, Menüs, Bauansicht, Fahrzeuge und Hochsitz zählen nicht zur Zeit. Nicht eingesammelte Münzen bleiben bis zum nächsten Koboldbesuch liegen. Pausen und Neustarts erhalten den erreichten Timerstand; es gibt keine Offline-Nachzahlungen.
+
+Alle 16 Arten in **Nester & Eier** zeigen echte, lokal und offline gespeicherte Eierfotos mit Vergrößerung und individuellen Bildnachweisen. Museumspräparate werden ausdrücklich von vollständigen Gelegen unterschieden. [Quellen und Lizenzen](EGG-PHOTO-CREDITS.md).
+
+Gekaufte Hunde lassen sich im Shop benennen (1–24 Zeichen). Der Name steht bei der zugehörigen Hundehütte auf der Baukarte und als Schild in der 3D-Ansicht. Hundenamen, Kids-Modus und Münzfunde sind Teil desselben Spielstands und bleiben bei Export, Import und Updates erhalten.
+
+Neu ausgewählte vorgefertigte Karten enthalten genau ein Viertel der bisherigen Bäume, gerundet auf ganze Bäume. Zwischen verbleibenden Bäumen liegen freie Felder. Waldlichtungen erhalten den Zusammenhang des Waldlebensraums; bestehende gespeicherte Karten werden nicht ausgedünnt.
+
+Prüfung: `npm test`, `npm run test:update69`, `npm run test:dogs`, `npm run test:map-hunting`. Der Funktionstest umfasst Handy, Querformat, Tablet, echte Shop-Eingaben, Speicherausfälle, 3D-Kobold, automatisches Einsammeln, alle 16 Fotos, Offline-Neustart und ein explizit installiertes Update mit Spielstanderhalt.
+
 # REVIER – Deine Wildnis · Version 0.68
 
 REVIER wird über die [Spielseite](https://thronluemmel-cmyk.github.io/revier-spiel/) im Browser gespielt. Der Android-Download wurde entfernt. Bestehende Browser-Spielstände bleiben am selben Ort gespeichert.

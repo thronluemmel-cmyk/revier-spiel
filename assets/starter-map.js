@@ -23,14 +23,18 @@ function layout(){
    else if(r<.16){tile='flowers';tree=null;}
    tiles[i]=tile;trees[i]=tree;
   }
-  cached={tiles,trees};
+  const original=trees.flatMap((id,i)=>id?[i]:[]),groups=Array.from({length:4},()=>[]);
+  for(const i of original)groups[(i%N%2)+2*(Math.floor(i/N)%2)].push(i);
+  const candidates=groups.sort((a,b)=>b.length-a.length)[0].sort((a,b)=>noise(a+937)-noise(b+937)),keep=new Set(candidates.slice(0,Math.round(original.length/4)));
+  for(const i of original)if(!keep.has(i)){tiles[i]='clearing';trees[i]=null;}
+  cached={tiles,trees,originalTrees:original.length};
  }
- return {name:NAME,tiles:[...cached.tiles],trees:[...cached.trees],developed:TARGET,percent:TARGET/AREA*100,month:8,origin:{x:106.3,z:106.3}};
+ return {name:NAME,tiles:[...cached.tiles],trees:[...cached.trees],originalTrees:cached.originalTrees,treeCount:cached.trees.filter(Boolean).length,developed:TARGET,percent:TARGET/AREA*100,month:8,origin:{x:106.3,z:106.3}};
 }
 function isEmpty(s){return !s.tiles.some(t=>t!=='meadow')&&!s.trees.some(Boolean);}
 function preview(canvas){
  const m=layout(),ctx=canvas.getContext('2d'),image=ctx.createImageData(N,N);
- const colors={meadow:0xa7b779,deciduous:0x497746,conifer:0x285443,water:0x5095b8,wetland:0x858252,flowers:0xc0b866,path:0xd6bb91,hedge:0x718a46,field:0xcab16b,deadwood:0x826749};
+ const colors={meadow:0xa7b779,clearing:0x869764,deciduous:0x497746,conifer:0x285443,water:0x5095b8,wetland:0x858252,flowers:0xc0b866,path:0xd6bb91,hedge:0x718a46,field:0xcab16b,deadwood:0x826749};
  for(let i=0;i<AREA;i++){const c=colors[m.tiles[i]];image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}ctx.putImageData(image,0,0);
  ctx.strokeStyle='#fff4c4';ctx.lineWidth=2;ctx.strokeRect(102,102,8,8);
 }

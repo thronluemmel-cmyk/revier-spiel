@@ -26,7 +26,7 @@ const profiles={
  graureiher:{birth:[2,3,4],recruit:.2,loss:.15,arrival:.05}
 };
 for(const kind of Object.keys(profiles))profiles[kind].arrival*=balanceFactor(kind)*extraFactor(kind);
-const isForest=t=>t==='deciduous'||t==='conifer';
+const isForest=t=>t==='deciduous'||t==='conifer'||t==='clearing';
 const isWater=t=>t==='water'||t==='wetland';
 const soft=new Set(['weide','salweide','espe']),mast=new Set(['eiche','traubeneiche','buche']),seeds=new Set(['eiche','traubeneiche','buche','hainbuche','fichte','tanne','kiefer','lärche','douglasie']);
 function invalidate(s){caches.delete(s)}
@@ -45,7 +45,7 @@ function habitat(s){
  }
  function largest(mask){const seen=new Uint8Array(mask.length),q=new Int32Array(mask.length);let best=0;for(let i=0;i<mask.length;i++){if(!mask[i]||seen[i])continue;let start=0,end=1;q[0]=i;seen[i]=1;while(start<end){for(const j of neighbors(q[start++]))if(mask[j]&&!seen[j]){seen[j]=1;q[end++]=j;}}best=Math.max(best,end);}return best*TILE_HA;}
  const n=t=>(counts[t]||0)*TILE_HA;
- const h={counts,treeCounts,forest,water,open,banks,openHa:openCells*TILE_HA,forestHa:n('deciduous')+n('conifer'),waterHa:n('water')+n('wetland'),deciduousHa:n('deciduous'),coniferHa:n('conifer'),hedgeHa:n('hedge'),flowersHa:n('flowers'),fieldHa:n('field'),deadwoodHa:n('deadwood'),wetlandHa:n('wetland'),largestForest:largest(forest),largestWater:largest(water),softBankKm:softBank*.01,woodBankKm:woodBank*.01,mastHa:mastCells*TILE_HA,seedHa:seedCells*TILE_HA,edgeHa:edge*TILE_HA,locations:{},bankSet:new Set(banks),softBankSet:new Set(softBanks)};
+ const h={counts,treeCounts,forest,water,open,banks,openHa:openCells*TILE_HA,forestHa:n('deciduous')+n('conifer')+n('clearing'),waterHa:n('water')+n('wetland'),deciduousHa:n('deciduous'),coniferHa:n('conifer'),hedgeHa:n('hedge'),flowersHa:n('flowers'),fieldHa:n('field'),deadwoodHa:n('deadwood'),wetlandHa:n('wetland'),largestForest:largest(forest),largestWater:largest(water),softBankKm:softBank*.01,woodBankKm:woodBank*.01,mastHa:mastCells*TILE_HA,seedHa:seedCells*TILE_HA,edgeHa:edge*TILE_HA,locations:{},bankSet:new Set(banks),softBankSet:new Set(softBanks)};
  caches.set(s,h);return h;
 }
 function locations(s,kind){const h=habitat(s);if(h.locations[kind])return h.locations[kind];const result=[];
@@ -54,7 +54,7 @@ function locations(s,kind){const h=habitat(s);if(h.locations[kind])return h.loca
  else if(['hare','fasan'].includes(kind))ok=!!h.open[i]||t==='hedge';
  else if(kind==='fox')ok=!!h.open[i]||!!h.forest[i]||t==='hedge';
  else if(kind==='biber')ok=h.water[i]&&h.softBankSet.has(i);
- else ok=byKind[kind].habitat.includes(t);
+ else ok=byKind[kind].habitat.includes(t)||(t==='clearing'&&byKind[kind].habitat.some(t=>t==='deciduous'||t==='conifer'));
  if(ok)result.push(i);
  }h.locations[kind]=result;return result;
 }

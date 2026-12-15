@@ -1,6 +1,6 @@
 /* Source-identified photographs and their individual reuse licenses. */
 window.RevierLearningPhotos = {
-  "checked": "13.12.2026",
+  "checked": "15.12.2026",
   "tracks": {
     "reh": "track-reh",
     "wildschwein": "track-wildschwein",
@@ -925,6 +925,230 @@ window.RevierLearningPhotos = {
         "url": "https://commons.wikimedia.org/wiki/File:Espen-Rotkappe_Leccinum_leucopodium.JPG"
       },
       "taxon": "Leccinum leucopodium"
+    },
+    "egg-stockente": {
+      "file": "Anas platyrhynchos MHNT.ZOO.2010.11.18.6.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Anas_platyrhynchos_MHNT.ZOO.2010.11.18.6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Eggs of mallard Two specimens of the same spawn ; collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/stockente.webp",
+      "caption": "Stockente · Anas platyrhynchos · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_MHNT.ZOO.2010.11.18.6.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-graugans": {
+      "file": "Anser anser MHNT.ZOO.2010.11.14.3.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/d/db/Anser_anser_MHNT.ZOO.2010.11.14.3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Egg of greylag goose Collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/graugans.webp",
+      "caption": "Graugans · Anser anser · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Anser_anser_MHNT.ZOO.2010.11.14.3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-fasan": {
+      "file": "Phasianus colchicus MHNT.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/9/98/Phasianus_colchicus_MHNT.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Egg of Common Pheasant. Collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/fasan.webp",
+      "caption": "Fasan · Phasianus colchicus · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Didier Descouens",
+        "url": "https://commons.wikimedia.org/wiki/File:Phasianus_colchicus_MHNT.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    "egg-rebhuhn": {
+      "file": "Perdix perdix MHNT.ZOO.2010.11.5.10.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Perdix_perdix_MHNT.ZOO.2010.11.5.10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Egg of Perdix perdix Collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/rebhuhn.webp",
+      "caption": "Rebhuhn · Perdix perdix · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Perdix_perdix_MHNT.ZOO.2010.11.5.10.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-ringeltaube": {
+      "file": "Pigeon ramier MHNT.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/1/14/Pigeon_ramier_MHNT.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Egg of Common Wood Pigeon. Collection  Jacques Perrin de Brichambaut\nLocality : Lumigny-Nesles-Ormeaux,  Seine-et-Marne, France",
+      "image": "assets/egg-photos/ringeltaube.webp",
+      "caption": "Ringeltaube · Columba palumbus · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Didier Descouens",
+        "url": "https://commons.wikimedia.org/wiki/File:Pigeon_ramier_MHNT.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-waldschnepfe": {
+      "file": "Scolopax rusticola rusticola MHNT.ZOO.2010.11.116.8.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Scolopax_rusticola_rusticola_MHNT.ZOO.2010.11.116.8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Eggs of Eurasian woodcock Two specimens of the same spawn ; collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/waldschnepfe.webp",
+      "caption": "Waldschnepfe · Scolopax rusticola · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Scolopax_rusticola_rusticola_MHNT.ZOO.2010.11.116.8.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-krickente": {
+      "file": "Anas crecca MHNT.ZOO.2010.11.18.3.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Anas_crecca_MHNT.ZOO.2010.11.18.3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Egg of Eurasian teal Collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/krickente.webp",
+      "caption": "Krickente · Anas crecca · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Anas_crecca_MHNT.ZOO.2010.11.18.3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-reiherente": {
+      "file": "Aythya fuligula MHNT.ZOO.2010.11.20.3.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/6/60/Aythya_fuligula_MHNT.ZOO.2010.11.20.3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Eggs of tufted duck Two specimens of the same spawn ; collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/reiherente.webp",
+      "caption": "Reiherente · Aythya fuligula · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Aythya_fuligula_MHNT.ZOO.2010.11.20.3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-brandgans": {
+      "file": "Tadorna tadorna MHNT.ZOO.2010.11.19.3.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/9/97/Tadorna_tadorna_MHNT.ZOO.2010.11.19.3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Eggs of common shelduck Two specimens of the same spawn ; collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/brandgans.webp",
+      "caption": "Brandgans · Tadorna tadorna · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Tadorna_tadorna_MHNT.ZOO.2010.11.19.3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-kanadagans": {
+      "file": "Branta canadensis MHNT.ZOO.2010.11.13.6.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Branta_canadensis_MHNT.ZOO.2010.11.13.6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Egg of Canada goose Collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/kanadagans.webp",
+      "caption": "Kanadagans · Branta canadensis · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Branta_canadensis_MHNT.ZOO.2010.11.13.6.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-hoeckerschwan": {
+      "file": "Cygnus olor, nests with eggs, Höckerschwan mit Nest.JPG",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/2/23/Cygnus_olor%2C_nests_with_eggs%2C_H%C3%B6ckerschwan_mit_Nest.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "A Mute Swan (Cygnus olor) landing at its nest.",
+      "image": "assets/egg-photos/hoeckerschwan.webp",
+      "caption": "Höckerschwan · Cygnus olor · Nest mit Eiern",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Feel free to use my photos, but please mention me as the author and if you want send me a  message. or (rufre@lenz-nenning.at)",
+        "url": "https://commons.wikimedia.org/wiki/File:Cygnus_olor,_nests_with_eggs,_H%C3%B6ckerschwan_mit_Nest.JPG",
+        "license": "CC BY-SA 3.0 at",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en"
+      }
+    },
+    "egg-blaesshuhn": {
+      "file": "Fulica atra MHNT.ZOO.2010.11.67.11.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/8/89/Fulica_atra_MHNT.ZOO.2010.11.67.11.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Eggs of Eurasian coot Two specimens of the same spawn ; collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/blaesshuhn.webp",
+      "caption": "Blässhuhn · Fulica atra · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Fulica_atra_MHNT.ZOO.2010.11.67.11.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-teichhuhn": {
+      "file": "Teichrallennest mit Eiern SDC13204.JPG",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Teichrallennest_mit_Eiern_SDC13204.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Gelege von Teichrallen, Teichhühnern mit neun Eiern",
+      "image": "assets/egg-photos/teichhuhn.webp",
+      "caption": "Teichhuhn · Gallinula chloropus · Nest mit Eiern",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "De-tek",
+        "url": "https://commons.wikimedia.org/wiki/File:Teichrallennest_mit_Eiern_SDC13204.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    "egg-kiebitz": {
+      "file": "Vanellus vanellus MHNT.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/6/63/Vanellus_vanellus_MHNT.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Egg of Northern Lapwing. Collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/kiebitz.webp",
+      "caption": "Kiebitz · Vanellus vanellus · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Didier Descouens",
+        "url": "https://commons.wikimedia.org/wiki/File:Vanellus_vanellus_MHNT.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    "egg-habicht": {
+      "file": "Accipiter gentilis MHNT.ZOO.2010.11.84.2.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Accipiter_gentilis_MHNT.ZOO.2010.11.84.2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Eggs of northern goshawk Two specimens of the same spawn ; collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/habicht.webp",
+      "caption": "Habicht · Accipiter gentilis · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Accipiter_gentilis_MHNT.ZOO.2010.11.84.2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    "egg-maeusebussard": {
+      "file": "Buteo buteo MHNT.ZOO.2010.11.89.1.jpg",
+      "original": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Buteo_buteo_MHNT.ZOO.2010.11.89.1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "description": "Eggs of common buzzard Two specimens of the same spawn ; collection of Jacques Perrin de Brichambaut.",
+      "image": "assets/egg-photos/maeusebussard.webp",
+      "caption": "Mäusebussard · Buteo buteo · Museumseier",
+      "changes": "Verkleinert auf maximal 1024 Pixel und als WebP komprimiert; vollständiger Bildausschnitt. Bearbeitung unter der angegebenen Originallizenz.",
+      "credit": {
+        "author": "Roger Culos",
+        "url": "https://commons.wikimedia.org/wiki/File:Buteo_buteo_MHNT.ZOO.2010.11.89.1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
     }
   },
   "signs": {
@@ -961,5 +1185,23 @@ window.RevierLearningPhotos = {
     "rotrandigerbaumschwamm": "mushroom-rotrandigerbaumschwamm",
     "striegeligetramete": "mushroom-striegeligetramete",
     "espenrotkappe": "mushroom-espenrotkappe"
+  },
+  "eggs": {
+    "stockente": "egg-stockente",
+    "graugans": "egg-graugans",
+    "fasan": "egg-fasan",
+    "rebhuhn": "egg-rebhuhn",
+    "ringeltaube": "egg-ringeltaube",
+    "waldschnepfe": "egg-waldschnepfe",
+    "krickente": "egg-krickente",
+    "reiherente": "egg-reiherente",
+    "brandgans": "egg-brandgans",
+    "kanadagans": "egg-kanadagans",
+    "hoeckerschwan": "egg-hoeckerschwan",
+    "blaesshuhn": "egg-blaesshuhn",
+    "teichhuhn": "egg-teichhuhn",
+    "kiebitz": "egg-kiebitz",
+    "habicht": "egg-habicht",
+    "maeusebussard": "egg-maeusebussard"
   }
 };

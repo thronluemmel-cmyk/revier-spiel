@@ -2,3 +2,5 @@
 @media(max-width:700px){.dog-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dog-card{padding:9px}.dog-card.dog-selected{padding:8px}.dog-card h4{font-size:16px}.dog-house-card .dog-kennel-symbol{width:130px;height:120px}.dog-house-card{align-items:center}.dog-card button{font-size:11px}}
 
 .dog-homes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}.dog-home{padding:12px;border:1px solid #718665;border-radius:8px}.dog-home h4{margin:0 0 8px}.dog-home button{margin:4px 4px 0 0;min-height:44px}
+
+.dog-card label{display:block;text-align:left;font-size:13px}.dog-card input{width:100%;box-sizing:border-box;min-height:44px;padding:8px;margin:6px 0;border:1px solid #879873;border-radius:6px}
