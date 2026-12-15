@@ -1,4 +1,4 @@
-const VERSION='0.71';
+const VERSION='0.72';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/code-console.js",

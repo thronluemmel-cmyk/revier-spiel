@@ -1,7 +1,7 @@
 /* Optional active-play treasure visits; the shared wallet is the only coin ledger. */
 (root=>{'use strict';const INTERVAL=300000,LIMIT=1e9;
 const integer=n=>Number.isSafeInteger(n)&&n>=0,point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=.2&&p.x<211.8&&p.z>=.2&&p.z<211.8;
-function defaults(a){if(a.kids===undefined)a.kids={version:1,enabled:false,elapsedMs:0,round:0,earned:0,visit:null};return a;}
+function defaults(a,enabled=false){if(a.kids===undefined)a.kids={version:1,enabled:enabled===true,elapsedMs:0,round:0,earned:0,visit:null};return a;}
 function state(s){return defaults(root.RevierAdventure.ensure(s)).kids;}
 function onFoot(s,p){const a=s.adventure;return point(p)&&!a?.boat?.aboard&&!a?.quad?.aboard&&!a?.highseat?.occupied&&root.RevierAdventure.land(s,p.x,p.z);}
 function valid(s){const k=s.adventure?.kids;if(k===undefined)return true;if(!k||k.version!==1||typeof k.enabled!=='boolean'||!integer(k.elapsedMs)||k.elapsedMs>=INTERVAL||!integer(k.round)||k.round>1e8||!integer(k.earned)||k.earned>Math.min(LIMIT,k.round*5))return false;const v=k.visit;return v===null||!!(v&&v.id===k.round&&v.id>0&&integer(v.ageMs)&&v.ageMs<=INTERVAL&&point(v.start)&&point(v.end)&&Array.isArray(v.coins)&&v.coins.length===5&&v.coins.every((c,i)=>c&&c.id===i&&point(c)&&typeof c.taken==='boolean')&&v.coins.filter(c=>c.taken).length<=k.earned);}

@@ -1,3 +1,9 @@
+# REVIER – Deine Wildnis · Version 0.72
+
+Die Konsole hat eine große Schaltfläche „Konsole · Code eingeben“. Antippen fokussiert das Textfeld direkt innerhalb der Berührung, sodass Mobilbrowser ihre Bildschirmtastatur anfordern können. Auch Antippen des Felds oder der freien Konsolenfläche führt zur Eingabe. Eingabemodus und mobile Texteingabe sind ausdrücklich gesetzt.
+
+Der Kids-Modus ist bei einem neuen Browserprofil standardmäßig aus. Die gewählte Einstellung wird sofort im Spielstand und zusätzlich als lokale Browserpräferenz gespeichert. Sie bleibt nach Neustart, Update und auch beim Anlegen eines neuen Reviers erhalten. Ein importierter Spielstand behält seinen enthaltenen Kids-Modus; die lokale Präferenz folgt dieser Einstellung. Fehlgeschlagene Spielstandspeicherung setzt den Schalter zurück.
+
 # REVIER – Deine Wildnis · Version 0.71
 
 Ganz unten auf der Spielseite befindet sich eine Konsole. `Rosebud100` schreibt dem aktuellen Spielstand 100 Taler gut; die positive ganze Zahl steht ohne Leerzeichen direkt hinter `Rosebud`. Groß-/Kleinschreibung spielt keine Rolle. Nur dieser Befehl wird unterstützt. Es gibt keine JavaScript-Auswertung. Nach erfolgreicher Speicherung wird das Eingabefeld geleert; eine bewusste erneute Eingabe kann weitere Taler gutschreiben.
