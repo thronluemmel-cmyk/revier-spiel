@@ -1,4 +1,4 @@
-const VERSION='0.75';
+const VERSION='0.76';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
  "assets/homestead.js",

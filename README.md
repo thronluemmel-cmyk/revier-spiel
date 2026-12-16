@@ -1,3 +1,9 @@
+## Update 0.76 · 16.12.2026
+
+Angeln: 5–120 Sekunden reale Wartezeit und durchschnittlich ein Versuch ohne Biss pro 15 Versuche. Ältere laufende Angelversuche bleiben ladbar und werden auf höchstens zwei Minuten begrenzt. Das 20-Sekunden-Zeitfenster zum Einholen bleibt bestehen.
+
+Hundenamen stehen auf einem Holzschild mit Bodenpfosten seitlich vor der Hundehütte. Holzmaserung und vertiefte, geschnitzte Serifenschrift ersetzen die schwebenden Namensschilder in 3D und auf der Baukarte.
+
 ## Update 0.75 · 16.12.2026
 
 Dreibein korrigiert: Drei breite Fußpunkte am Boden und eine gemeinsame Spitze über der Feuerstelle; von dort hängt die Fischstange senkrecht nach unten. Der große Button „Jagen gehen · 3D“ steht direkt über dem Spielfeld und bleibt beim Scrollen im Bauausschnitt erreichbar. Die Position passt sich auch im Vollbild an.
@@ -79,7 +85,7 @@ Waldklang-Einstellungen werden übernommen.
 Die Angel kostet einmalig 100 Taler. Zu Fuß direkt am Ufer unter Aktionen
 „Angel auswerfen“ wählen. Eine sichtbare Rute, Schnur und Pose erscheinen;
 die Ansicht zeigt die angelnde Figur in Third Person. Jeder Versuch wartet
-zufällig 1 bis 10 echte Minuten. Mit 22 % Wahrscheinlichkeit bleibt der Biss
+zufällig 5 Sekunden bis höchstens 2 echte Minuten. Mit einer Wahrscheinlichkeit von 1/15 bleibt der Biss
 aus; sonst wird eine der zehn Fischarten gleichverteilt ausgewählt. Dies sind
 Spielwahrscheinlichkeiten, keine realen Fangquoten.
 
