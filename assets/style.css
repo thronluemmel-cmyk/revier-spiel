@@ -119,3 +119,11 @@ body.scene-expanded{overflow:hidden}#play-view.expanded{position:fixed;inset:0;z
 #play-view.expanded{grid-template-rows:auto auto minmax(0,1fr)}
 #play-view.expanded .hunt-launch{position:static;background:transparent;padding:0;margin:0}
 #play-view.expanded .hunt-launch #expedition-open{min-height:58px;font-size:18px;padding:8px 12px}
+
+/* 0.77: clear map choices instead of the long tips/notebook panel. */
+.field-panel[hidden],#starter-intro[hidden]{display:none!important}
+.game>#map-start-actions{order:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;margin:12px 0;background:#edf1e5;border:1px solid #b7c39c;border-radius:12px;box-sizing:border-box}
+#map-start-actions button{width:100%;min-width:0;min-height:60px;margin:0;padding:12px;font-size:16px;font-weight:700;white-space:normal;line-height:1.35;touch-action:manipulation}
+#map-start-actions #starter-open{background:#31543e;color:#fff4d3;border:1px solid #cdb579}
+#map-start-actions #reset{background:#f4ecd8;color:#28432f;border:1px solid #789067}
+@media(max-width:520px){.game>#map-start-actions{grid-template-columns:1fr}#map-start-actions button{min-height:56px}}

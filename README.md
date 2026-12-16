@@ -1,3 +1,7 @@
+## Update 0.77 · 16.12.2026
+
+Unter dem Spielfeld stehen dauerhaft zwei große Buttons: „Vorgefertigte Karte laden“ öffnet die Kartenvorschau; „Neue leere Karte starten“ erstellt nach Bestätigung eine neue Karte und sichert das bisherige Revier für die Wiederherstellung. Bei fehlgeschlagener Sicherung oder Speicherung bleibt der aktuelle Stand erhalten. Der lange Bereich „Tipps für dein Revier“ einschließlich Feldnotizbuch ist aus der Oberfläche entfernt.
+
 ## Update 0.76 · 16.12.2026
 
 Angeln: 5–120 Sekunden reale Wartezeit und durchschnittlich ein Versuch ohne Biss pro 15 Versuche. Ältere laufende Angelversuche bleiben ladbar und werden auf höchstens zwei Minuten begrenzt. Das 20-Sekunden-Zeitfenster zum Einholen bleibt bestehen.
