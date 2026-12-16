@@ -1,6 +1,9 @@
-const VERSION='0.78';
+const VERSION='0.79';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/build-inventory.js",
+ "assets/build-inventory-ui.js",
+ "assets/frame-loop.mjs",
  "assets/fish-photos/perch.webp",
  "assets/fish-photos/roach.webp",
  "assets/fish-photos/bream.webp",

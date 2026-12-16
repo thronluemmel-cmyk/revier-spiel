@@ -1,6 +1,6 @@
 {
   "name": "revier-deine-wildnis",
-  "version": "0.78.0",
+  "version": "0.79.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -40,7 +40,8 @@
     "test:update75": "node tests/update75.cjs",
     "test:update74": "node tests/update74.cjs",
     "test:local-save": "node tests/local-save.cjs",
-    "test:update78": "node tests/update78.cjs"
+    "test:update78": "node tests/update78.cjs",
+    "test:update79": "node tests/update79.cjs"
   },
   "devDependencies": {
     "playwright": "1.56.1"

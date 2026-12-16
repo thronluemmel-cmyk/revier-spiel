@@ -1,3 +1,4 @@
+import {createFrameLoop} from './frame-loop.mjs';
 import * as THREE from './vendor/three.module.min.js';
 import {SIZE, move, spawn, personInLine, ZOOMS, EYE_HEIGHT, changeLook, cameraRig, zoomFov, joystickDrive} from './expedition-model.mjs';
 
@@ -37,6 +38,8 @@ dialog.innerHTML = `
   <div class="expedition-map-footer"><p id="expedition-map-location"></p><div class="expedition-map-legend" aria-label="Kartenlegende"><span><i class="map-key-player"></i>Du bist hier</span><span><i class="map-key-cabin"></i>Jagdhütte</span><span><i style="background:#b88a51"></i>Boot</span><span><i style="background:#a5bd62"></i>Quad</span><span><i style="background:#617445"></i>Laubwald</span><span><i style="background:#50684a"></i>Nadelwald</span><span><i style="background:#4a98b0"></i>Wasser</span><span><i style="background:#bfa77d"></i>Wege</span><span><i style="background:#c2aa63"></i>Felder</span><span><i style="background:#8c9289"></i>Felsen</span><span><i style="background:#ddba75"></i>Hochsitz</span><span><i style="background:#e8a65a"></i>Feuerstelle</span><span>Raster: 100 m</span></div></div>
  </dialog>`;
 document.body.append(dialog);
+const recovery=document.createElement('section');recovery.id='expedition-recovery';recovery.hidden=true;recovery.setAttribute('role','status');recovery.innerHTML='<p id="expedition-recovery-text"></p><button id="expedition-retry" type="button">Jagd fortsetzen</button><button id="expedition-recovery-exit" type="button">Zurück zum Revier</button>';dialog.append(recovery);
+
 const canvas = dialog.querySelector('.expedition-scene');
 const mapDialog=$('expedition-map-dialog'),largeMap=$('expedition-map'),mapArea=$('expedition-map-area');
 const navigationBase=document.createElement('canvas');navigationBase.width=navigationBase.height=SIZE;
@@ -81,10 +84,18 @@ let cabinInside=false,companion=null,dogAgent=null,dogTime=0;const residentDogs=
 let active = false, position, yaw = 0, pitch = -.08, zoomLevel = 0, aiming = false, sneaking = false;
 let perspective='first',walkPhase=0;
 try {if(localStorage.getItem('revier-perspective')==='third')perspective='third';}catch{}
-let frame = 0, lastTime = 0, tick = 0, chunkOrigin = null, target = null, miniTime = 0;
+let lastTime = 0, tick = 0, chunkOrigin = null, target = null, miniTime = 0;
 let collisionCells=new Map();const collisionProbe=new THREE.Mesh(boxGeometry);
 let staticHits = [], animalGroups = new Map(), personGroups = new Map();
 let toastUntil = 0, sessionState, oldFocus;
+let contextLost=false,watchdog=null,lastFrameAt=0,lastRenderSize='',pausedRenderAt=0;
+const loop=createFrameLoop({step:animate,onError:(error,{stopped})=>{console.error('Jagdansicht:',error);clearInput();lastTime=0;chunkOrigin=null;target=null;if(stopped)showRecovery('Die Jagdansicht wurde unterbrochen. Du kannst hier fortsetzen.',true);}});
+function showRecovery(text='',retry=false){recovery.hidden=!text;$('expedition-recovery-text').textContent=text;$('expedition-retry').hidden=!retry;}
+function resumeView(){if(!active)return;clearInput();lastTime=0;lastFrameAt=performance.now();resize();if(!document.hidden){loop.resume('hidden');loop.kick();}}
+function retryView(){if(!active||contextLost)return;clearInput();chunkOrigin=null;target=null;lastTime=0;showRecovery();loop.resume('error');resumeView();}
+$('expedition-retry').onclick=retryView;$('expedition-recovery-exit').onclick=()=>close();
+function startFrames(){loop.start();if(document.hidden)loop.pause('hidden');if(contextLost){loop.pause('context');showRecovery('Die Grafik wird wiederhergestellt. Dein Revier bleibt erhalten.');}lastFrameAt=performance.now();clearInterval(watchdog);watchdog=setInterval(()=>{if(active&&!document.hidden&&!contextLost&&!loop.status.pauses.length&&performance.now()-lastFrameAt>3000)resumeView();},1500);}
+
 const keys = new Set(), joystick = {x:0,z:0,pointer:null}, look = {pointer:null,x:0,y:0};
 let joystickMode='turn';
 try {if(localStorage.getItem('revier-joystick-mode')==='strafe')joystickMode='strafe';}catch{}
@@ -255,7 +266,7 @@ function syncDog(seconds=0){
  for(const leg of companion.userData.legs)leg.rotation.x=a.boat.aboard?(leg.position.z>0?1.2:.12):dogAgent.moving?Math.sin(dogAgent.phase)*.48*leg.userData.strideSign:0;
  companion.userData.tail.rotation.z=Math.sin(dogTime*7)*.25;companion.userData.head.rotation.y=dogAgent.moving?0:Math.sin(dogTime*.8)*.10;
 }
-function disposeModel(g) {g.traverse(o=>{if(o.isMesh&&o.geometry!==boxGeometry)o.geometry.dispose();});g.removeFromParent();}
+function disposeModel(g) {g.traverse(o=>{if(o.isMesh&&!Object.values(shapes).includes(o.geometry))o.geometry.dispose();});g.removeFromParent();}
 function init() {
  if(renderer)return;
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});
@@ -266,14 +277,14 @@ function init() {
  terrain=new THREE.Group();scene.add(terrain);player=human(true);scene.add(player);
  findsScene=new THREE.Group();scene.add(findsScene);boatModel=makeBoat();scene.add(boatModel);boatModel.visible=false;quadModel=makeQuad();scene.add(quadModel);quadModel.visible=false;
  miniature=$('expedition-mini').getContext('2d');
- canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();close();api.notify('3D-Grafik wurde vom Gerät unterbrochen. Du kannst den Jagdmodus erneut öffnen.');});
- canvas.addEventListener('webglcontextrestored',()=>{chunkOrigin=null;});
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;loop.pause('context');clearInput();lastTime=0;if(active){save();try{api.persist();}catch{}showRecovery('Die Grafik wird wiederhergestellt. Dein Revier bleibt erhalten.');}});
+ canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;chunkOrigin=null;findsKey='';lastRenderSize='';lastTime=0;showRecovery(loop.status.pauses.includes('error')?'Die Jagdansicht wurde unterbrochen. Du kannst hier fortsetzen.':'',true);loop.resume('context');resumeView();});
  new ResizeObserver(resize).observe(dialog);
 }
 function resize() {
  if(!renderer||!dialog.open)return;
  const w=dialog.clientWidth,h=dialog.clientHeight;if(!w||!h)return;
- renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ const key=w+':'+h+':'+renderer.getPixelRatio();if(key===lastRenderSize)return;lastRenderSize=key;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
 }
 window.addEventListener('reviergraphicschange',()=>{if(renderer){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.RevierGraphics?.profile().ratio||1.5));resize();}});
 function makeBoat(){
@@ -550,8 +561,8 @@ function setZoom(level) {
 }
 function closeActivities(){$('expedition-activities').hidden=true;$('expedition-activities-toggle').setAttribute('aria-expanded','false');}
 function toast(text,ms=5500) {$('expedition-toast').textContent=text;toastUntil=performance.now()+ms;}
-function clearInput() {keys.clear();joystick.x=joystick.z=0;joystick.pointer=null;look.pointer=null;document.querySelector('#expedition-stick span').style.transform='';}
-function paused() {return !$('expedition-activities').hidden||document.hidden||document.querySelector('dialog[open]:not(#expedition)')!==null;}
+function clearInput() {for(const [el,id]of [[$('expedition-stick'),joystick.pointer],[canvas,look.pointer]])if(id!==null&&el.hasPointerCapture?.(id))try{el.releasePointerCapture(id);}catch{}keys.clear();joystick.x=joystick.z=0;joystick.pointer=null;look.pointer=null;document.querySelector('#expedition-stick span').style.transform='';}
+function paused() {return contextLost||loop.status.pauses.includes('error')||!$('expedition-activities').hidden||document.hidden||document.querySelector('dialog[open]:not(#expedition)')!==null;}
 function drawNavigationMap(ctx,size,large=false){
  const s=api.getState(),image=navigationContext.createImageData(SIZE,SIZE);
  for(let i=0;i<s.tiles.length;i++){const c=window.RevierBridges.axis(s,i%SIZE,Math.floor(i/SIZE))?0xbe955f:palette[s.tiles[i]]||palette.meadow;image.data.set([(c>>16)&255,(c>>8)&255,c&255,255],i*4);}
@@ -602,9 +613,9 @@ function mini() {
  $('expedition-position').textContent=`Feld ${Math.floor(position.x)+1} / ${Math.floor(position.z)+1} · ${s.animals.length} Tiere im Revier`;
 }
 function animate(time) {
- if(!active)return;frame=requestAnimationFrame(animate);
+ if(!active)return;lastFrameAt=performance.now();
  const elapsed=Math.max(0,(time-(lastTime||time))/1000),dt=Math.min(.05,elapsed);lastTime=time;
- syncFishing();if(paused()){clearInput();return;}
+ syncFishing();if(paused()){clearInput();if(time-pausedRenderAt>250){renderer.render(scene,camera);pausedRenderAt=time;}return;}
  const s=api.getState();if(s!==sessionState){close();return;}
  const riding=adventure.ensure(s).quad.aboard,mounted=H.active(s),perched=adventure.ensure(s).highseat.occupied;const drive=joystickDrive(yaw,joystick.x,joystick.z,dt,riding||perched?1:ZOOMS[zoomLevel],riding||perched?'turn':joystickMode);yaw=drive.yaw;
  const steering=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);if(riding||perched)yaw+=steering*dt*1.65;let x=riding||perched?0:drive.strafe+steering;
@@ -634,7 +645,7 @@ function save() {
  sessionState.expeditionPosition={x:position.x,z:position.z,yaw};
 }
 function close({discard=false}={}) {
- if(!active)return;if(fishing.state(api.getState()).session)adventureUI.transaction(fishing.cancel);endFishingView();active=false;closeMap();cancelAnimationFrame(frame);clearInput();if(!discard)save();
+ if(!active)return;if(fishing.state(api.getState()).session)adventureUI.transaction(fishing.cancel);endFishingView();active=false;closeMap();loop.stop();clearInterval(watchdog);watchdog=null;showRecovery();clearInput();if(!discard)save();
  const saved=discard||api.persist();if(dialog.open)dialog.close();document.body.style.overflow=dialog.dataset.previousOverflow||'';
  api.focus(position.x,position.z);oldFocus?.focus({preventScroll:true});
  api.notify(saved?'Zurück im Revier. Position und Spielstand gespeichert.':'Zurück im Revier. Speichern nicht möglich; bitte Spielstand exportieren.');
@@ -651,9 +662,9 @@ function open() {
  // Keep this modal in the native fullscreen subtree when the map is expanded.
  (document.fullscreenElement||document.webkitFullscreenElement||document.body).append(dialog);
  dialog.dataset.previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();active=true;
- resize();rebuild();syncActors();syncFinds();syncBoat();syncQuad();syncHomestead();syncActions();updateCamera();syncDog();syncKids();syncFishing();mini();canvas.focus();
+ try{resize();if(!contextLost){rebuild();syncActors();syncFinds();syncBoat();syncQuad();syncHomestead();syncActions();updateCamera();syncDog();syncKids();syncFishing();mini();}canvas.focus();}catch(error){console.error('Jagdstart:',error);chunkOrigin=null;}
  toast(s.animals.length?'Einstieg im aktuellen Kartenausschnitt. Erkunde dein Revier. Richte das Fadenkreuz auf ein Tier und wähle „Ansprechen“.':'Dein Revier hat noch keine Tiere. Gestalte auf der Karte Lebensräume und lasse Spielmonate vergehen.',7000);
- frame=requestAnimationFrame(animate);
+ startFrames();
 }
 // The shoulder camera may see an animal that the hunter's physical sight line cannot reach.
 function physicalCover(hit){
@@ -738,7 +749,10 @@ function stickMove(e) {if(e.pointerId!==joystick.pointer)return;const r=stick.ge
 stick.addEventListener('pointerdown',e=>{if(paused()||joystick.pointer!==null)return;joystick.pointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e);});stick.addEventListener('pointermove',stickMove);
 for(const name of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(name,e=>{if(e.pointerId===joystick.pointer){joystick.pointer=null;joystick.x=joystick.z=0;stick.firstElementChild.style.transform='';}});
 document.addEventListener('keydown',e=>{if(!active||paused()||e.target.matches('input,select,textarea'))return;const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'];if(movement.includes(e.code)){keys.add(e.code);e.preventDefault();}if(e.code==='KeyC'&&!e.repeat){e.preventDefault();setSneaking(!sneaking);}if(e.code==='Space'){e.preventDefault();if(!e.repeat&&!e.target.closest('button')){if(fishing.state(api.getState()).session)reelFishing();else shoot();}}});
-document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{lastTime=0;if(document.hidden){clearInput();if(active){save();api.persist();}}});
-window.RevierExpedition={open,close,save,get active(){return active;},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,appearance:player.userData.appearanceKey,dog:companion?.visible?{x:companion.position.x,y:companion.position.y,z:companion.position.z,yaw:companion.rotation.y,scale:companion.scale.x}:null,mount:H.active(api.getState())?.id??null,perched:adventure.ensure(api.getState()).highseat.occupied,hunter:{x:position.x,y:EYE_HEIGHT+groundHeight(),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).highseat.occupied?0:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
+document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',clearInput);
+function suspendView(){if(!active)return;loop.pause('hidden');clearInput();lastTime=0;save();try{api.persist();}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendView();else resumeView();});window.addEventListener('pagehide',suspendView);window.addEventListener('pageshow',resumeView);window.addEventListener('focus',resumeView);
+
+window.RevierExpedition={open,close,save,get active(){return active;},get health(){return {...loop.status,contextLost,paused:active&&paused(),geometries:renderer?.info.memory.geometries};},get view(){return camera&&{x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,zoom:ZOOMS[zoomLevel],sneaking,perspective,avatarVisible:player.visible,appearance:player.userData.appearanceKey,dog:companion?.visible?{x:companion.position.x,y:companion.position.y,z:companion.position.z,yaw:companion.rotation.y,scale:companion.scale.x}:null,mount:H.active(api.getState())?.id??null,perched:adventure.ensure(api.getState()).highseat.occupied,hunter:{x:position.x,y:EYE_HEIGHT+groundHeight(),z:position.z,yaw,pitch},speed:adventure.ensure(api.getState()).highseat.occupied?0:adventure.ensure(api.getState()).boat.aboard?.9:movementSpeed({sneaking,zoomed:aiming,running:keys.has('ShiftLeft'),vehicle:adventure.ensure(api.getState()).quad.aboard?'quad':null})};}};
 
 window.RevierWildlifeAwareness={startleWildlife,detectionRadius};

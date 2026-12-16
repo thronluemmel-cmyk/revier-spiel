@@ -8,7 +8,7 @@ function update(){
  if(!api)return;const s=api.getState(),d=D.state(s),k=d.kennel,placing=root.RevierAdventureUI.placing==='kennel',b=$('kennel-map'),tool=$('kennel-build');
  const pending=D.pending(s),label=pending>=0?'Hundehütte '+(pending+1)+' aufstellen':'Hundehütten verwalten';
  if(b){b.hidden=!k.owned;b.innerHTML=Art.kennelSVG()+'<span>'+(placing?'Hundehütte setzen abbrechen':label)+'</span>';}
- if(tool){tool.hidden=!k.owned;tool.title=label+' · höchstens 30 Spielmeter von der Jagdhütte';tool.setAttribute('aria-label',label);tool.setAttribute('aria-pressed',String(placing));tool.classList.toggle('active',placing);}
+ if(tool){tool.hidden=!k.owned||pending<0||!s.cabin;tool.title=label+' · höchstens 30 Spielmeter von der Jagdhütte';tool.setAttribute('aria-label',label);tool.setAttribute('aria-pressed',String(placing));tool.classList.toggle('active',placing);}
 }
 function renderShop(container){
  if(!api||!container)return;const s=api.getState(),a=root.RevierAdventure.ensure(s),d=D.state(s),list=D.kennels(s),next=list[d.owned.length],canBuy=!!s.cabin&&!!next&&next.x!==null;
@@ -22,8 +22,7 @@ function renderShop(container){
  const stay=$('dog-stay');if(stay)stay.onclick=()=>message(root.RevierAdventureUI.transaction(s=>D.select(s,null)),'Dein Hund bleibt bei seiner eigenen Hundehütte.');
 }
 function init(options){
- api=options;const tool=document.createElement('button');tool.id='kennel-build';tool.type='button';tool.hidden=true;tool.innerHTML='<span class="tool-art art-kennel" aria-hidden="true">'+Art.kennelSVG()+'</span>Hundehütte';$('tools').append(tool);
- for(const b of [tool,$('kennel-map')])b.onclick=()=>{if(root.RevierAdventureUI.placing==='kennel')root.RevierAdventureUI.cancelPlacement();else if(D.pending(api.getState())>=0)beginPlacement(D.pending(api.getState()));else openShop();};update();
+ api=options;$('kennel-map').onclick=()=>{if(root.RevierAdventureUI.placing==='kennel')root.RevierAdventureUI.cancelPlacement();else if(D.pending(api.getState())>=0)beginPlacement(D.pending(api.getState()));else openShop();};update();
 }
 root.RevierDogsUI={init,update,renderShop,openShop};
 })(typeof window==='undefined'?globalThis:window);

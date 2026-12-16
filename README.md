@@ -1,3 +1,13 @@
+## Update 0.79 · 16.12.2026
+
+- Das Dreibein hat ein eigenes Vorschaubild mit drei Bodenfüßen, gemeinsamer Spitze und hängendem Fisch. Sein Angebot steht direkt unter der Feuerstelle statt bei den Reittieren. Preis 50 Taler, Einmalkauf, Besitzstatus und Kochen bleiben erhalten.
+- Gekaufte, noch aufstellbare Objekte erscheinen mit Bild und Namen im seitlichen Baumenü: Hundehütte, Hochsitz, Reitstall, Feuerstelle, Boot und Quad. Mehrere ausstehende Hütten/Feuerstellen werden gezählt und nacheinander platziert. Nicht gekaufte oder vollständig aufgestellte Angebote sind ausgeblendet. Abbruch, ungültiger Bauplatz oder fehlgeschlagene Speicherung verlieren keine Exemplare. Hundehütten erscheinen erst mit vorhandener Jagdhütte. Die bisherigen Verwaltungsfunktionen bleiben erreichbar.
+- Die Jagdansicht besitzt eine einzelne, kontrolliert wiederaufnehmbare Animationsschleife. Hintergrund-/Vordergrundwechsel setzen Zeitbasis und Touch-Eingaben zurück; ein stecken gebliebener Bildaufruf wird erneut angefordert. Grafik-Kontextverlust pausiert die bestehende Jagdsitzung und setzt sie nach Wiederherstellung ohne Umweg über die Baukarte fort. Einzelne Bildfehler werden abgefangen; wiederholte Fehler bieten „Jagd fortsetzen“ und einen weiterhin erreichbaren Rückweg. Position und Besitz bleiben erhalten. Gemeinsame 3D-Grundformen werden beim Entfernen einzelner Modelle nicht mehr mit freigegeben; unveränderte Bildschirmgrößen lösen keine erneute Zeichenpuffer-Zuweisung aus.
+
+Prüfung: 156 Modelltests; Browserprüfungen für Shopbild/Reihenfolge, tatsächliche Platzierung aller sechs Objektarten, Mehrfachbestände, ungültige Bauplätze, Abbruch, Schreibfehler, reale Grafik-Kontextunterbrechung/-wiederherstellung, vorübergehende und anhaltende Bildfehler, simulierte Seiten-Lebenszykluswechsel, Tablet-Drehungen, Touch-Abbruch, wiederholte Jagdeinstiege, Offline-Neustart und manuellen Updatewechsel mit Datenerhalt. Dichte Waldszene über 40 Sekunden ohne Stillstand geprüft und GPU-Geometriebestand bei wiederholtem Öffnen kontrolliert. Bestehende Angelabläufe separat geprüft.
+
+Die genaue Ursache des vom Nutzer beobachteten Tablet-Hängers bleibt ohne Reproduktion am betroffenen Gerät unbestätigt. Die geprüften Wiederaufnahme- und Grafikfehler sind abgesichert; eine vollständige Behebung aller gerätespezifischen Hänger wird nicht behauptet.
+
 ## Update 0.78 · 16.12.2026
 
 - Zehn echte, artspezifische Fischfotos in Fangmeldung und Fangbuch, lokal/offline verfügbar. Bildnachweise sind eingeklappt abrufbar; Quelldateien und Nutzungslizenzen stehen in `assets/fish-photos/credits.json`. Der Wartehinweis lautet nur noch: „Hab Geduld. Wenn die Pose untergeht, tippe auf den Angler.“ Angelzeiten und Fangregeln bleiben erhalten.
