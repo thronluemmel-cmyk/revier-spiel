@@ -1,6 +1,17 @@
-const VERSION='0.77';
+const VERSION='0.78';
 const CACHE='revier-shell-'+VERSION;
 const FILES=[
+ "assets/fish-photos/perch.webp",
+ "assets/fish-photos/roach.webp",
+ "assets/fish-photos/bream.webp",
+ "assets/fish-photos/carp.webp",
+ "assets/fish-photos/pike.webp",
+ "assets/fish-photos/zander.webp",
+ "assets/fish-photos/tench.webp",
+ "assets/fish-photos/rudd.webp",
+ "assets/fish-photos/eel.webp",
+ "assets/fish-photos/trout.webp",
+ "assets/fish-photos/credits.json",
  "assets/homestead.js",
  "assets/homestead-art.js",
  "assets/homestead-ui.js",

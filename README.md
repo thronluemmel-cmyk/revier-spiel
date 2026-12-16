@@ -1,3 +1,14 @@
+## Update 0.78 · 16.12.2026
+
+- Zehn echte, artspezifische Fischfotos in Fangmeldung und Fangbuch, lokal/offline verfügbar. Bildnachweise sind eingeklappt abrufbar; Quelldateien und Nutzungslizenzen stehen in `assets/fish-photos/credits.json`. Der Wartehinweis lautet nur noch: „Hab Geduld. Wenn die Pose untergeht, tippe auf den Angler.“ Angelzeiten und Fangregeln bleiben erhalten.
+- Eigenständige Gebäude: Reitstall mit rotem Scheunendach, Fachwerkdetails, Koppel und sichtbarem Shopbild; kleine Hundehütten mit gewölbtem Dach und den bisherigen geschnitzten Namensschildern. Karte, Shop und 3D zeigen dieselben Gebäudetypen.
+- Koppelzaun mit Kollision und dauerhaft nach innen offenem Tor. Zu Fuß und beim Reiten führt der Weg durch die Toröffnung. Auf-/Absteigen und Rückgabe bieten keinen Weg durch den Zaun.
+- Stallbau und Erweiterungen räumen Bäume, Totholz und Berg-/Felsfelder samt zugehörigen Daten. Wege, Gewässer, Hütten und aufgestellte Gegenstände blockieren den Bau. Vollständige Prüfung vor Räumung/Kauf; fehlgeschlagene Speicherung stellt Gelände, Totholzdaten, Besitz und Geld wieder her.
+- Pferd, Wildschwein und neuer Bär mit Sattel: je 100 Taler und jede Art einmal. Untergebrachte Tiere sind gleichzeitig auf der Koppel sichtbar. Wildschwein mit langem Rüssel, Borsten, spitzen Ohren und Hauern; Bär mit rundem Kopf, runden Ohren und breiten Pfoten.
+- Zwei Tiere teilen sich die Grundkoppel. Ab dem dritten kommt jeweils ein schmales seitliches Feld hinzu. Alte größere Koppeln und bereits bezahlte Mehrfachkäufe bleiben erhalten; spätere Erweiterungen sind auch dort linear. Reiten, Abstellen und Rückkehr bleiben gespeichert.
+
+Prüfung: 152 Modelltests; Browserprüfungen für Shop/Käufe, Speicherfehler, Bär-Reiten/Absteigen, drei sichtbare 3D-Tiere, Handy-/Tablet-Ansichten, echte Angelversuche, Fischbilder/Bildnachweise, Holzschilder, Offline-Neustart und manuellen Updatewechsel mit Datenerhalt. Kein Test auf echter Fire-Kids-Hardware.
+
 ## Update 0.77 · 16.12.2026
 
 Unter dem Spielfeld stehen dauerhaft zwei große Buttons: „Vorgefertigte Karte laden“ öffnet die Kartenvorschau; „Neue leere Karte starten“ erstellt nach Bestätigung eine neue Karte und sichert das bisherige Revier für die Wiederherstellung. Bei fehlgeschlagener Sicherung oder Speicherung bleibt der aktuelle Stand erhalten. Der lange Bereich „Tipps für dein Revier“ einschließlich Feldnotizbuch ist aus der Oberfläche entfernt.

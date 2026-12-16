@@ -1,0 +1,92 @@
+[
+  {
+    "id": "perch",
+    "file": "Perca_fluviatilis_-_Perche_commune_-_European_perch_(cropped).jpg",
+    "author": "Gilles San Martin",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Perca_fluviatilis_-_Perche_commune_-_European_perch_(cropped).jpg",
+    "description": "Perca fluviatilis - Perche commune - European perch"
+  },
+  {
+    "id": "roach",
+    "file": "Rutilus_rutilus_by_Algirdas_cropped.jpg",
+    "author": "Scardinius_erythropthalmus1_resize.jpg: Original uploader was Algirdas at lt.wikipedia\nderivative work: George Chernilevsky talk",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Rutilus_rutilus_by_Algirdas_cropped.jpg",
+    "description": "Common roach Rutilus rutilus. Original photo by user Algirdas"
+  },
+  {
+    "id": "bream",
+    "file": "Carp_bream1.jpg",
+    "author": "Микова Наталия",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Carp_bream1.jpg",
+    "description": "Лещ - Carp bream"
+  },
+  {
+    "id": "carp",
+    "file": "Cyprinus_carpio_2008_G1_(cropped).jpg",
+    "author": "George Chernilevsky",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cyprinus_carpio_2008_G1_(cropped).jpg",
+    "description": "Common carp or European carp (Cyprinus carpio)"
+  },
+  {
+    "id": "pike",
+    "file": "Esox_lucius_ZOO_1.jpg",
+    "author": "Jik jik",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Esox_lucius_ZOO_1.jpg",
+    "description": "Pike in ZOO Plzeň"
+  },
+  {
+    "id": "zander",
+    "file": "Sander_lucioperca_1.jpg",
+    "author": "eLNuko",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Sander_lucioperca_1.jpg",
+    "description": "Zander (Stizostedion lucioperca), caught in Cyprus on March 17, 2007"
+  },
+  {
+    "id": "tench",
+    "file": "Tinca_tinca_Natural_History_Museum_University_of_Pisa.jpg",
+    "author": "\nMattia Nocciola",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tinca_tinca_Natural_History_Museum_University_of_Pisa.jpg",
+    "description": "Tench, Tinca tinca (Linnaeus, 1758), Natural History Museum University of Pisa"
+  },
+  {
+    "id": "rudd",
+    "file": "Scardinius_erythropthalmus_2009_G1.jpg",
+    "author": "George Chernilevsky",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Scardinius_erythropthalmus_2009_G1.jpg",
+    "description": "The Common Rudd (Scardinius erythrophthalmus). Ukraine, the fish from the Southern Bug river."
+  },
+  {
+    "id": "eel",
+    "file": "Anguilla_anguilla.jpg",
+    "author": "GerardM",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Anguilla_anguilla.jpg",
+    "description": "European eel (Anguilla anguilla) from nl wikipedia"
+  },
+  {
+    "id": "trout",
+    "file": "Close_up_of_rainbow_trout_fish_underwater_oncorhynchus_mykiss.jpg",
+    "author": "Engbretson Eric, U.S. Fish and Wildlife Service",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Close_up_of_rainbow_trout_fish_underwater_oncorhynchus_mykiss.jpg",
+    "description": "\nImage title: Close up of rainbow trout fish underwater oncorhynchus mykiss\nImage from Public domain images website, http://www.public-domain-image.com/full-image/fauna-animals-public-domain-images-pictures/fishes-public-domain-images-pictures/trout-fishes-pictures/close-up-of-rainbow-trout-fish-underwater-oncorhynchus-mykiss.jpg.html"
+  }
+]
