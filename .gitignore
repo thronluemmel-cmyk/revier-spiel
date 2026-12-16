@@ -7,3 +7,5 @@ test-results/
 *.apk.idsig
 signing-private/
 __pycache__/
+
+node_modules

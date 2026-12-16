@@ -22,7 +22,7 @@ function ready(s,id){const d=s.adventure?.dogs,k=id===undefined?d?.kennel:home(s
 function pending(s){return kennels(s).findIndex(k=>k.x===null);}
 function conflicts(s,x,z){return kennels(s).some(k=>k.x!==null&&x===k.x&&(z===k.z||z===k.z+1));}
 function site(s,x,z,index=0){
- const c=s.cabin;if(!c||!Number.isInteger(x)||!Number.isInteger(z)||x<0||x>=N||z<0||z>=N-1||Math.hypot(x-c.x,z-c.z)>RADIUS)return false;
+ const c=s.cabin;if(root.RevierHomestead?.contains(s,x,z)||!c||!Number.isInteger(x)||!Number.isInteger(z)||x<0||x>=N||z<0||z>=N-1||Math.hypot(x-c.x,z-c.z)>RADIUS)return false;
  const h=s.adventure?.highseat,q=s.adventure?.quad,fires=s.adventure?.workshop?.campfires||[];
  for(const row of [z,z+1]){
   if(!BARE.includes(s.tiles[row*N+x])||(root.RevierBridges?.height(s,x+.5,row+.5)||0)>.01)return false;

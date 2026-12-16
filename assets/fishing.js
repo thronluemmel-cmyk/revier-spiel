@@ -18,7 +18,7 @@ const sources=['https://www.dafv.de/service/zahlen-und-fakten-rund-um-das-angeln
 function defaults(a){if(a.fishing===undefined)a.fishing={version:1,rod:false,attempts:0,escaped:0,caught:Object.fromEntries(species.map(f=>[f.id,0])),session:null};return a;}
 function state(s){return defaults(root.RevierAdventure.ensure(s)).fishing;}
 function water(s,x,z){return Number.isFinite(x)&&Number.isFinite(z)&&x>=0&&z>=0&&x<N&&z<N&&(root.RevierBridges?.water(s,Math.floor(x),Math.floor(z))??s.tiles[Math.floor(z)*N+Math.floor(x)]==='water')&&!(root.RevierBridges?.axis(s,Math.floor(x),Math.floor(z)));}
-function onFoot(s,p){const a=s.adventure;if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||a?.boat?.aboard||a?.quad?.aboard||a?.highseat?.occupied)return false;return root.RevierAdventure.land(s,p.x,p.z)&&!(root.RevierBridges?.height(s,p.x,p.z)>.02);}
+function onFoot(s,p){const a=s.adventure;if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||a?.boat?.aboard||a?.quad?.aboard||a?.highseat?.occupied||a?.homestead?.active)return false;return root.RevierAdventure.land(s,p.x,p.z)&&!(root.RevierBridges?.height(s,p.x,p.z)>.02);}
 function spot(s,p,yaw=0){
  if(!onFoot(s,p))return null;const tx=Math.floor(p.x),tz=Math.floor(p.z),choices=[];
  for(const [dx,dz]of [[-1,0],[1,0],[0,-1],[0,1]]){const x=tx+dx,z=tz+dz;if(!water(s,x+.5,z+.5))continue;

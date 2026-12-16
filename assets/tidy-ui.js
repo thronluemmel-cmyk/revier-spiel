@@ -1,0 +1,5 @@
+/* One closed settings drawer; wildlife stays visible, explanations stay optional. */
+(()=>{'use strict';const drawer=document.createElement('details');drawer.id='game-settings';const summary=document.createElement('summary');summary.textContent='Einstellungen';drawer.append(summary);for(const node of [document.querySelector('.simulation-panel'),document.querySelector('.settings-panel'),document.querySelector('.code-console')])if(node)drawer.append(node);document.querySelector('.sponsor').after(drawer);
+const bar=document.querySelector('.wildlife-bar'),description=document.createElement('details');description.id='wildlife-description';description.innerHTML='<summary>Beschreibung &amp; Hinweise</summary>';let node=document.getElementById('animals').nextElementSibling;while(node){const next=node.nextElementSibling;description.append(node);node=next;}bar.append(description);for(const e of document.querySelectorAll('.game>.hunting-info,.game>.hint'))description.append(e);
+const report=document.querySelector('.revier-report');if(report){report.hidden=true;report.setAttribute('aria-hidden','true');}
+})();

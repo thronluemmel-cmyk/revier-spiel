@@ -1,3 +1,13 @@
+## Update 0.74 · 16.12.2026
+
+- Lokales Speichern prüft Gültigkeit und exaktes Zurücklesen; Speicherort und bestätigte Zeit werden angezeigt. Ein nicht ladbarer vorhandener Stand wird vor Überschreiben geschützt und kann als Rohdaten exportiert werden. Die 3D-Ansicht übernimmt gespeicherte Position und Blickrichtung. Das Verhalten auf echter Amazon-Fire-Kids-Hardware wurde nicht nachgewiesen.
+- Reitstall mit Reitplatz: 250 Taler. Pferd und Wildschwein mit Sattel: je 100 Taler. Jedes zusätzliche Tier verdoppelt die Platzfläche; beanspruchte Bäume werden entfernt. Gebäude und Gewässer blockieren Erweiterungen, ohne abbuchen zu lassen. Reiten, Abstellen, Wiederaufsteigen und Rückkehr in den Reitplatz sind gespeichert.
+- Gemeinsamer Fischvorrat neben Holz/Talern, unabhängig von der Art. Wiederverwendbares Dreibein für 50 Taler über einer Feuerstelle; ein Fisch wird nach einer Spielstunde zu 50 Talern. Bestand und laufender Bratvorgang überstehen Laden und Updates; keine doppelte Auszahlung.
+- Begleithund fährt im Boot mit und folgt nach dem Aussteigen wieder. Der Kobold legt bei gleichem Besuchszeitraum die dreifache Strecke zurück und bewegt sich damit dreimal so schnell. Fischotter und Biber haben neue, unterscheidbare Modelle und Kartengrafiken.
+- Simulation, Spielmodus und Konsole liegen ganz unten in den zunächst geschlossenen Einstellungen. Nur vorhandene Wildtierarten werden direkt angezeigt; Beschreibungen sind eingeklappt. Revierbericht, Erkunden- und Spurensuche-Buttons im Baumodus sind ausgeblendet.
+
+Die wöchentliche Prüfung der gesammelten offenen Wünsche ist für Samstag, 11:00 Uhr (Europe/Berlin), eingerichtet. Neue Ideen werden gesammelt; nach bestandenen Prüfungen wird bei offenen Änderungen veröffentlicht. Erledigte Ideen werden versioniert archiviert.
+
 # REVIER – Deine Wildnis · Version 0.73
 
 Direkt unter „Jagen gehen · 3D“ stehen gut antippbare „Speichern“- und „Laden“-Buttons. Sie sind größer als die normalen Schaltflächen und kleiner als die Hauptaktion. Eine Statuszeile bestätigt erfolgreiches Speichern oder Laden und zeigt Speicherfehler an.
