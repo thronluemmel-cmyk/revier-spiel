@@ -29,5 +29,14 @@ if(horse||boar){c.fillStyle='#345e58';c.fillRect(-18,horse?-77:-52,33,12);c.fill
 c.restore();return true;}
 function svg(kind){const horse=kind==='horse';return `<svg viewBox="0 0 220 140" aria-hidden="true"><ellipse cx="106" cy="124" rx="85" ry="8" fill="#23372822"/><g fill="${horse?'#9b6240':'#514638'}" stroke="#342d25" stroke-width="3"><path d="M59 85L55 120H68L76 85M131 85L137 120H150L145 81"/><ellipse cx="106" cy="74" rx="62" ry="29"/><path d="M143 81L150 ${horse?27:51}L175 ${horse?27:47}L180 61L200 64L199 81L174 82Z"/><path d="M154 ${horse?28:51}L157 ${horse?10:34}L168 ${horse?27:49}"/><circle cx="177" cy="62" r="3" fill="#18241e"/></g><path d="M78 49H132V68H78Z" fill="#375f57"/><path d="M83 47Q102 36 127 48L128 56H83Z" fill="#63432d"/><path d="M112 64V97H123V78" fill="none" stroke="#bca779" stroke-width="4"/></svg>`;}
 function drawMap(c,s,viewX,viewZ,size){const H=root.RevierHomestead,h=H.state(s),b=H.footprint(s);if(h.stable.x===null)return;c.save();const x=(b.x-viewX)*size,z=(b.z-viewZ)*size;c.fillStyle='#b8a77a';c.fillRect(x,z+2*size,b.w*size,b.d*size);c.strokeStyle='#746044';c.lineWidth=Math.max(2,size*.035);c.strokeRect(x,z+2*size,b.w*size,b.d*size);c.fillStyle='#86603f';c.fillRect(x,z,4*size,2*size);c.fillStyle='#395846';c.beginPath();c.moveTo(x-.15*size,z+.3*size);c.lineTo(x+2*size,z-.5*size);c.lineTo(x+4.15*size,z+.3*size);c.lineTo(x+4.15*size,z+size);c.lineTo(x-.15*size,z+size);c.fill();c.fillStyle='#322e25';c.fillRect(x+1.5*size,z+size,size,size);c.font='bold '+Math.max(10,size*.18)+'px system-ui';c.fillStyle='#fff0c8';c.textAlign='center';c.fillText('Reitstall',x+2*size,z+.7*size);for(const m of h.mounts)drawAnimal(c,m.type,(m.x-viewX)*size,(m.z-viewZ)*size,size*.85,m.yaw>0);c.restore();}
-root.RevierHomesteadArt={form,drawAnimal,svg,drawMap};
+function tripod(cooking=false){
+ const apex={x:0,y:1.25,z:0},parts=[];
+ const pole=(from,to,role,color,width)=>{const dx=to.x-from.x,dy=to.y-from.y,dz=to.z-from.z,length=Math.hypot(dx,dy,dz);return {shape:'branch',role,from,to,color,x:(from.x+to.x)/2,y:(from.y+to.y)/2,z:(from.z+to.z)/2,w:width,h:length,d:width,rx:Math.atan2(dz,dy),rz:-Math.asin(dx/length)};};
+ for(let i=0;i<3;i++){const angle=i*Math.PI*2/3;parts.push(pole({x:Math.sin(angle)*.55,y:.02,z:Math.cos(angle)*.55},apex,'leg',0x493d31,.055));}
+ parts.push({shape:'round',role:'joint',color:0x796f58,x:0,y:1.24,z:0,w:.11,h:.075,d:.11});
+ parts.push(pole({x:0,y:.48,z:0},apex,'hanger',0xa99f8b,.018));
+ if(cooking)parts.push({shape:'round',role:'fish',color:0xb8a66a,x:0,y:.43,z:0,w:.33,h:.12,d:.095},{shape:'cone',role:'tail',color:0x9b7c42,x:.2,y:.43,z:0,w:.13,h:.13,d:.045,rz:Math.PI/2});
+ return {parts,apex};
+}
+root.RevierHomesteadArt={form,tripod,drawAnimal,svg,drawMap};
 })(typeof window==='undefined'?globalThis:window);

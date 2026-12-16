@@ -1,3 +1,7 @@
+## Update 0.75 · 16.12.2026
+
+Dreibein korrigiert: Drei breite Fußpunkte am Boden und eine gemeinsame Spitze über der Feuerstelle; von dort hängt die Fischstange senkrecht nach unten. Der große Button „Jagen gehen · 3D“ steht direkt über dem Spielfeld und bleibt beim Scrollen im Bauausschnitt erreichbar. Die Position passt sich auch im Vollbild an.
+
 ## Update 0.74 · 16.12.2026
 
 - Lokales Speichern prüft Gültigkeit und exaktes Zurücklesen; Speicherort und bestätigte Zeit werden angezeigt. Ein nicht ladbarer vorhandener Stand wird vor Überschreiben geschützt und kann als Rohdaten exportiert werden. Die 3D-Ansicht übernimmt gespeicherte Position und Blickrichtung. Das Verhalten auf echter Amazon-Fire-Kids-Hardware wurde nicht nachgewiesen.
