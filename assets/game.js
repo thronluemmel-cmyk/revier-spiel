@@ -4,6 +4,7 @@ const EXTRA=[['rotwild','Rothirsch',4,['deciduous','meadow'],0,0],['damwild','Da
 const armory=window.RevierArmory,forest=window.RevierForest,life=window.RevierSeasons,world=window.RevierWorld,study=window.RevierFieldStudy,eco=window.RevierEcology,trees=window.RevierTrees,visitors=window.RevierVisitors,hunt=window.RevierHunting;let selectedTrees={deciduous:'eiche',conifer:'fichte'};let hunting=false,aim=null;
 const rewards=window.RevierRewards,starter=window.RevierStarter,STARTER_BACKUP='revier-before-starter-v1';
 const cabin=window.RevierCabin,adventure=window.RevierAdventure;
+const profiles=window.RevierProfiles,TRANSFER_BACKUP='revier-before-transfer-v1';
 const EXTRA_BY_ID=Object.fromEntries(EXTRA.map(a=>[a[0],a]));
 const TYPES=[['meadow','🌾','Wiese','#a9c878'],['clearing','🌿','Waldlichtung','#869764'],['deciduous','🌳','Laubwald','#4b9158'],['conifer','🌲','Nadelwald','#326e4b'],['water','💧','Wasser','#4c9dca'],['field','🌱','Acker','#d2b46b'],['mountain','⛰️','Berg','#92938b'],['hedge','🌿','Hecke','#69965a'],['wetland','🪷','Feuchtgebiet','#76a895'],['path','🟫','Waldweg','#b59b72'],['deadwood','🪵','Totholz','#907a58'],['flowers','🌼','Blumenwiese','#b1cb76']];
 const byId=Object.fromEntries(TYPES.map(t=>[t[0],t]));const $=id=>document.getElementById(id);let tool='deciduous',state,painting=false,migrationRemoved=0,balanceAdjusted=false;const zoom=4;let viewX=71,viewY=85,pan=false,panStart=null,dirty=false,inspect=false;let learning=true;try{learning=localStorage.getItem('revier-learning-v04')!=='off'}catch{}
@@ -15,8 +16,35 @@ function migrate(s){
  }if(s&&s.version===2&&Array.isArray(s.tiles)){s={...s,version:3,trees:s.tiles.map(t=>t==='deciduous'?'eiche':t==='conifer'?'fichte':null),animals:[],nextAnimalId:1,harvest:eco.empty(),growthCredit:eco.empty()};}if(s&&s.version===3){s={...s,version:4,birthCredit:eco.empty(),lossCredit:eco.empty(),growthCredit:eco.empty()};if(valid(s)){migrationRemoved=eco.normalizeLegacy(s);}}if(s&&s.version===4&&valid(s)){s={...s,version:5,populationPercent:10,walkers:[]};s.animals.forEach(a=>hunt.assign(a,s.month));}if(s&&s.version===5&&valid(s))eco.rebalance(s);return s;
 }
 function valid(s){return window.RevierHuntingClock.validCalendar(s)&&eco.valid(s)&&rewards.valid(s)&&cabin.valid(s)&&adventure.valid(s)&&Number.isInteger(s.month)&&s.month>=0&&s.month<=100000&&Array.isArray(s.tiles)&&s.tiles.length===AREA&&s.tiles.every(t=>!!byId[t])&&[4,5].includes(s.version)&&Array.isArray(s.trees)&&s.trees.length===AREA&&s.trees.every((id,i)=>['deciduous','conifer'].includes(s.tiles[i])?trees.byId[id]?.type===s.tiles[i]:id===null)&&s.harvest&&eco.species.every(a=>Number.isSafeInteger(s.harvest[a.kind])&&s.harvest[a.kind]>=0)&&s.growthCredit&&eco.species.every(a=>Number.isFinite(s.growthCredit[a.kind])&&s.growthCredit[a.kind]>=0&&s.growthCredit[a.kind]<1)&&['birthCredit','lossCredit'].every(key=>s[key]&&eco.species.every(a=>Number.isFinite(s[key][a.kind])&&s[key][a.kind]>=0&&s[key][a.kind]<1))&&Number.isSafeInteger(s.nextAnimalId)&&s.nextAnimalId>0&&Array.isArray(s.animals)&&s.animals.length<=28000&&new Set(s.animals.map(a=>a.id)).size===s.animals.length&&s.animals.every(a=>Number.isSafeInteger(a.id)&&a.id>0&&a.id<s.nextAnimalId&&eco.byKind[a.kind]&&Number.isFinite(a.x)&&a.x>=.5&&a.x<N&&Number.isFinite(a.y)&&a.y>=.5&&a.y<N&&Number.isFinite(a.phase)&&(!a.flee||['x','y','dx','dy','left','top','right','bottom'].every(k=>Number.isFinite(a.flee[k])&&Math.abs(a.flee[k])<1000)))&&(s.version===4||(Number.isInteger(s.populationPercent)&&s.populationPercent>=10&&s.populationPercent<=100&&visitors.valid(s)&&s.animals.every(a=>hunt.valid(a,s.month))))}
-let storageBlocked=false,startupLoaded=false,storageError='';
-try{const stored=localStorage.getItem(KEY);if(stored!==null){const raw=JSON.parse(stored),needsBalance=raw&&raw.populationBalance!==eco.balanceVersion,v=migrate(raw);if(!valid(v))throw Error('Ungültiger Spielstand');state=v;startupLoaded=true;balanceAdjusted=!!needsBalance;}else state=fresh();}catch{state=fresh();storageBlocked=true;storageError='Der vorhandene Spielstand konnte nicht geladen werden. Er bleibt geschützt. Bitte exportiere die gespeicherten Rohdaten oder importiere eine Sicherung.';}
+let storageBlocked=false,startupLoaded=false,storageError='',family=null,saveSource={key:KEY,bytes:null};
+function readSaveSource(){
+ const familyBytes=localStorage.getItem(profiles.KEY);
+ return familyBytes===null?{key:KEY,bytes:localStorage.getItem(KEY)}:{key:profiles.KEY,bytes:familyBytes};
+}
+function readWorld(raw){
+ const next=migrate(raw);
+ if(!valid(next))throw Error('Ungültiger Spielstand.');
+ return next;
+}
+function readSavedWorld(source){
+ const data=JSON.parse(source.bytes),group=source.key===profiles.KEY?profiles.parse(data):null;
+ const profile=group?.profiles[group.active],raw=profile?profiles.unpack(profile.state):data;
+ const needsBalance=raw?.populationBalance!==eco.balanceVersion;
+ return {group,state:readWorld(raw),view:profile?.view,needsBalance};
+}
+function activeProfile(){return family?.profiles[family.active];}
+try{
+ saveSource=readSaveSource();
+ if(saveSource.bytes===null)state=fresh();
+ else{
+  const saved=readSavedWorld(saveSource);
+  state=saved.state;family=saved.group;startupLoaded=true;balanceAdjusted=saved.needsBalance;
+  if(saved.view)[viewX,viewY]=saved.view;
+ }
+}catch{
+ state=fresh();storageBlocked=true;
+ storageError='Der vorhandene Spielstand konnte nicht geladen werden. Er bleibt geschützt. Bitte exportiere die gespeicherten Rohdaten oder importiere eine Sicherung.';
+}
 
 world.ensure(state);forest.ensure(state);armory.ensure(state);adventure.ensure(state);const canvas=$('map'),ctx=canvas.getContext('2d');const V=canvas.width;let decorations=[];function hash(i){let x=Math.sin(i*94.12+5.1)*47453.5;return x-Math.floor(x)}
 let animationTime=0,framePending=false;const locomotion=new Map();
@@ -199,7 +227,7 @@ function populateActors(report=null){
 
 let mapVisible=true;new IntersectionObserver(entries=>{mapVisible=entries[0].isIntersecting}).observe(canvas);
 let lastFrame=0;
-function animate(t){const seconds=lastFrame?Math.min(.25,(t-lastFrame)/1000):0;lastFrame=t;animationTime=t;if(!window.RevierExpedition?.active&&!painting&&!panStart&&mapVisible&&document.visibilityState==='visible'&&!$('hunt-result').open&&!$('month-dialog').open&&!$('trace-dialog').open&&!$('transfer-dialog').open&&!$('armory-dialog').open&&!$('forest-dialog').open&&!$('starter-dialog').open&&!$('cabin-dialog').open&&!document.querySelector('#adventure-quiz[open],#adventure-shop[open],#cabin-puzzles[open]')){stepTime(seconds);life.step(state);visitors.step(state,seconds);stepAnimals(seconds);study.tick(state,actors,seconds);stepFlight(seconds);draw();}setTimeout(()=>requestAnimationFrame(animate),33)}requestAnimationFrame(animate);
+function animate(t){const seconds=lastFrame?Math.min(.25,(t-lastFrame)/1000):0;lastFrame=t;animationTime=t;if(!window.RevierExpedition?.active&&!painting&&!panStart&&mapVisible&&document.visibilityState==='visible'&&!$('hunt-result').open&&!$('month-dialog').open&&!$('trace-dialog').open&&!$('transfer-dialog').open&&!$('armory-dialog').open&&!$('forest-dialog').open&&!$('starter-dialog').open&&!$('profile-dialog').open&&!$('cabin-dialog').open&&!document.querySelector('#adventure-quiz[open],#adventure-shop[open],#cabin-puzzles[open]')){stepTime(seconds);life.step(state);visitors.step(state,seconds);stepAnimals(seconds);study.tick(state,actors,seconds);stepFlight(seconds);draw();}setTimeout(()=>requestAnimationFrame(animate),33)}requestAnimationFrame(animate);
 function stepAnimals(seconds){
  const originals=new Map(state.animals.map(a=>[a.id,a]));
  for(const a of actors){const original=originals.get(a.id);if(!original)continue;
@@ -244,7 +272,58 @@ function advance(months){const hadEvent=!!state.event,visited=[];let grown=0,die
  for(let m=0;m<months;m++){if(state.month>=100000)break;if(!world.skipMonth(state,()=>{const cycle=calendarMonth();grown+=cycle.grew;died+=cycle.died;recycled+=cycle.recycled;},preferredDay))break;life.step(state);visited.push(state.month);if(!hadEvent&&state.event)break;}
  persist();render();if(state.event){notify('Bestandswarnung: '+eco.byKind[state.event.kind].name+'. Der Zeitsprung wurde bei der Meldung angehalten.');}else{notify(visited.length+' Spielmonat(e) vergangen.'+(grown?' '+grown+' Bäume sind natürlich nachgewachsen.':'')+(died?' '+died+' alte Bäume sind zu Totholz geworden.':'')+(recycled?' '+recycled+' Totholzstellen sind zersetzt.':''));if(learning&&state.month>0&&state.month%4===0)showQuiz();}if(visited.length)window.RevierCalendar.open(visited,grown);
 }
-function persist(){adventure.ensure(state);rewards.ensure(state);armory.ensure(state);world.ensure(state);forest.ensure(state);eco.reconcile(state);populateActors();if(storageBlocked)return false;let previous=null,written=false;const oldTime=state.lastSavedAt;try{if(window.RevierExpedition?.active)window.RevierExpedition.save();window.RevierHomestead.settle(state);if(!valid(state)){storageError='Der aktuelle Stand ist nicht vollständig ladbar. Die bisherige Sicherung bleibt erhalten.';return false;}previous=localStorage.getItem(KEY);state.lastSavedAt=Date.now();const bytes=JSON.stringify(state);localStorage.setItem(KEY,bytes);written=true;const back=localStorage.getItem(KEY);if(back!==bytes||!valid(JSON.parse(back))){state.lastSavedAt=oldTime;throw Error('Rückleseprüfung fehlgeschlagen');}storageError='';return true;}catch{if(oldTime===undefined)delete state.lastSavedAt;else state.lastSavedAt=oldTime;if(written){try{if(previous===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previous);}catch{storageBlocked=true;}}storageError='Browserspeicher blockiert, voll oder Rückleseprüfung fehlgeschlagen.';return false;}}
+function writeSave(value,key){
+ let written=false,bytes,previous;
+ try{
+  const source=readSaveSource();
+  if(source.key!==saveSource.key||source.bytes!==saveSource.bytes){
+   storageError='Der Spielstand wurde in einem anderen Fenster geändert. Mit „Laden“ öffnest du den gespeicherten Stand.';
+   return false;
+  }
+  previous=key===source.key?source.bytes:null;
+  bytes=JSON.stringify(value);
+  localStorage.setItem(key,bytes);written=true;
+  if(localStorage.getItem(key)!==bytes)throw Error('Rückleseprüfung fehlgeschlagen.');
+  saveSource={key,bytes};storageError='';
+  return true;
+ }catch{
+  try{
+   // A concurrent write may already have replaced ours. Leave it intact.
+   if(written&&localStorage.getItem(key)===bytes){
+    if(previous===null)localStorage.removeItem(key);
+    else localStorage.setItem(key,previous);
+   }
+  }catch{storageBlocked=true;}
+  storageError='Browserspeicher blockiert, voll oder Rückleseprüfung fehlgeschlagen.';
+  return false;
+ }
+}
+function snapshotFamily(group,active,details,view){
+ const members=group.profiles.slice();
+ members[group.active]={...members[group.active],...details,state:profiles.pack(state),view};
+ return {...group,active,profiles:members};
+}
+function persist({group=family,active=group?.active,details,view=[viewX,viewY]}={}){
+ if(storageBlocked)return false;
+ const oldTime=state.lastSavedAt;
+ try{
+  adventure.ensure(state);rewards.ensure(state);armory.ensure(state);world.ensure(state);forest.ensure(state);
+  eco.reconcile(state);populateActors();
+  if(window.RevierExpedition?.active)window.RevierExpedition.save();
+  window.RevierHomestead.settle(state);
+  if(!valid(state)){
+   storageError='Der aktuelle Stand ist nicht vollständig ladbar. Die bisherige Sicherung bleibt erhalten.';
+   return false;
+  }
+  state.lastSavedAt=Date.now();
+  const next=group&&snapshotFamily(group,active,details,view);
+  if(writeSave(next||state,next?profiles.KEY:KEY)){family=next;return true;}
+ }catch{
+  storageError='Der aktuelle Spielstand konnte nicht gespeichert werden.';
+ }
+ if(oldTime===undefined)delete state.lastSavedAt;else state.lastSavedAt=oldTime;
+ return false;
+}
 
 function notify(t){$('notice').textContent=t}
 const QUESTIONS=[['Wann ist die Blattzeit des Rehwilds?',['Juli/August','Januar/Februar','November/Dezember'],0,'reh'],['Wann liegt die Hauptranzzeit des Rotfuchses?',['Mai/Juni','Januar/Februar','September/Oktober'],1,'fuchs'],['Wie heißen die Früchte der Rotbuche?',['Eicheln','Bucheckern','Zapfen'],1,'buche'],['Welche Aussage trifft auf den Feldhasen zu?',['Junge kommen sehend zur Welt','Junge schlüpfen aus Eiern','Er lebt nur in geschlossenen Wäldern'],0,'hase'],['Welche Zapfenform ist typisch für die Fichte?',['Aufrecht stehend','Hängend','Keine Zapfen'],1,'fichte'],['Welcher Nadelbaum wirft im Herbst seine Nadeln ab?',['Europäische Lärche','Weißtanne','Waldkiefer'],0,'lärche'],['Welche Art lebt oft in unterirdischen Koloniebauen?',['Feldhase','Wildkaninchen','Rehwild'],1,'kaninchen'],['Welche Aussage trifft auf die Weißtanne zu?',['Zapfen stehen aufrecht','Zapfen hängen herab','Sie trägt keine Zapfen'],0,'tanne'],['Wie heißen die Jungen beim Schwarzwild?',['Kitze','Frischlinge','Welpen'],1,'schwarzwild'],['Welche Wildart zeigt einen auffälligen Schnepfenstrich?',['Waldschnepfe','Stockente','Ringeltaube'],0,'waldschnepfe'],['Wann brunftet Rotwild überwiegend?',['September/Oktober','April/Mai','Januar/Februar'],0,'rotwild']];
@@ -381,52 +460,195 @@ $('cabin-learning-close').onclick=()=>$('cabin-learning').close();
 $('cabin-demolish').onclick=()=>{if(!state.cabin||!confirm('Die Jagdhütte abreißen? Danach kannst du sie an einer anderen Stelle neu bauen.'+(window.RevierDogs.kennels(state).some(k=>k.x!==null)?' Deine Hundehütten werden eingepackt. Gekaufte Hunde bleiben erhalten; stelle ihre Hütten anschließend wieder bei der neuen Jagdhütte auf.':'')))return;const oldCabin=state.cabin,oldDogs=structuredClone(state.adventure.dogs);cabin.demolish(state);if(!persist()){state.cabin=oldCabin;state.adventure.dogs=oldDogs;render();notify('Speichern nicht möglich. Die Hütten bleiben an ihrem bisherigen Platz.');return;}render();notify('Jagdhütte abgerissen. Der Bauknopf ist wieder verfügbar.');};
 function syncStarter(){
  $('starter-intro').hidden=true;
- try{$('starter-restore').hidden=!localStorage.getItem(STARTER_BACKUP);}catch{$('starter-restore').hidden=true;}
+ try{$('starter-restore').hidden=!(family?activeProfile().beforeMap:localStorage.getItem(STARTER_BACKUP));}catch{$('starter-restore').hidden=true;}
+}
+function backUpMap(){
+ const backup={version:1,state:family?profiles.pack(state):state,viewX,viewY};
+ if(family)return {beforeMap:backup};
+ localStorage.setItem(STARTER_BACKUP,JSON.stringify(backup));
+ return {};
 }
 function openStarter(){
  starter.preview($('starter-preview'));$('starter-status').textContent='';
  (nativeFull()||document.body).append($('starter-dialog'));$('starter-dialog').showModal();
 }
 function applyStarter(){
+ if(storageBlocked){$('starter-status').textContent=storageError;return;}
  const previous=state,oldX=viewX,oldY=viewY;
  if(!starter.isEmpty(previous)&&!confirm('Das Beispielrevier ersetzt den aktuellen Spielstand einschließlich seiner Wertung. Der bisherige Stand wird gesichert und kann wiederhergestellt werden. Fortfahren?'))return;
- try{localStorage.setItem(STARTER_BACKUP,JSON.stringify({version:1,state:previous,viewX,viewY}));}
+ let details;
+ try{details=backUpMap();}
  catch{$('starter-status').textContent='Der bisherige Spielstand konnte nicht gesichert werden. Bitte zuerst exportieren. Dein Revier bleibt erhalten.';return;}
  const map=starter.layout(),next=fresh();next.tiles=map.tiles;next.trees=map.trees;next.month=map.month;next.skyHours=10;next.starterChoice='example';
  next.treePlanted=next.trees.map(id=>id?next.month-360:null);
+ if(family)window.RevierKids.toggle(next,window.RevierKids.state(previous).enabled);
  world.ensure(next);forest.ensure(next);armory.ensure(next);eco.invalidate(next);
  const caps=eco.capacities(next),initial={deer:6,hare:4,fox:2,boar:3,stockente:4,eichhornchen:4,fasan:2,dachs:1,damwild:2,waschbaer:1,biber:1,fischotter:1,graureiher:1};
  for(const a of eco.species)next.populations[a.kind]=Math.min(caps[a.kind],eco.balancedCount(a.kind,initial[a.kind]||0));
  state=next;populateActors();
  const first=state.animals.find(a=>a.kind==='deer'),locations=eco.locations(state,'deer');
  if(first&&locations.length){const rank=i=>Math.hypot(i%N-108,Math.floor(i/N)-96)+(['flowers','field','meadow'].includes(state.tiles[i])?0:6);const i=locations.reduce((best,i)=>rank(i)<rank(best)?i:best,locations[0]);first.x=i%N+.5;first.y=Math.floor(i/N)+.5;}
- if(!persist()){state=previous;viewX=oldX;viewY=oldY;render();$('starter-status').textContent='Das Beispielrevier konnte nicht gespeichert werden. Dein bisheriges Revier bleibt erhalten.';return;}
- window.RevierAdventureUI.cancelPlacement();setHunting(false);viewX=map.origin.x-V/(S*zoom)/2;viewY=map.origin.z-V/(S*zoom)/2;clampView();render();updateView();$('starter-dialog').close();
+ viewX=map.origin.x-V/(S*zoom)/2;viewY=map.origin.z-V/(S*zoom)/2;clampView();
+ if(!persist({details})){state=previous;viewX=oldX;viewY=oldY;render();$('starter-status').textContent='Das Beispielrevier konnte nicht gespeichert werden. Dein bisheriges Revier bleibt erhalten.';return;}
+ window.RevierAdventureUI.cancelPlacement();setHunting(false);render();updateView();$('starter-dialog').close();
  notify('Beispielrevier geladen: '+map.developed.toLocaleString('de-DE')+' gestaltete Felder (15 %), September und passende Tiere.');
 }
 $('starter-intro-open').onclick=openStarter;$('starter-open').onclick=openStarter;
 $('starter-close').onclick=()=>$('starter-dialog').close();$('starter-apply').onclick=applyStarter;
 $('starter-empty').onclick=()=>{state.starterChoice='empty';const saved=persist();syncStarter();notify(saved?'Leeres Revier gewählt. Die Beispielkarte bleibt unter Simulation verfügbar.':'Auswahl gilt für diese Sitzung; Speichern ist blockiert.');};
 $('starter-restore').onclick=()=>{
- let backup,next;try{backup=JSON.parse(localStorage.getItem(STARTER_BACKUP));next=migrate(backup.state);if(!valid(next))throw Error();}catch{notify('Keine gültige Sicherung vor der Beispielkarte gefunden.');return;}
+ let backup,next;
+ try{
+  backup=family?activeProfile().beforeMap:JSON.parse(localStorage.getItem(STARTER_BACKUP));
+  next=readWorld(family?profiles.unpack(backup.state):backup.state);
+ }catch{notify('Keine gültige Sicherung vor der Beispielkarte gefunden.');return;}
  if(!confirm('Den gesicherten Spielstand vor der Beispielkarte wiederherstellen?'))return;
- const previous=state;state=next;if(!persist()){state=previous;render();notify('Wiederherstellen konnte nicht gespeichert werden. Der aktuelle Stand bleibt erhalten.');return;}
- if(Number.isFinite(backup.viewX)&&Number.isFinite(backup.viewY)){viewX=backup.viewX;viewY=backup.viewY;clampView();}
- setHunting(false);render();updateView();notify('Vorheriges Revier einschließlich Wertung wiederhergestellt.');
+ const view=[backup.viewX,backup.viewY].every(Number.isFinite)?[backup.viewX,backup.viewY]:undefined;
+ if(!replaceWorld(next,{view})){notify('Wiederherstellen konnte nicht gespeichert werden. Der aktuelle Stand bleibt erhalten.');return;}
+ notify('Vorheriges Revier einschließlich Wertung wiederhergestellt.');
 };
 const toolSymbols=Object.fromEntries(['meadow','water','path','cabin'].map(kind=>[kind,window.RevierMapSymbols.svg(kind)]));
 $('tools').innerHTML=TYPES.map(t=>`<button type="button" data-tool="${t[0]}" title="${t[2]}" aria-label="${t[2]}" aria-pressed="false"><span class="tool-art art-${t[0]}" aria-hidden="true">${toolSymbols[t[0]]||''}</span>${t[2]}</button>`).join('')+`<button type="button" data-tool="cabin" title="Jagdhütte bauen" aria-label="Jagdhütte bauen" aria-pressed="false"><span class="tool-art art-cabin" aria-hidden="true">${toolSymbols.cabin}</span> Jagdhütte bauen</button>`;function setTool(t){window.RevierAdventureUI?.cancelPlacement();setHunting(false);pan=false;$('pan').classList.remove('active');$('pan').textContent='✋ Karte verschieben';inspect=false;syncExplore();$('inspect').classList.remove('active');$('inspect').textContent='🔎 Natur erkunden';tool=t;$('tree-picker').hidden=!selectedTrees[t];if(selectedTrees[t]){$('tree-select').replaceChildren();for(const a of trees.species.filter(a=>a.type===t)){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;$('tree-select').append(o);}$('tree-select').value=selectedTrees[t];}document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===tool);b.setAttribute('aria-pressed',String(b.dataset.tool===tool))})}document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));setTool(tool);$('tree-select').onchange=()=>{selectedTrees[tool]=$('tree-select').value;notify('Pflanzen: '+trees.byId[selectedTrees[tool]].name);};$('month-open').onclick=()=>window.RevierCalendar.open([state.month],0);
-$('next').onclick=()=>advance(1);$('year').onclick=()=>advance(12);$('save').onclick=()=>window.RevierLocalSave.save('manual');$('load').onclick=()=>{try{let s=migrate(JSON.parse(localStorage.getItem(KEY)));if(!valid(s))throw Error();window.RevierExpedition?.close({discard:true});state=s;storageBlocked=false;world.ensure(state);adventure.ensure(state);setHunting(false);render();window.RevierLocalSave.loaded(true);notify('Spielstand geladen.'+(migrationRemoved?' '+migrationRemoved+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.':''));migrationRemoved=0}catch{window.RevierLocalSave.loaded(false);notify('Kein gültiger Spielstand vorhanden.')}};$('reset').onclick=()=>{
- if(!confirm('Neue leere Karte starten? Dein aktuelles Revier und dein Fortschritt werden ersetzt. Eine Sicherung wird angelegt.'))return;
+function showWorld(next,view=[viewX,viewY]){
+ window.RevierExpedition?.close({discard:true});
+ state=next;[viewX,viewY]=view;clampView();
+ locomotion.clear();actors=[];drawnActors=[];groundKey='';
+ $('quiz').replaceChildren();setTool('deciduous');render();updateView();
+ window.RevierLocalSave.loaded(true);
+}
+function replaceWorld(next,{view,details,recover=false}={}){
  const previous=state,wasBlocked=storageBlocked;
- try{localStorage.setItem(STARTER_BACKUP,JSON.stringify({version:1,state:previous,viewX,viewY}));}catch{notify('Der bisherige Spielstand konnte nicht gesichert werden. Die Karte bleibt erhalten.');return;}
- state=fresh();state.starterChoice='empty';storageBlocked=false;
- if(!persist()){state=previous;storageBlocked=wasBlocked;render();notify('Die neue Karte konnte nicht gespeichert werden. Dein bisheriges Revier bleibt erhalten.');return;}
- window.RevierAdventureUI.cancelPlacement();setHunting(false);viewX=N/2-V/(S*zoom)/2;viewY=N/2-V/(S*zoom)/2;clampView();render();updateView();window.RevierLocalSave.sync();$('local-save-status').textContent='Neue leere Karte lokal gespeichert · '+new Date(state.lastSavedAt).toLocaleString('de-DE');notify('Neue leere Karte gestartet.');
-};$('export').onclick=()=>{let data;try{data=storageBlocked?localStorage.getItem(KEY):JSON.stringify(state,null,2);if(!data)throw Error();}catch{notify('Die gespeicherten Rohdaten sind gerade nicht lesbar. Bitte den Browser geöffnet lassen.');return;}let blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='revier-spielstand.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('import').onchange=async ev=>{let file=ev.target.files[0];if(!file)return;if(file.size>8000000){notify('Datei ist zu groß.');return}try{let s=migrate(JSON.parse(await file.text()));if(!valid(s))throw Error();window.RevierExpedition?.close({discard:true});state=s;storageBlocked=false;setHunting(false);eco.reconcile(state);persist();render();notify('Spielstand importiert.'+(migrationRemoved?' '+migrationRemoved+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.':''));migrationRemoved=0}catch{notify('Ungültiger Spielstand.')}ev.target.value=''};RevierTransfer.init({snapshot:()=>{if(!persist())throw Error('Speichern fehlgeschlagen');return JSON.stringify(state);},prepare:raw=>{const next=migrate(JSON.parse(raw));if(!valid(next))throw Error('Ungültiger Spielstand');world.ensure(next);forest.ensure(next);armory.ensure(next);study.ensure(next);return next;},summary:s=>{const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];return months[s.month%12]+' · Jahr '+(1+Math.floor(s.month/12))+' · '+Object.values(s.populations).reduce((a,b)=>a+b,0)+' Tiere · '+s.tiles.filter(t=>t!=='meadow').length+' gestaltete Felder';},apply:next=>{const previous=JSON.stringify(state);localStorage.setItem('revier-before-transfer-v1',previous);localStorage.setItem(KEY,JSON.stringify(next));state=next;setHunting(false);render();},restore:()=>{const raw=localStorage.getItem('revier-before-transfer-v1'),next=migrate(JSON.parse(raw));if(!valid(next))throw Error('Sicherung ungültig');world.ensure(next);forest.ensure(next);armory.ensure(next);localStorage.setItem(KEY,JSON.stringify(next));state=next;setHunting(false);render();}});armory.init({getState:()=>state,persist});window.RevierLearning.init({isLearning:()=>learning,notify});study.init({getState:()=>state,isLearning:()=>learning,persist,notify,startSearch:()=>{if(!inspect)$('inspect').click();notify('Spurensuche aktiv: Markierte Spuren auf der Karte antippen oder im Feldnotizbuch öffnen.');},focusTrace:t=>{viewX=t.x-V/(S*zoom)/2;viewY=t.y-V/(S*zoom)/2;clampView();draw();updateView();}});window.RevierGame={
+ if(recover){storageBlocked=false;}
+ state=next;
+ if(!persist({view,details})){
+  state=previous;storageBlocked=wasBlocked||storageBlocked;render();
+  return false;
+ }
+ showWorld(next,view);
+ return true;
+}
+function selectPlayer(index){
+ if(family?.active===index)return true;
+ const profile=family?.profiles[index];
+ let next;
+ try{next=readWorld(profiles.unpack(profile.state));}
+ catch{storageError='Das Revier für diesen Namen konnte nicht geladen werden.';return false;}
+ if(!persist({active:index}))return false;
+ showWorld(next,profile.view);
+ return true;
+}
+function addPlayer(rawName){
+ if(storageBlocked)return false;
+ const name=profiles.cleanName(rawName);
+ if(!name||name.length>profiles.MAX_NAME_LENGTH){
+  storageError='Gib einen Namen mit bis zu '+profiles.MAX_NAME_LENGTH+' Zeichen ein.';
+  return false;
+ }
+ if(!family){
+  const first={name};
+  // Keep the old storage keys available to copies of the game opened before this update.
+  try{
+   const backup=JSON.parse(localStorage.getItem(STARTER_BACKUP));
+   if(backup?.state)first.beforeMap={...backup,state:profiles.pack(backup.state)};
+  }catch{}
+  try{
+   const backup=JSON.parse(localStorage.getItem(TRANSFER_BACKUP));
+   if(backup)first.beforeTransfer=profiles.pack(backup);
+  }catch{}
+  const saved=persist({group:{format:profiles.KEY,active:0,profiles:[first]}});
+  if(saved)window.RevierLocalSave.loaded(true);
+  return saved;
+ }
+ const index=family.profiles.findIndex(profile=>profiles.nameKey(profile.name)===profiles.nameKey(name));
+ if(index>=0)return selectPlayer(index);
+ const next=fresh(),center=N/2-V/(S*zoom)/2,view=[center,center];
+ next.starterChoice='empty';next.lastSavedAt=Date.now();
+ window.RevierKids.toggle(next,false);world.ensure(next);forest.ensure(next);
+ const group={...family,profiles:[...family.profiles,{name,state:profiles.pack(next),view}]};
+ if(!persist({group,active:group.profiles.length-1}))return false;
+ showWorld(next,view);
+ return true;
+}
+$('next').onclick=()=>advance(1);
+$('year').onclick=()=>advance(12);
+$('save').onclick=()=>window.RevierLocalSave.save('manual');
+$('load').onclick=()=>{
+ try{
+  const source=readSaveSource(),loaded=readSavedWorld(source);
+  saveSource=source;family=loaded.group;storageBlocked=false;storageError='';
+  showWorld(loaded.state,loaded.view);
+  notify('Spielstand geladen.'+(migrationRemoved?' '+migrationRemoved+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.':''));
+  migrationRemoved=0;
+ }catch{window.RevierLocalSave.loaded(false);notify('Kein gültiger Spielstand vorhanden.');}
+};
+$('reset').onclick=()=>{
+ if(storageBlocked&&saveSource.key===profiles.KEY){notify(storageError);return;}
+ if(!confirm('Neue leere Karte starten? Dein aktuelles Revier und dein Fortschritt werden ersetzt. Eine Sicherung wird angelegt.'))return;
+ let details;
+ try{details=backUpMap();}
+ catch{notify('Der bisherige Spielstand konnte nicht gesichert werden. Die Karte bleibt erhalten.');return;}
+ const next=fresh(),center=N/2-V/(S*zoom)/2;next.starterChoice='empty';
+ if(family)window.RevierKids.toggle(next,window.RevierKids.state(state).enabled);
+ if(!replaceWorld(next,{details,view:[center,center],recover:true})){
+  notify('Die neue Karte konnte nicht gespeichert werden. Dein bisheriges Revier bleibt erhalten.');return;
+ }
+ $('local-save-status').textContent='Neue leere Karte lokal gespeichert · '+new Date(state.lastSavedAt).toLocaleString('de-DE');
+ notify('Neue leere Karte gestartet.');
+};
+$('export').onclick=()=>{
+ let data;
+ try{
+  if(storageBlocked)data=localStorage.getItem(saveSource.key);
+  else data=family?JSON.stringify(snapshotFamily(family,family.active,{},[viewX,viewY])):JSON.stringify(state,null,2);
+  if(!data)throw Error();
+ }catch{notify('Die gespeicherten Rohdaten sind gerade nicht lesbar. Bitte den Browser geöffnet lassen.');return;}
+ const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='revier-spielstand.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('import').onchange=async event=>{
+ const input=event.target,file=input.files[0],original=state;
+ if(!file)return;
+ try{
+  if(file.size>8000000){notify('Datei ist zu groß.');return;}
+  const data=JSON.parse(await file.text());
+  if(state!==original){notify('Der aktive Spielstand hat gewechselt. Wähle die Datei erneut aus.');return;}
+  if(data?.format===profiles.KEY){
+   const group=profiles.parse(data),worlds=group.profiles.map(profile=>readWorld(profiles.unpack(profile.state)));
+   if(saveSource.bytes!==null&&!confirm('Alle Spielerprofile aus dieser Datei übernehmen? Der bisherige Spielstand wird dabei ersetzt.'))return;
+   if(!writeSave(group,profiles.KEY)){notify(storageError);return;}
+   family=group;storageBlocked=false;showWorld(worlds[group.active],activeProfile().view);
+  }else{
+   if(storageBlocked&&saveSource.key===profiles.KEY){notify('Wähle eine Sicherung mit allen Spielerprofilen aus.');return;}
+   if(!replaceWorld(readWorld(data),{recover:true})){notify(storageError);return;}
+  }
+  notify('Spielstand importiert.'+(migrationRemoved?' '+migrationRemoved+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.':''));
+  migrationRemoved=0;
+ }catch{notify('Ungültiger Spielstand.');}
+ finally{input.value='';}
+};
+RevierTransfer.init({
+ snapshot:()=>{if(!persist())throw Error('Speichern fehlgeschlagen');return JSON.stringify(state);},
+ prepare:raw=>{const next=readWorld(JSON.parse(raw));world.ensure(next);forest.ensure(next);armory.ensure(next);study.ensure(next);return next;},
+ summary:s=>{const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];return months[s.month%12]+' · Jahr '+(1+Math.floor(s.month/12))+' · '+Object.values(s.populations).reduce((a,b)=>a+b,0)+' Tiere · '+s.tiles.filter(t=>t!=='meadow').length+' gestaltete Felder';},
+ hasBackup:()=>family?!!activeProfile().beforeTransfer:!!localStorage.getItem(TRANSFER_BACKUP),
+ apply:next=>{
+  if(storageBlocked)throw Error(storageError);
+  const details=family?{beforeTransfer:profiles.pack(state)}:{};
+  if(!family)localStorage.setItem(TRANSFER_BACKUP,JSON.stringify(state));
+  if(!replaceWorld(next,{details}))throw Error(storageError);
+ },
+ restore:()=>{
+  const raw=family?profiles.unpack(activeProfile().beforeTransfer):JSON.parse(localStorage.getItem(TRANSFER_BACKUP));
+  if(!replaceWorld(readWorld(raw)))throw Error(storageError);
+ }
+});
+armory.init({getState:()=>state,persist});window.RevierLearning.init({isLearning:()=>learning,notify});study.init({getState:()=>state,isLearning:()=>learning,persist,notify,startSearch:()=>{if(!inspect)$('inspect').click();notify('Spurensuche aktiv: Markierte Spuren auf der Karte antippen oder im Feldnotizbuch öffnen.');},focusTrace:t=>{viewX=t.x-V/(S*zoom)/2;viewY=t.y-V/(S*zoom)/2;clampView();draw();updateView();}});
+window.RevierGame={
  getState:()=>state, origin:()=>({x:viewX+V/(S*zoom)/2,z:viewY+V/(S*zoom)/2}),
  buildTool:()=>tool,
  persist, notify, render, valid, storageInfo:()=>({blocked:storageBlocked,error:storageError,startupLoaded}),
+ getPlayers:()=>({names:family?.profiles.map(profile=>profile.name)||[],active:family?.active??-1}),
+ addPlayer,selectPlayer,
  preparePlacement:()=>{cancelGesture();setTool('meadow');},
  tick:(seconds,hunter)=>{const startled=window.RevierWildlifeAwareness?.startleWildlife(state,hunter)||[];if(startled.length)notify(startled.length+' Tier(e) haben dich bemerkt und flüchten.');stepTime(seconds);life.step(state);visitors.step(state,seconds);stepAnimals(seconds);stepFlight(seconds);return startled.length;},
  shoot:(id,x,z,onMiss)=>{if(!window.RevierExpedition?.active){notify('Nutze auf der Karte „Gewehr nehmen“ und tippe auf ein Tier oder starte die 3D-Jagdansicht.');return false;}const a=state.animals.find(a=>a.id===id);resolveShot(a?{actor:a,kind:a.kind,wx:a.x,wy:a.y}:null,x,z,onMiss);},
@@ -437,4 +659,4 @@ $('next').onclick=()=>advance(1);$('year').onclick=()=>advance(12);$('save').onc
 window.RevierAdventureUI.init(window.RevierGame);window.RevierWardrobeUI.init(window.RevierGame);window.RevierWorkshopUI.init(window.RevierGame);window.RevierFieldGuide.init(window.RevierGame);window.RevierDogsUI.init(window.RevierGame);window.RevierFishingUI.init(window.RevierGame);window.RevierKidsUI.init(window.RevierGame);window.RevierBuilderMap.init(window.RevierGame);window.RevierCodeConsole.init(window.RevierGame);window.RevierLocalSave.init(window.RevierGame);window.RevierHomesteadUI.init(window.RevierGame);window.RevierBuildInventoryUI.init(window.RevierGame);
  if(storageError){notify(storageError);$("local-save-status").textContent=storageError;}
 window.RevierBeforeUpdate=()=>window.RevierLocalSave.save('lifecycle');
-render();updateView();if(balanceAdjusted){const saved=persist();notify('Update 0.50: Rehwild, Hasen und Stockenten einmalig um rund 20 % reduziert. Wildschwein, Fuchs und Fischotter wandern bei passendem Lebensraum häufiger zu.'+(saved?'':' Bitte sichere deinen Spielstand per Export; Speichern ist blockiert.'));}if(learning)showSpecies('reh');if(migrationRemoved){const n=migrationRemoved;migrationRemoved=0;const saved=persist();notify('Update 0.13: '+n+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.'+(saved?'':' Bitte Spielstand exportieren; Browserspeicher ist voll.'));}})();
+clampView();render();updateView();if(balanceAdjusted){const saved=persist();notify('Update 0.50: Rehwild, Hasen und Stockenten einmalig um rund 20 % reduziert. Wildschwein, Fuchs und Fischotter wandern bei passendem Lebensraum häufiger zu.'+(saved?'':' Bitte sichere deinen Spielstand per Export; Speichern ist blockiert.'));}if(learning)showSpecies('reh');if(migrationRemoved){const n=migrationRemoved;migrationRemoved=0;const saved=persist();notify('Update 0.13: '+n+' Tiere sind bei der Umstellung auf passende Bestände abgewandert.'+(saved?'':' Bitte Spielstand exportieren; Browserspeicher ist voll.'));}})();

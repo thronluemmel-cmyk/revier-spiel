@@ -127,3 +127,53 @@ body.scene-expanded{overflow:hidden}#play-view.expanded{position:fixed;inset:0;z
 #map-start-actions #starter-open{background:#31543e;color:#fff4d3;border:1px solid #cdb579}
 #map-start-actions #reset{background:#f4ecd8;color:#28432f;border:1px solid #789067}
 @media(max-width:520px){.game>#map-start-actions{grid-template-columns:1fr}#map-start-actions button{min-height:56px}}
+
+.player-switcher {
+  order: -2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 1px solid #536a55;
+  border-radius: 12px;
+  background: #203c2e;
+}
+#profile-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+.player-switcher button {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
+  color: #eef4e7;
+  border: 1px solid #7d9781;
+  background: #325440;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+#profile-list button[aria-pressed="true"], #profile-list[hidden] + #profile-add {
+  color: #25372a;
+  border-color: #e8d7a2;
+  background: #e8d7a2;
+}
+#profile-status {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: #fff0c8;
+}
+#profile-dialog { width: min(420px, 94vw); }
+#profile-dialog .settings-head { padding: 12px 20px; }
+#profile-dialog .settings-body { padding: 20px; }
+#profile-dialog .settings-head button { min-width: 44px; min-height: 44px; }
+#profile-help { margin: 0 0 14px; }
+#profile-form label { display: block; margin-bottom: 6px; font-weight: 650; }
+#profile-form button { min-height: 44px; margin: 0; }
+#profile-dialog-status { color: #883e2f; }
+#profile-dialog-status:empty { margin: 12px 0 0; }

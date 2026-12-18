@@ -1,3 +1,11 @@
+## Update 0.80 · 18.12.2026
+
+Über der Karte kann jede Person ihren Namen eingeben und anschließend direkt antippen. Der erste Name übernimmt das bisherige Revier. Weitere Namen starten jeweils mit einer eigenen Karte und können die vorgefertigte Karte laden. Karte, Taler, Bauten, Position und Kids-Modus bleiben beim jeweiligen Namen.
+
+REVIER speichert beim Wechsel, alle zwei Minuten und beim Verlassen automatisch im selben Browser. Der Spielstand enthält alle Namen und lässt sich gemeinsam exportieren und importieren. Die QR-Geräteübertragung überträgt das aktuell ausgewählte Revier.
+
+Prüfung: `npm test` und `npm run test:profiles`.
+
 ## Update 0.79 · 16.12.2026
 
 - Das Dreibein hat ein eigenes Vorschaubild mit drei Bodenfüßen, gemeinsamer Spitze und hängendem Fisch. Sein Angebot steht direkt unter der Feuerstelle statt bei den Reittieren. Preis 50 Taler, Einmalkauf, Besitzstatus und Kochen bleiben erhalten.
